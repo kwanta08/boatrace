@@ -13,6 +13,7 @@ branch: feature/boatev
 2. **Vault への転記**：このPCの Vault（`C:\Users\81901\ClaudeVault\ClaudeVault`）には boatrace プロジェクトが無い。リポジトリ外への書き込みも避けたので、ADR 0003〜0005・Gotcha 3 件・session の下書きを `vault-notes.md` に置いた。開発PC の Vault `projects/boatrace/` に転記してほしい
 3. **1 点の上限額**（spec「決めること」、s01 から継続）：`betting.bet_cap_yen` は仮置きの 1000 のまま
 4. **長期取得（spec ステップ 5）を始める時期と期間**：このループでは始めていない。手順は下の「検証」の最後と ROADMAP の申し送りに書いた
+5. **このPCの git の作成者情報**：`user.name` / `user.email` が未設定で、コミットが拒否された。設定は変えず、`git -c` で既存コミットと同じ作成者（kwanta08）をこのコミットだけに指定した。恒久的に設定するか（`git config user.name` / `user.email`）は利用者が決める
 
 ## プロンプト
 
@@ -90,6 +91,10 @@ plan は評価 3 周で承認（`plan.md`）。work-item ごとに implementer�
   3. `boatev beforeinfo --from <開始日> --to <昨日>`
 
   2 と 3 は順番に実行する（ロックがあるので同時には走らない）。止めても同じコマンドを実行すれば続きから再開する
+
+## コミット
+
+- `f1bbdb4` LZH の日付範囲取得 download とページ取得 odds / beforeinfo を追加（spec ステップ 3・4）。`feature/boatev` に push 済み（f6aad34..f1bbdb4）。続けて、この報告に push 結果を追記するコミットを積んでいる。main への merge は利用者が行う
 
 ## 発見
 

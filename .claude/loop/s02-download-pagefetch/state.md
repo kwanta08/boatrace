@@ -44,7 +44,7 @@ updated: 2026-12-09
   - 同じ範囲（12-07 のみ）の再実行は odds・beforeinfo ともリクエスト 0・飛ばし 4
 - [x] 全体のテスト（ruff 2 本クリア、275 passed / 1 skipped、回避策付き。素の pytest は全件通過後に終了処理で終了コード 1）と全体差分の評価（1 周 APPROVE。補足の ROADMAP の記述ずれを修正）
 - [x] ROADMAP 更新（フェーズ 2・3 完了、s02 申し送り）、記録（vault-notes.md）、report.md
-- [x] コミット（feature/boatev）。push は GIT_TERMINAL_PROMPT=0 で試行（結果は最終報告と次のコミットで記録）
+- [x] コミット f1bbdb4（feature/boatev）、push 成功（origin/feature/boatev = f1bbdb4）。このPCは git の user.name / user.email が未設定だったので、設定は変えず `git -c` で既存コミットと同じ作成者（kwanta08）を指定した
 
 ## 偵察で分かったこと（2026-12-09）
 - 既存: fetch.py（RateLimiter・Fetcher、get_page は role≠exec で PageFetchForbidden）、lzh.py（download_lzh / extract_lzh）、precheck.py（page_url / page_path / venues_from_b_text を持つ）、cli.py（precheck のみ実装、他は「未実装」で終了 2）
@@ -58,6 +58,7 @@ updated: 2026-12-09
 ## 要判断
 - 1 点の上限額（spec「決めること」、s01 から継続）。config.example.yaml の betting.bet_cap_yen は仮置き 1000
 - Vault 記録の転記先（このPCの Vault に boatrace プロジェクトが無い）。下書きは vault-notes.md
+- このPCの git に user.name / user.email が未設定（コミットは `git -c` で既存コミットと同じ作成者を指定した）。恒久的に設定するか
 - 昇格した端末で `%TEMP%\pytest-of-81901` と `C:\Users\81901\boatrace\.pytest_cache` を削除する（13:09 の昇格実行の残骸。消すまで素の pytest は終了処理で終了コード 1）
 
 ## 既知の妥協

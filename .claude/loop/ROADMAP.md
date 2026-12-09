@@ -27,7 +27,7 @@ branch: feature/boatev
 | 1 | `scaffold`（→ `s01-scaffold-precheck` で実施） | 実装順序 1、前提と制約、システム構成 | ① `py -3.14 -m venv` → requirements-dev.txt で入り、空でないスモークテストと lint が緑 ② `config.yaml` を読む設定ローダ（パス・間隔・閾値・予算。7z パスはハードコードしない）と `boatev <cmd> --help` の CLI 骨格 ③ `.gitignore` が data/ models/ reports/ config.yaml tests/fixtures/real/ .env .venv を除外し、`config.example.yaml` をコミット | low | — | なし | 完了（2026-10-24） |
 | 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 完了（2026-12-09、`s02-download-pagefetch`） |
 | 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
-| 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 未着手 |
+| 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`） |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 未着手 |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 未着手 |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 未着手 |
@@ -64,7 +64,24 @@ s02 はフェーズ 2・3 を実施した。作業記録は `.claude/loop/s02-do
 - 長期取得（ステップ 5、利用者）：`boatev download --from <開始> --to <今日>` のあと、`boatev odds --from <開始> --to <昨日>` と `boatev beforeinfo ...` を**順番に**（同時には走らない）。途中で止めても同じコマンドで続きから。B が無い日はページ側がエラーにするので、先に download を済ませる
 - 既知の妥協：tests/test_cli.py の日付境界のテスト 3 本は 0 時をまたぐ瞬間に落ちうる。実 B に見出しの無い場（当日中止など）が現れると、正しい B でも odds / beforeinfo はその場をエラー（終了 1）にする
 
+## s03-parse で済んだこと・後続への申し送り（2026-12-09、実行PC）
+
+s03 はフェーズ 4 を実施した。作業記録は `.claude/loop/s03-parse/`（plan.md・review-*.md・report.md・vault-notes.md）。
+
+- 済み：`boatev parse [--from] [--to] [--force]`（`boatev/parse.py`）。B・K の TXT（無い・読めない日は LZH を lzh ロックを取って 7-Zip で解凍）→ `data/processed/<table>/<YYYYMMDD>.parquet`（races / entries / results / payouts、1 日 1 ファイル）。読み出しは `boatev.parse.read_processed(data_dir, table)` を正とする（`*.parquet` だけ読む。pyarrow のディレクトリ読みでも可）。パーサーは `boatev/textnorm.py`（cp932＋NFKC、`ParseError`）・`boatev/parse_b.py`・`boatev/parse_k.py`。依存に pyarrow==26.0.1（numpy 不要）
+- 飛ばす条件：4 ファイルのメタデータの指紋（B・K の TXT の sha256 と `PARSE_VERSION`）が今の入力と一致する日。パーサーの出力を変えたら `PARSE_VERSION` を上げる（全日やり直し）。終了コード 0 全部成功 / 1 エラーあり / 2 使い方・設定 / 130 Ctrl-C
+- 未知の形はその日のエラー（何も書かず既存の出力を残し、次の日へ）。10 日分の実データには特払・不成立・返還の表記が無かったので、長期取得の全期間を parse すると止まる日が出うる → その日の TXT を見てパーサーに足し、`PARSE_VERSION` を上げて再実行
+- 列の決め（spec に無いもの）：races に event_name（開催名の全文）・entry_fixed（進入固定）・canceled（K の要約表で中止なら True、K が無ければ null）、results に racer_id・status_code（`F`・`L0`・`K1`・`S2` など）。grade は常に null（B・K に出典が無い → 要判断）。close_time は time32[ms]。st は F なら負（`F0.02` → -0.02）、L で時間があれば正、`L .`・`K .` は null。race_time は秒。finish は 1〜6、F/L/K/S は null（status に 1 文字目）、同着は同じ着順が 2 艇。payouts.bet_type は win / place / exacta / quinella / wide / trifecta / trio、combo は元の表記、同着は同じ券種に複数行
+- フェーズ 5 `pageparse`：before_info の k_proxy は results.exhibition_time と races の気象（weather・wind_dir・wind_speed・wave）から作れる。K の欠場（K0/K1）は results に行があり status=K・展示と進入は null
+- フェーズ 6 `features`：results・payouts・races の気象は K（結果）なので、時点ルール 1・2 に従い前日までの分だけを使う（展示タイムと気象だけは直前情報の代用に使える）。K にだけあるレース（B が無い日など）は races にあり close_time・event_name が null、entries が無い。レースの集合を B 基準にするか決める
+- フェーズ 10 `backtest`：欠場艇への単勝は返還（payouts には出ない、results.status=K で判別）。中止レースは races.canceled=True で results・payouts が無い
+- テストの実サンプル：実行PC の `tests/fixtures/real/lzh/` に k231209（同着・F 2 艇・K0）、b261202・k261202（びわこ全 R 中止）、b261206・k261206（福岡 12R 中止）を追加した（git 管理外）。開発PC に手で持っていけば `tests/test_parse_real.py` が skip されずに走る
+- 合成フィクスチャ `tests/fixtures/parse/*.TXT` は cp932・CRLF のバイト列のまま `.gitattributes`（`-text`）でコミットする（core.autocrlf=true の環境で LF に変わるとテストが落ちる）
+- 並行して pytest を走らせるときは `--basetemp` をプロセスごとに分ける（同じだと消去が衝突して PermissionError）
+- 既知の妥協：大文字小文字を区別する FS で、TXT が消えて大文字名の `.LZH` だけが残る日は「無い」扱いになる（download は小文字名で保存し、Windows・既定の APFS では起きない）。pyarrow 26.0.1 の macOS 用 wheel は未確認
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
 - spec「決めること」の 1 点の上限額は未定 → config に仮の値を置き、要判断に積む
+- races.grade の出典（B・K に無い）は未定 → parse では null、要判断に積む（s03）

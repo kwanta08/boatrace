@@ -33,7 +33,7 @@ def test_help_lists_all(capsys):
         assert name in out
 
 
-IMPLEMENTED = ("precheck", "download", "odds", "beforeinfo")
+IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo")
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])
@@ -241,3 +241,65 @@ def test_download_rejects_unknown_args(capsys):
     with pytest.raises(SystemExit) as e:
         main(["download", "--from", "2024-01-05", "--to", "2024-01-05", "--bogus"])
     assert e.value.code == 2
+
+
+@pytest.fixture
+def recorded_parse(monkeypatch):
+    calls: list[dict] = []
+
+    def fake(cfg, start=None, end=None, *, force=False, **kw):
+        calls.append({"cfg": cfg, "start": start, "end": end, "force": force})
+        return 5
+
+    monkeypatch.setattr("boatev.parse.run_parse", fake)
+    return calls
+
+
+def test_parse_passes_defaults(valid_config, recorded_parse, tmp_path, no_network):
+    assert main(["parse", "--config", str(valid_config)]) == 5
+    (c,) = recorded_parse
+    assert (c["start"], c["end"], c["force"]) == (None, None, False)
+    assert c["cfg"].data_dir == tmp_path / "data"
+
+
+def test_parse_passes_options(valid_config, recorded_parse, no_network):
+    argv = ["parse", "--from", "2024-01-05", "--to", "2024-01-07", "--force"]
+    assert main([*argv, "--config", str(valid_config)]) == 5
+    (c,) = recorded_parse
+    assert c["start"] == dt.date(2024, 1, 5)
+    assert c["end"] == dt.date(2024, 1, 7)
+    assert c["force"] is True
+
+
+def test_parse_accepts_from_only(valid_config, recorded_parse, no_network):
+    assert main(["parse", "--from", "2024-01-05", "--config", str(valid_config)]) == 5
+    assert recorded_parse[0]["end"] is None
+
+
+def test_parse_rejects_from_after_to(valid_config, recorded_parse, no_network, capsys):
+    argv = ["parse", "--from", "2024-01-06", "--to", "2024-01-05", "--config", str(valid_config)]
+    assert main(argv) == 2
+    assert "--from が --to より後" in capsys.readouterr().err
+    assert recorded_parse == []
+
+
+def test_parse_missing_config_exits_2(tmp_path, no_network, capsys):
+    assert main(["parse", "--config", str(tmp_path / "no-such-config.yaml")]) == 2
+    assert "設定エラー" in capsys.readouterr().err
+
+
+def test_parse_rejects_bad_date_format(valid_config, no_network):
+    with pytest.raises(SystemExit) as e:
+        main(["parse", "--from", "2024/01/05", "--config", str(valid_config)])
+    assert e.value.code == 2
+
+
+def test_parse_rejects_unknown_args():
+    with pytest.raises(SystemExit) as e:
+        main(["parse", "--bogus"])
+    assert e.value.code == 2
+
+
+def test_parse_runs_on_empty_data_dir(valid_config, no_network, capsys):
+    assert main(["parse", "--config", str(valid_config)]) == 0
+    assert "対象 0 日" in capsys.readouterr().out

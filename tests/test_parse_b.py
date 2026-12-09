@@ -1,0 +1,674 @@
+import datetime as dt
+from pathlib import Path
+
+import pytest
+
+from boatev.parse_b import VENUES, parse_b
+from boatev.schedule import races_from_b_text
+from boatev.textnorm import ParseError, decode_official
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "parse" / "B260115.TXT"
+DATE = dt.date(2026, 1, 15)
+
+NAME_04 = "架空杯争奪戦"
+NAME_20 = "テスト記念 特別選抜競走"
+TIMES_04 = "10:45 11:14 11:44 12:12 12:50 13:19 13:49 14:20 14:50 15:30 16:01 16:30".split()
+TIMES_20 = "10:50 11:20 11:48 12:18 12:55 13:25 13:55 14:25 14:57 15:35 16:07 16:36".split()
+RACE_NAMES_04 = [
+    "一般戦",
+    "ぷらす 戦",
+    "進入固定戦隊",
+    "予選",
+    "一般戦",
+    "ぷらす~戦",
+    "一般戦",
+    "一般戦",
+    "一般戦",
+    "準優勝戦",
+    "準優勝戦",
+    "優勝戦",
+]
+RACE_NAMES_20 = [
+    "一般戦",
+    "一般戦",
+    "テスト 特選",
+    "一般戦",
+    "一般戦",
+    "一般戦",
+    "一般戦",
+    "一般戦",
+    "一般戦",
+    "準優勝戦",
+    "準優勝戦",
+    "優勝戦",
+]
+FIXED_04 = {3, 4}
+FIXED_20 = {12}
+
+ENTRY_KEYS = [
+    "race_id",
+    "boat",
+    "racer_id",
+    "name",
+    "age",
+    "branch",
+    "weight",
+    "class",
+    "nat_win",
+    "nat_2r",
+    "loc_win",
+    "loc_2r",
+    "motor_no",
+    "motor_2r",
+    "boat_no",
+    "boat_2r",
+]
+
+
+@pytest.fixture(scope="module")
+def raw() -> bytes:
+    return FIXTURE.read_bytes()
+
+
+@pytest.fixture(scope="module")
+def text(raw) -> str:
+    return decode_official(raw)
+
+
+@pytest.fixture(scope="module")
+def result(text):
+    return parse_b(text, DATE)
+
+
+def _t(s: str) -> dt.time:
+    h, m = s.split(":")
+    return dt.time(int(h), int(m))
+
+
+def _entries(result, race_id):
+    return [e for e in result.entries if e["race_id"] == race_id]
+
+
+def _rows(race_id, rows):
+    return [dict(zip(ENTRY_KEYS, (race_id, *r), strict=True)) for r in rows]
+
+
+def test_fullwidth_header_and_digits(raw, text, result):
+    # 元のファイルは cp932 の全角で書かれた 1R〜9R 見出しと、半角の 10R〜12R 見出しの両方を持つ
+    decoded = raw.decode("cp932")
+    assert "　１Ｒ" in decoded and "　９Ｒ" in decoded
+    assert "\r\n10R " in decoded and "\r\n12R " in decoded
+    assert raw.count(b"\r\n") == raw.count(b"\n")
+    assert "１Ｒ" not in text and "Ｈ" not in text
+    for jcd, times in (("04", TIMES_04), ("20", TIMES_20)):
+        races = [r for r in result.races if r["jcd"] == jcd]
+        assert [r["rno"] for r in races] == list(range(1, 13))
+        assert [r["close_time"] for r in races] == [_t(s) for s in times]
+        assert all(r["distance"] == 1800 for r in races)
+
+
+def test_synthetic_b_values(result):
+    assert len(result.races) == 24
+    assert len(result.entries) == 144
+    for jcd, venue, event, names, times, fixed in (
+        ("04", "平和島", NAME_04, RACE_NAMES_04, TIMES_04, FIXED_04),
+        ("20", "若松", NAME_20, RACE_NAMES_20, TIMES_20, FIXED_20),
+    ):
+        got = [r for r in result.races if r["jcd"] == jcd]
+        want = [
+            {
+                "race_id": f"20260115{jcd}{rno:02d}",
+                "date": DATE,
+                "jcd": jcd,
+                "venue": venue,
+                "rno": rno,
+                "race_name": names[rno - 1],
+                "grade": None,
+                "distance": 1800,
+                "close_time": _t(times[rno - 1]),
+                "event_name": event,
+                "entry_fixed": rno in fixed,
+            }
+            for rno in range(1, 13)
+        ]
+        assert got == want
+    assert [e["race_id"] for e in result.entries][:7] == ["202601150401"] * 6 + ["202601150402"]
+
+    # 04 の 1R：全列
+    assert _entries(result, "202601150401") == _rows(
+        "202601150401",
+        [
+            (
+                1,
+                3011,
+                "甲野太一",
+                26,
+                "大阪",
+                48,
+                "B1",
+                3.60,
+                26.01,
+                2.91,
+                19.50,
+                18,
+                30.48,
+                112,
+                32.42,
+            ),
+            (
+                2,
+                3012,
+                "乙川太一",
+                29,
+                "福岡",
+                49,
+                "B2",
+                4.10,
+                31.02,
+                3.31,
+                23.50,
+                25,
+                30.85,
+                123,
+                32.71,
+            ),
+            (
+                3,
+                3013,
+                "丙田太一",
+                32,
+                "埼玉",
+                50,
+                "A1",
+                4.60,
+                36.03,
+                3.71,
+                27.50,
+                32,
+                31.22,
+                134,
+                33.00,
+            ),
+            (
+                4,
+                3014,
+                "丁原太一",
+                35,
+                "愛知",
+                51,
+                "A2",
+                5.10,
+                41.04,
+                4.11,
+                31.50,
+                39,
+                31.59,
+                145,
+                33.29,
+            ),
+            (
+                5,
+                3015,
+                "戊森太一",
+                38,
+                "群馬",
+                52,
+                "B1",
+                5.60,
+                46.05,
+                4.51,
+                35.50,
+                46,
+                31.96,
+                156,
+                33.58,
+            ),
+            (
+                6,
+                3016,
+                "己谷太一",
+                41,
+                "東京",
+                53,
+                "B2",
+                6.10,
+                51.06,
+                4.91,
+                39.50,
+                53,
+                32.33,
+                167,
+                33.87,
+            ),
+        ],
+    )
+    # 04 の 5R：2 率 100.00 の連結、3 桁の NO、当地成績なし
+    assert _entries(result, "202601150405") == _rows(
+        "202601150405",
+        [
+            (
+                1,
+                3051,
+                "甲野五助",
+                25,
+                "大阪",
+                48,
+                "B1",
+                7.50,
+                100.00,
+                2.95,
+                21.50,
+                22,
+                30.92,
+                116,
+                32.94,
+            ),
+            (
+                2,
+                3052,
+                "乙川五助",
+                28,
+                "福岡",
+                49,
+                "B2",
+                4.20,
+                35.02,
+                5.50,
+                100.00,
+                29,
+                31.29,
+                127,
+                33.23,
+            ),
+            (
+                3,
+                3053,
+                "丙田五助",
+                31,
+                "埼玉",
+                50,
+                "A1",
+                4.70,
+                40.03,
+                3.75,
+                29.50,
+                123,
+                100.00,
+                138,
+                33.52,
+            ),
+            (
+                4,
+                3054,
+                "丁原五助",
+                34,
+                "愛知",
+                51,
+                "A2",
+                5.20,
+                45.04,
+                4.15,
+                33.50,
+                43,
+                32.03,
+                123,
+                100.00,
+            ),
+            (
+                5,
+                3055,
+                "戊森五助",
+                37,
+                "群馬",
+                52,
+                "B1",
+                5.70,
+                50.05,
+                0.00,
+                0.00,
+                50,
+                32.40,
+                160,
+                34.10,
+            ),
+            (
+                6,
+                3056,
+                "己谷五助",
+                40,
+                "東京",
+                53,
+                "B2",
+                9.99,
+                99.99,
+                4.95,
+                41.50,
+                57,
+                32.77,
+                171,
+                34.39,
+            ),
+        ],
+    )
+    # 20 の 10R（半角見出し）：全列
+    assert _entries(result, "202601152010") == _rows(
+        "202601152010",
+        [
+            (
+                1,
+                3701,
+                "甲野十郎",
+                25,
+                "福岡",
+                49,
+                "B2",
+                3.60,
+                35.01,
+                3.00,
+                24.00,
+                27,
+                31.47,
+                121,
+                33.59,
+            ),
+            (
+                2,
+                3702,
+                "乙川十郎",
+                28,
+                "埼玉",
+                50,
+                "A1",
+                4.10,
+                40.02,
+                3.40,
+                28.00,
+                34,
+                31.84,
+                132,
+                33.88,
+            ),
+            (
+                3,
+                3703,
+                "丙田十郎",
+                31,
+                "愛知",
+                51,
+                "A2",
+                4.60,
+                45.03,
+                3.80,
+                32.00,
+                41,
+                32.21,
+                143,
+                34.17,
+            ),
+            (
+                4,
+                3704,
+                "丁原十郎",
+                34,
+                "群馬",
+                52,
+                "B1",
+                5.10,
+                50.04,
+                4.20,
+                36.00,
+                48,
+                32.58,
+                154,
+                34.46,
+            ),
+            (
+                5,
+                3705,
+                "戊森十郎",
+                37,
+                "東京",
+                53,
+                "B2",
+                5.60,
+                55.05,
+                4.60,
+                40.00,
+                55,
+                32.95,
+                165,
+                34.75,
+            ),
+            (
+                6,
+                3706,
+                "己谷十郎",
+                40,
+                "大阪",
+                54,
+                "A1",
+                6.10,
+                60.06,
+                5.00,
+                44.00,
+                62,
+                33.32,
+                176,
+                35.04,
+            ),
+        ],
+    )
+    # 全角スペース入りの氏名（3 文字の氏名）は空白が除かれる。型も確かめる
+    e = _entries(result, "202601150403")[0]
+    assert e["name"] == "甲野三" and e["racer_id"] == 3031
+    for e in result.entries:
+        assert " " not in e["name"] and " " not in e["branch"]
+        assert isinstance(e["racer_id"], int) and isinstance(e["nat_win"], float)
+    boats = {}
+    for e in result.entries:
+        boats.setdefault(e["race_id"], []).append(e["boat"])
+    assert all(b == [1, 2, 3, 4, 5, 6] for b in boats.values()) and len(boats) == 24
+
+
+def _block(tail: str, prefix: str = "1 3011甲野太一26大阪48B1") -> str:
+    entries = [prefix + tail + " 1 21    11"]
+    for b in range(2, 7):
+        entries.append(
+            f"{b} 30{10 + b}乙川太一29福岡49B2 4.10 31.02 3.31 23.50 25 30.85123 32.71 2 22    12"
+        )
+    return (
+        "STARTB\r\n04BBGN\r\n*** 番組表 ***\r\n\r\n  テスト\r\n\r\n"
+        " 1R  一般戦             H1800m  電話投票締切予定10:45 \r\n"
+        + "\r\n".join(entries)
+        + "\r\n04BEND\r\nFINALB\r\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("tail", "want"),
+    [
+        # モーター 2 率とボート NO が隙間なく連結
+        (
+            " 5.55 44.44 4.44 33.33 41 29.87123 31.01",
+            (5.55, 44.44, 4.44, 33.33, 41, 29.87, 123, 31.01),
+        ),
+        # 全国 2 率 100.00 が全国勝率と連結
+        (
+            " 8.00100.00 3.00 20.00 12 40.00101 40.00",
+            (8.00, 100.00, 3.00, 20.00, 12, 40.00, 101, 40.00),
+        ),
+        # 当地 2 率 100.00
+        (
+            " 4.00 40.00 6.50100.00 12 40.00101 40.00",
+            (4.00, 40.00, 6.50, 100.00, 12, 40.00, 101, 40.00),
+        ),
+        # モーター NO 3 桁とモーター 2 率 100.00
+        (
+            " 4.00 40.00 3.00 20.00123100.00101 40.00",
+            (4.00, 40.00, 3.00, 20.00, 123, 100.00, 101, 40.00),
+        ),
+        # ボート NO 3 桁とボート 2 率 100.00（行末まで隙間なし）
+        (
+            " 4.00 40.00 3.00 20.00 12 40.00123100.00",
+            (4.00, 40.00, 3.00, 20.00, 12, 40.00, 123, 100.00),
+        ),
+        # 当地成績なし
+        (
+            " 4.00 40.00 0.00  0.00 12 40.00101 40.00",
+            (4.00, 40.00, 0.00, 0.00, 12, 40.00, 101, 40.00),
+        ),
+    ],
+)
+def test_concatenated_columns(tail, want):
+    res = parse_b(_block(tail), DATE)
+    e = res.entries[0]
+    got = tuple(
+        e[k]
+        for k in (
+            "nat_win",
+            "nat_2r",
+            "loc_win",
+            "loc_2r",
+            "motor_no",
+            "motor_2r",
+            "boat_no",
+            "boat_2r",
+        )
+    )
+    assert got == want
+    assert (e["class"], e["weight"], e["branch"], e["name"], e["racer_id"]) == (
+        "B1",
+        48,
+        "大阪",
+        "甲野太一",
+        3011,
+    )
+    assert len(res.entries) == 6
+
+
+def test_malformed_entry_raises():
+    text = _block(" 5.55 44.44 4.44 33.33 41 29.87123 31.0x")
+    with pytest.raises(ParseError) as ei:
+        parse_b(text, DATE)
+    assert ei.value.line_no == 8
+    with pytest.raises(ParseError):
+        parse_b(_block(" 5.55 44.44 4.44", prefix="1 3011甲野太一26大阪48B1"), DATE)
+    bad_header = _block(" 5.55 44.44 4.44 33.33 41 29.87123 31.01").replace("H1800m", "H18")
+    with pytest.raises(ParseError) as ei:
+        parse_b(bad_header, DATE)
+    assert ei.value.line_no == 7
+
+
+def test_missing_boat_raises(text):
+    lines = text.split("\r\n")
+    header = next(i for i, ln in enumerate(lines) if ln.startswith("04BBGN"))
+    # 04 の 2R の 6 号艇の行を消す
+    target = next(i for i, ln in enumerate(lines) if ln.startswith("6 3026"))
+    del lines[target]
+    race2 = next(i for i in range(header, len(lines)) if " 2R " in lines[i])
+    with pytest.raises(ParseError) as ei:
+        parse_b("\r\n".join(lines), DATE)
+    assert ei.value.line_no == race2 + 1
+    assert "2R" in str(ei.value)
+    # 6 艇でも番号が重複していれば同じく ParseError
+    lines = text.split("\r\n")
+    i6 = next(i for i, ln in enumerate(lines) if ln.startswith("6 3026"))
+    lines[i6] = lines[i6].replace("6 3026", "5 3026", 1)
+    with pytest.raises(ParseError):
+        parse_b("\r\n".join(lines), DATE)
+
+
+def test_unknown_venue_raises(text):
+    bad = text.replace("04BBGN", "25BBGN", 1)
+    with pytest.raises(ParseError) as ei:
+        parse_b(bad, DATE)
+    assert ei.value.line_no == text.split("\r\n").index("04BBGN") + 1
+    assert "25" in str(ei.value)
+    assert len(VENUES) == 24 and VENUES["22"] == "福岡" and VENUES["11"] == "びわこ"
+
+
+def test_event_name_and_null_grade(result):
+    assert {r["event_name"] for r in result.races if r["jcd"] == "04"} == {NAME_04}
+    # 開催名は 10 文字に切り詰められていない全文
+    assert {r["event_name"] for r in result.races if r["jcd"] == "20"} == {NAME_20}
+    assert len(NAME_20) > 10
+    assert all(r["grade"] is None for r in result.races)
+
+
+def test_agrees_with_schedule(raw, text, result):
+    want = races_from_b_text(raw.decode("cp932"))
+    got: dict[str, list[int]] = {}
+    for r in result.races:
+        got.setdefault(r["jcd"], []).append(r["rno"])
+    assert got == want == {"04": list(range(1, 13)), "20": list(range(1, 13))}
+
+
+def test_decode_official_uses_cp932():
+    # cp932 の読み（波ダッシュは U+FF5E で NFKC 後は ~）。shift_jis なら別の文字や不正になる
+    assert decode_official(b"\x81\x60") == "~"
+    assert decode_official(b"\xee\xe0") == "髙"
+    assert decode_official(b"\x81\x20") == "\ufffd "
+    assert decode_official("１Ｒ　Ｈ１８００ｍ".encode("cp932")) == "1R H1800m"
+
+
+def test_cp932_only_characters_in_fixture(raw, result):
+    assert "ぷらす～戦".encode("cp932") in raw
+    assert "髙".encode("cp932") in raw
+    r6 = next(r for r in result.races if r["race_id"] == "202601150406")
+    assert r6["race_name"] == "ぷらす~戦"
+    assert _entries(result, "202601150406")[0]["name"] == "髙野六"
+    with pytest.raises(UnicodeDecodeError):
+        raw.decode("shift_jis")
+
+
+_RACE = " 1R  一般戦             H1800m  電話投票締切予定10:45 "
+_ENTRIES = [
+    f"{b} 30{10 + b}乙川太一29福岡49B2 4.10 31.02 3.31 23.50 25 30.85123 32.71 2 22    12"
+    for b in range(1, 7)
+]
+
+
+def _venue(jcd="04", end=None, begin=None):
+    lines = [begin or f"{jcd}BBGN", "*** 番組表 ***", "", "  テスト", "", _RACE, *_ENTRIES]
+    if end is not False:
+        lines.append(end or f"{jcd}BEND")
+    return lines
+
+
+def _file(*parts, start="STARTB", final="FINALB"):
+    lines = [start] if start else []
+    for p in parts:
+        lines += p
+    if final:
+        lines.append(final)
+    return "\r\n".join(lines) + "\r\n"
+
+
+def test_minimal_valid_and_empty_body():
+    assert len(parse_b(_file(_venue("04"), _venue("20")), DATE).races) == 2
+    res = parse_b(_file(), DATE)
+    assert res.races == [] and res.entries == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "\r\n\r\n",
+        _file(_venue(), start=None),
+        _file(_venue(), start="STARTK"),
+        _file(_venue(), final=None),
+        _file(_venue(end=False), final=None),
+        _file(_venue(end=False)),  # 場の途中で切れて FINALB だけが来る
+        _file(_venue(end="20BEND")),
+        _file(_venue("04"), _venue("04")),
+        _file(_venue(begin="04BBGN x")),
+        _file(_venue(end="04BEND x")),
+        _file(["04BBGN", "*** 番組表 ***", "", "  テスト", "", "04BEND"]),
+        _file(["04BEND"]),
+        _file(_venue(end=False), _venue("20")),  # 04 が閉じないまま次の場が始まる
+    ],
+)
+def test_structure_errors_raise(text):
+    with pytest.raises(ParseError):
+        parse_b(text, DATE)

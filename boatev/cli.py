@@ -1,4 +1,7 @@
-"""boatev コマンド。実装済みは precheck・download・parse・odds・beforeinfo、ほかはスタブ。"""
+"""boatev コマンド。
+
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse、ほかはスタブ。
+"""
 
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ COMMANDS: dict[str, str] = {
     "parse": "LZH を解凍・パースして Parquet に保存する",
     "odds": "単勝オッズを取得する",
     "beforeinfo": "直前情報を取得する",
+    "pageparse": "保存済みのオッズ・直前情報ページをパースして Parquet に保存する",
     "features": "特徴量テーブルを作成する",
     "train": "勝率モデルを学習し T・α・β を推定する",
     "backtest": "回収率レポートを出力する",
@@ -127,6 +131,34 @@ def _add_parse_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_pageparse_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--from",
+        dest="start",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="開始日（含む。省略すると保存済みページ・parse 済みの results の最初の日から）",
+    )
+    p.add_argument(
+        "--to",
+        dest="end",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="終了日（含む。省略すると最後の日まで）",
+    )
+    p.add_argument("--force", action="store_true", help="出力済みの日もやり直す")
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="書き出さず、パース結果と K の照合レポートを表示する（--from/--to で絞る）",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
 def _add_page_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--from",
@@ -165,6 +197,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_parse_args(p)
         elif name in PAGE_COMMANDS:
             _add_page_args(p)
+        elif name == "pageparse":
+            _add_pageparse_args(p)
     return parser
 
 
@@ -227,6 +261,32 @@ def _run_parse(args: argparse.Namespace) -> int:
     return parse.run_parse(cfg, args.start, args.end, force=args.force)
 
 
+def _run_pageparse(args: argparse.Namespace) -> int:
+    from boatev import pageparse
+    from boatev.config import ConfigError, load_config
+
+    if args.start is not None and args.end is not None and args.start > args.end:
+        print(
+            f"boatev pageparse: --from が --to より後: {args.start} > {args.end}", file=sys.stderr
+        )
+        return EXIT_USAGE
+    if args.check and args.force:
+        print(
+            "boatev pageparse: --check は書き出さないので --force と併用できない", file=sys.stderr
+        )
+        return EXIT_USAGE
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev pageparse: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.check:
+        from boatev import pagecheck
+
+        return pagecheck.run_check(cfg, args.start, args.end)
+    return pageparse.run_pageparse(cfg, args.start, args.end, force=args.force)
+
+
 def _run_pagefetch(args: argparse.Namespace) -> int:
     from boatev import pagefetch
     from boatev.config import ConfigError, load_config
@@ -272,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     _make_output_lossless()
     parser = build_parser()
     args, unknown = parser.parse_known_args(argv)
-    if args.command in ("precheck", "download", "parse", *PAGE_COMMANDS):
+    if args.command in ("precheck", "download", "parse", "pageparse", *PAGE_COMMANDS):
         if unknown:  # 実装済みのコマンドは未知の引数を黙って捨てない
             parser.error(f"unrecognized arguments: {' '.join(unknown)}")
         if args.command == "precheck":
@@ -281,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_download(args)
         if args.command == "parse":
             return _run_parse(args)
+        if args.command == "pageparse":
+            return _run_pageparse(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

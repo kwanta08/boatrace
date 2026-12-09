@@ -12,6 +12,7 @@ NAMES = [
     "parse",
     "odds",
     "beforeinfo",
+    "pageparse",
     "features",
     "train",
     "backtest",
@@ -33,7 +34,7 @@ def test_help_lists_all(capsys):
         assert name in out
 
 
-IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo")
+IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo", "pageparse")
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])
@@ -302,4 +303,53 @@ def test_parse_rejects_unknown_args():
 
 def test_parse_runs_on_empty_data_dir(valid_config, no_network, capsys):
     assert main(["parse", "--config", str(valid_config)]) == 0
+    assert "対象 0 日" in capsys.readouterr().out
+
+
+@pytest.fixture
+def recorded_pageparse(monkeypatch):
+    calls: list[dict] = []
+
+    def fake(cfg, start=None, end=None, *, force=False, **kw):
+        calls.append({"cfg": cfg, "start": start, "end": end, "force": force, **kw})
+        return 5
+
+    monkeypatch.setattr("boatev.pageparse.run_pageparse", fake)
+    return calls
+
+
+def test_pageparse_passes_defaults(valid_config, recorded_pageparse, tmp_path, no_network):
+    assert main(["pageparse", "--config", str(valid_config)]) == 5
+    (c,) = recorded_pageparse
+    assert (c["start"], c["end"], c["force"]) == (None, None, False)
+    assert c["cfg"].data_dir == tmp_path / "data"
+
+
+def test_pageparse_passes_options(valid_config, recorded_pageparse, no_network):
+    argv = ["pageparse", "--from", "2024-01-05", "--to", "2024-01-07", "--force"]
+    assert main([*argv, "--config", str(valid_config)]) == 5
+    (c,) = recorded_pageparse
+    assert (c["start"], c["end"], c["force"]) == (dt.date(2024, 1, 5), dt.date(2024, 1, 7), True)
+
+
+def test_pageparse_rejects_from_after_to(valid_config, recorded_pageparse, no_network, capsys):
+    argv = ["pageparse", "--from", "2024-01-06", "--to", "2024-01-05"]
+    assert main([*argv, "--config", str(valid_config)]) == 2
+    assert "--from が --to より後" in capsys.readouterr().err
+    assert recorded_pageparse == []
+
+
+def test_pageparse_missing_config_exits_2(tmp_path, no_network, capsys):
+    assert main(["pageparse", "--config", str(tmp_path / "no-such-config.yaml")]) == 2
+    assert "設定エラー" in capsys.readouterr().err
+
+
+def test_pageparse_rejects_unknown_args():
+    with pytest.raises(SystemExit) as e:
+        main(["pageparse", "--bogus"])
+    assert e.value.code == 2
+
+
+def test_pageparse_runs_on_empty_data_dir(valid_config, no_network, capsys):
+    assert main(["pageparse", "--config", str(valid_config)]) == 0
     assert "対象 0 日" in capsys.readouterr().out

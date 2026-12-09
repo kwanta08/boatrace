@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import time
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -202,8 +203,14 @@ def _dest(data_dir: Path, table: str, date: dt.date) -> Path:
     return Path(data_dir) / "processed" / table / f"{date:%Y%m%d}.parquet"
 
 
-def _up_to_date(data_dir: Path, date: dt.date, meta: dict[str, str]) -> bool:
-    for table in SCHEMAS:
+def tables_up_to_date(
+    data_dir: Path, date: dt.date, meta: dict[str, str], tables: Iterable[str]
+) -> bool:
+    """`tables` の各テーブルのその日のファイルがあり、メタデータが `meta` とすべて一致するか。
+
+    parse（SCHEMAS の 4 テーブル）と pageparse（odds_win・before_info）が共有する。
+    """
+    for table in tables:
         try:
             md = pq.read_schema(_dest(data_dir, table, date)).metadata or {}
         except OSError, pa.ArrowException:
@@ -271,14 +278,21 @@ def _combine(
     return out
 
 
-def _write_day(
-    data_dir: Path, date: dt.date, rows: dict[str, list[dict[str, Any]]], meta: dict[str, str]
+def write_tables(
+    data_dir: Path,
+    date: dt.date,
+    rows: dict[str, list[dict[str, Any]]],
+    meta: dict[str, str],
+    schemas: Mapping[str, pa.Schema],
 ) -> None:
-    """4 ファイルを `.` 始まりの一時ファイルに書いてから置き換える。途中で止まっても
-    壊れたファイルは残らない（一部だけ新しい日は指紋が合わず、次回やり直す）。"""
+    """`schemas` の各テーブルを `.` 始まりの一時ファイルに書いてから置き換える。途中で止まっても
+    壊れたファイルは残らない（一部だけ新しい日は指紋が合わず、次回やり直す）。
+
+    parse（SCHEMAS の 4 テーブル）と pageparse（odds_win・before_info）が共有する。
+    """
     staged: list[tuple[Path, Path]] = []
     try:
-        for table, schema in SCHEMAS.items():
+        for table, schema in schemas.items():
             dest = _dest(data_dir, table, date)
             dest.parent.mkdir(parents=True, exist_ok=True)
             tmp = dest.parent / f".{dest.name}.{secrets.token_hex(4)}.tmp"
@@ -311,7 +325,7 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
         _META_K: _sha(raws["K"]),
         _META_VERSION: PARSE_VERSION,
     }
-    if not force and _up_to_date(cfg.data_dir, date, meta):
+    if not force and tables_up_to_date(cfg.data_dir, date, meta, SCHEMAS):
         return _DayResult(True, sources, {})
 
     b: BResult | None = None
@@ -327,17 +341,22 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
     except ParseError as e:
         raise _DayError(f"K{date:%y%m%d}.TXT: {e}") from e
     rows = _combine(date, b, k)
-    _write_day(cfg.data_dir, date, rows, meta)
+    write_tables(cfg.data_dir, date, rows, meta, SCHEMAS)
     return _DayResult(False, sources, {t: len(r) for t, r in rows.items()})
 
 
 def read_processed(data_dir: Path, table: str) -> pa.Table:
     """`data/processed/<table>/` の `*.parquet` だけを名前（日付）順に読んで連結する。
 
+    table は SCHEMAS の 4 テーブルと、pageparse の odds_win・before_info。
     `.` で始まる一時ファイルや `.part` などは読まない。1 つも無ければ 0 行の表。
     """
-    if table not in SCHEMAS:
-        raise ValueError(f"table は {tuple(SCHEMAS)} のどれか: {table!r}")
+    # 遅延 import：pageparse は parse を import するので、モジュールの先頭では読まない
+    from boatev.pageparse import SCHEMAS as PAGE_SCHEMAS
+
+    schemas = {**SCHEMAS, **PAGE_SCHEMAS}
+    if table not in schemas:
+        raise ValueError(f"table は {tuple(schemas)} のどれか: {table!r}")
     d = Path(data_dir) / "processed" / table
     files = (
         sorted(p for p in d.glob("*.parquet") if p.is_file() and not p.name.startswith("."))
@@ -345,7 +364,7 @@ def read_processed(data_dir: Path, table: str) -> pa.Table:
         else []
     )
     if not files:
-        return SCHEMAS[table].empty_table()
+        return schemas[table].empty_table()
     tables = [pq.read_table(p).replace_schema_metadata(None) for p in files]
     return pa.concat_tables(tables)
 

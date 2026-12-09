@@ -28,7 +28,7 @@ branch: feature/boatev
 | 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 完了（2026-12-09、`s02-download-pagefetch`） |
 | 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`） |
-| 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 未着手 |
+| 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 未着手 |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 未着手 |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 未着手 |
@@ -80,8 +80,26 @@ s03 はフェーズ 4 を実施した。作業記録は `.claude/loop/s03-parse/
 - 並行して pytest を走らせるときは `--basetemp` をプロセスごとに分ける（同じだと消去が衝突して PermissionError）
 - 既知の妥協：大文字小文字を区別する FS で、TXT が消えて大文字名の `.LZH` だけが残る日は「無い」扱いになる（download は小文字名で保存し、Windows・既定の APFS では起きない）。pyarrow 26.0.1 の macOS 用 wheel は未確認
 
+## s04-pageparse で済んだこと・後続への申し送り（2026-12-09、実行PC）
+
+s04 はフェーズ 5 を実施した。作業記録は `.claude/loop/s04-pageparse/`（plan.md・review-*.md・report.md・vault-notes.md）。
+
+- 済み：`boatev pageparse [--from] [--to] [--force]`（`boatev/pageparse.py`、パーサーは `boatev/parse_pages.py`）。保存ページ `data/raw/pages/{odds,beforeinfo}/<日>/<jcd>_<rno 2 桁>.html` と parse の出力（results・races）→ `data/processed/odds_win/`・`before_info/<YYYYMMDD>.parquet`（1 日 1 ファイル、ページが無い日の odds_win は 0 行）。読み出しは `boatev.parse.read_processed(data_dir, "odds_win" | "before_info")`。スキーマは `boatev.pageparse.SCHEMAS`（`parse.SCHEMAS` とは別）。手順は `boatev parse` → `boatev pageparse`（逆でも、後で parse すると K の指紋が変わって pageparse がその日をやり直す）。照合レポートは `boatev pageparse --check [--from] [--to]`（`boatev/pagecheck.py`、書き出さない）
+- 飛ばす条件：その日の全ページの中身の sha256・parse の K の指紋（K の sha256 と PARSE_VERSION）・`PAGEPARSE_VERSION` が一致する日。パーサーの出力を変えたら `PAGEPARSE_VERSION` を上げる。終了コード 0 / 1 エラーあり / 2 使い方・設定 / 130。`--check` は表を読めれば 0（不一致があっても 0）、読めなければ 1
+- 列：odds_win = race_id, boat, snapshot（いまは常に `final`。「締切時オッズ」でないページはその日のエラー）, odds, fetched_at（ページファイルの mtime を秒に切り捨て、`timestamp[ms, tz=+09:00]`）。before_info = race_id, boat, exhibition_time, exhibition_course（スタート展示の並び順）, tilt, parts_changed（部品交換のラベルを `,` でつないだ文字列、交換なしは `""`、k_proxy は null）, weather, wind_dir（K と同じ 8 方位＋無風）, wind_speed, wave, source（`page` / `k_proxy`）, weather_as_of（spec に無い列。ページの「水面気象情報」の後ろ：`16:03現在`・`11R時点`、k_proxy は null）。出典はレースごとに 1 つ：直前情報ページがあれば page、無くて results があれば k_proxy（展示タイムは results、気象は races、他は null）
+- 未知の形はその日のエラー（title 違い、レースの食い違い、表の欠け、6 艇そろわない、未知の値、オッズ 1.0 未満）。例外：K で中止（races.canceled=True）のレースのページは飛ばして数える。実データ（44 ページ）に無かった形：オッズの欠場表記（「欠場」と仮定）、票数 0 の艇、中止・存在しないレースのページ、1000 倍以上のオッズ、雪・霧の表示、2R〜11R のページ。長期取得の全期間を pageparse すると止まる日が出うる → そのページを見て parse_pages.py に足し、`PAGEPARSE_VERSION` を上げて再実行
+- **ページの気象は同じレースの K ではなく「時点の合う K のレース」の値**：N レースのページ（「(N−1)R時点」）は K の N−1 レース、1R のページ（「HH:MM現在」）は K の最終レース（締切より後）と 4 項目とも 22/22 で一致。風向は `is-wind<W>` と会場の図の向き `is-direction<D>` から 方位 = ((W−D)×22.5°+180°) mod 360（W=17 は無風）で、この比較で 22/22。長期取得後に `--check` の (c1) で確かめ直す
+- フェーズ 6 `features`：(1) 1R の page の気象は締切より後の値（使わない、または K の値に置き換えるなどを決める）(2) k_proxy の気象は「そのレースの時点」の K の値で、締切前に公開される page の値（前のレースの時点）より後の観測。同じレースの k_proxy と page の 4 項目一致は 5/22（`--check` の (c2)）なので、page と k_proxy を混ぜる期間の扱いを決める (3) 展示タイムは page と K が 132/132 で一致（時点ルール 4 の確認）(4) 展示進入・チルト・部品交換は page の期間だけ（k_proxy は null、時点ルール 3）
+- フェーズ 6・8・10：欠場の確実な判別は results.status=K。odds_win の行の有無（`pageparse.absent_boats`、行のあるレースで行の無い艇）は spec の注記どおりの補助で、欠場の実ページが無く未検証。`--check` の (d) が「K なのに odds_win に行がある」艇を数える。単勝オッズ×100 と単勝払戻は 22 中 21 一致、残り 1 件は F の返還で払戻が再計算された（ページ注記「レース開始後の返還欠場等によるオッズの変動は反映されません」）
+- フェーズ 11 `today`：`parse_pages.parse_odds_page` は final かどうかを返すだけなので締切前のページにも使える（T-5 の snapshot は today で扱う）。当日取ったページの「現在」は取得時点の気象で、過去ページの「現在」（最終レース）と意味が違う → `--check` の (c1) はその日を合わない扱いにする
+- pyarrow のタイムゾーン：tz="UTC" はこの Windows（tzdata なし）で読み戻せない（ArrowInvalid）。固定オフセット `+09:00` を使う。timestamp の単位 s は Parquet を往復すると ms になる
+- 実データ（2026-12-09）：pageparse 1 回目 10 日書き出し・エラー 0・0.5 秒、2 回目 10 日飛ばし・0.1 秒。odds_win 132 行（22 レース）、before_info 8,778 行（＝ results の行数。内訳は page 132・k_proxy 8,646）
+- 既知の妥協：飛ばす日でも範囲内の全ページを読んで sha256 を取る（年 10 万ページで約 4 GB を毎回読む計算。長期取得後に遅ければ、mtime とサイズで先に絞る形を検討）。run_parse → run_pageparse を通す自動テストは無い（契約は parse の共有定数経由、実データで両順序を確認）
+- 実サンプル：`tests/fixtures/real/pages/` の 6 件で `tests/test_parse_pages_real.py` が skip されずに通る。欠場のある実ページ（20231209 の 21_10・19_08、20261109 の 02_07）を置くと受け口テスト `test_real_absent_boat_pages` が走る（いまは 3 件 skip）
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
 - spec「決めること」の 1 点の上限額は未定 → config に仮の値を置き、要判断に積む
 - races.grade の出典（B・K に無い）は未定 → parse では null、要判断に積む（s03）
+- 欠場の表記の確認（s04）：欠場のあるレースの odds・beforeinfo ページ（例 20231209 の 21 場 10R・19 場 8R、20261109 の 02 場 7R）を取得して `tests/fixtures/real/pages/` に置く

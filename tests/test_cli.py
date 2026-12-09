@@ -34,7 +34,7 @@ def test_help_lists_all(capsys):
         assert name in out
 
 
-IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo", "pageparse")
+IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo", "pageparse", "features")
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])
@@ -352,4 +352,58 @@ def test_pageparse_rejects_unknown_args():
 
 def test_pageparse_runs_on_empty_data_dir(valid_config, no_network, capsys):
     assert main(["pageparse", "--config", str(valid_config)]) == 0
+    assert "対象 0 日" in capsys.readouterr().out
+
+
+@pytest.fixture
+def recorded_features(monkeypatch):
+    calls: list[dict] = []
+
+    def fake(cfg, start=None, end=None, *, force=False, **kw):
+        calls.append({"cfg": cfg, "start": start, "end": end, "force": force, **kw})
+        return 5
+
+    monkeypatch.setattr("boatev.features.run_features", fake)
+    return calls
+
+
+def test_features_help(capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["features", "--help"])
+    assert e.value.code == 0
+    out = capsys.readouterr().out
+    for opt in ("--from", "--to", "--force", "--config"):
+        assert opt in out
+
+
+def test_features_passes_args(valid_config, recorded_features, tmp_path, no_network):
+    assert main(["features", "--config", str(valid_config)]) == 5
+    argv = ["features", "--from", "2024-01-05", "--to", "2024-01-07", "--force"]
+    assert main([*argv, "--config", str(valid_config)]) == 5
+    c0, c1 = recorded_features
+    assert (c0["start"], c0["end"], c0["force"]) == (None, None, False)
+    assert c0["cfg"].data_dir == tmp_path / "data"
+    assert (c1["start"], c1["end"], c1["force"]) == (dt.date(2024, 1, 5), dt.date(2024, 1, 7), True)
+
+
+def test_features_from_after_to(valid_config, recorded_features, no_network, capsys):
+    argv = ["features", "--from", "2024-01-06", "--to", "2024-01-05"]
+    assert main([*argv, "--config", str(valid_config)]) == 2
+    assert "--from が --to より後" in capsys.readouterr().err
+    assert recorded_features == []
+
+
+def test_features_bad_config(tmp_path, no_network, capsys):
+    assert main(["features", "--config", str(tmp_path / "no-such-config.yaml")]) == 2
+    assert "設定エラー" in capsys.readouterr().err
+
+
+def test_features_rejects_unknown_args():
+    with pytest.raises(SystemExit) as e:
+        main(["features", "--bogus"])
+    assert e.value.code == 2
+
+
+def test_features_runs_on_empty_data_dir(valid_config, no_network, capsys):
+    assert main(["features", "--config", str(valid_config)]) == 0
     assert "対象 0 日" in capsys.readouterr().out

@@ -348,13 +348,14 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
 def read_processed(data_dir: Path, table: str) -> pa.Table:
     """`data/processed/<table>/` の `*.parquet` だけを名前（日付）順に読んで連結する。
 
-    table は SCHEMAS の 4 テーブルと、pageparse の odds_win・before_info。
+    table は SCHEMAS の 4 テーブルと、pageparse の odds_win・before_info、features の features。
     `.` で始まる一時ファイルや `.part` などは読まない。1 つも無ければ 0 行の表。
     """
-    # 遅延 import：pageparse は parse を import するので、モジュールの先頭では読まない
+    # 遅延 import：pageparse・features は parse を import するので、モジュールの先頭では読まない
+    from boatev.features import SCHEMAS as FEATURE_SCHEMAS
     from boatev.pageparse import SCHEMAS as PAGE_SCHEMAS
 
-    schemas = {**SCHEMAS, **PAGE_SCHEMAS}
+    schemas = {**SCHEMAS, **PAGE_SCHEMAS, **FEATURE_SCHEMAS}
     if table not in schemas:
         raise ValueError(f"table は {tuple(schemas)} のどれか: {table!r}")
     d = Path(data_dir) / "processed" / table

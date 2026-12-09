@@ -1,6 +1,6 @@
 """boatev コマンド。
 
-実装済みは precheck・download・parse・odds・beforeinfo・pageparse、ほかはスタブ。
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features、ほかはスタブ。
 """
 
 from __future__ import annotations
@@ -159,6 +159,29 @@ def _add_pageparse_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_features_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--from",
+        dest="start",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="開始日（含む。省略すると parse 済みの entries の最初の日から）",
+    )
+    p.add_argument(
+        "--to",
+        dest="end",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="終了日（含む。省略すると最後の日まで）",
+    )
+    p.add_argument("--force", action="store_true", help="出力済みの日もやり直す")
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
 def _add_page_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--from",
@@ -199,6 +222,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_page_args(p)
         elif name == "pageparse":
             _add_pageparse_args(p)
+        elif name == "features":
+            _add_features_args(p)
     return parser
 
 
@@ -287,6 +312,21 @@ def _run_pageparse(args: argparse.Namespace) -> int:
     return pageparse.run_pageparse(cfg, args.start, args.end, force=args.force)
 
 
+def _run_features(args: argparse.Namespace) -> int:
+    from boatev import features
+    from boatev.config import ConfigError, load_config
+
+    if args.start is not None and args.end is not None and args.start > args.end:
+        print(f"boatev features: --from が --to より後: {args.start} > {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev features: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    return features.run_features(cfg, args.start, args.end, force=args.force)
+
+
 def _run_pagefetch(args: argparse.Namespace) -> int:
     from boatev import pagefetch
     from boatev.config import ConfigError, load_config
@@ -332,7 +372,7 @@ def main(argv: list[str] | None = None) -> int:
     _make_output_lossless()
     parser = build_parser()
     args, unknown = parser.parse_known_args(argv)
-    if args.command in ("precheck", "download", "parse", "pageparse", *PAGE_COMMANDS):
+    if args.command in ("precheck", "download", "parse", "pageparse", "features", *PAGE_COMMANDS):
         if unknown:  # 実装済みのコマンドは未知の引数を黙って捨てない
             parser.error(f"unrecognized arguments: {' '.join(unknown)}")
         if args.command == "precheck":
@@ -343,6 +383,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_parse(args)
         if args.command == "pageparse":
             return _run_pageparse(args)
+        if args.command == "features":
+            return _run_features(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

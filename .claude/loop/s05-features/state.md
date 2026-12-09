@@ -1,7 +1,7 @@
 ---
 task: s05-features
 plan: max
-updated: 2026-12-09（完了、コミット前）
+updated: 2026-12-09（完了）
 ---
 
 # s05-features（ROADMAP フェーズ 6 features、spec 実装順序 9）
@@ -46,7 +46,7 @@ updated: 2026-12-09（完了、コミット前）
 - [x] 実データ 10 日分で features（本体、W4 R1 前のコード）— 1 回目 10 日書き出し・エラー 0・終了 0・0.5 秒（8,856 行＝entries、スキーマ一致）、2 回目 10 日飛ばし・0.2 秒。weather_src：k_prev 7,986 / k_self 732（全部 1R）/ page 66（12R）/ null 72（びわこ 12-02 全 R 中止）。before_source：k_proxy 8,646 / page 132 / null 78。page の気象＝K の N−1 レース 66/66。履歴・場の 6 列を素朴な全走査（スクラッチ q5.py）と全 8,856 行で突き合わせ、食い違い 0。履歴の埋まり：2023-12-09・2025-12-09 は 0（窓に前の日が無い）、2026-12-08 は選手の平均着順 89%・場×艇番 100%。ナイター＝01・07・12・15・19・20・24 だけ 1
 - [x] 全体のテストと全体差分の評価 — 全体差分 1/3 周 R1 APPROVE（fable）。最終ゲート：ruff 2 本クリア、558 passed / 4 skipped（skip は既存 4 件）。最終コードで features --force → 1 回目と値・メタデータ一致、続く実行は 10 日飛ばし
 - [x] ROADMAP 更新・report.md・vault-notes.md
-- [ ] コミット・push
+- [x] コミット d45d086（feature/boatev、作成者は `git -c` で kwanta08）、push 成功（origin/feature/boatev = e1715d0..d45d086）。続けて作業記録の追記コミット
 
 ## 偵察で分かったこと（2026-12-09、data/processed の 10 日分）
 - races 1,476 / entries 8,856（全レース 6 艇、races と entries のレース集合は一致＝K にだけあるレースは無い）/ results 8,778（1,463 レース。中止 13 レース＝202612021101〜12・202612062212 は results・気象とも無い）
@@ -60,7 +60,7 @@ updated: 2026-12-09（完了、コミット前）
 - 依存は pyarrow だけ（pandas・numpy なし）
 
 ## 次にやること
-- コミット（`git -c user.name=kwanta08 -c user.email=<既存と同じ>`）→ push（GIT_TERMINAL_PROMPT=0）→ report.md・state.md に結果を追記してもう 1 コミット
+- なし（タスク完了。フェーズ 7 には進まない・学習しない）。利用者は要判断を確認する
 
 ## 要判断
 - （新規）直近 10 走を 1 年の窓に限ってよいか（plan 仮決め 5。spec の「直近10走」に期間の指定なし）

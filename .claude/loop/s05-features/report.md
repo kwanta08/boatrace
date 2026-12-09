@@ -78,7 +78,8 @@ plan は評価 2 周で承認（`plan.md` rev 2）。work-item ごとに impleme
 
 ## コミット
 
-- （コミットと push の結果はこの下に追記する）
+- d45d086「parse・pageparse の出力から特徴量表を作る features と日付の分割を追加（spec ステップ 9）」（`feature/boatev`、作成者は `git -c` で kwanta08）。push 成功（origin/feature/boatev = e1715d0..d45d086）
+- 続けてこの報告と state の追記コミットを積んで push する
 
 ## 発見
 

@@ -62,7 +62,7 @@ plan は評価 3 周で承認（`plan.md` rev 3。承認後の変更は末尾の
 
 ## コミット
 
-- このあと `feature/boatev` にコミットして push する（結果は state.md の進捗に追記する）
+- `734d801` 番組表 B・競走成績 K を Parquet にする parse を追加（spec ステップ 6）。`feature/boatev` に push 済み（936931e..734d801）。合成フィクスチャのブロブが CRLF のまま入ったことを `git rev-parse HEAD:<path>` で確認（ed0c416… / 42fe837…）。続けて、この報告に push 結果を追記するコミットを積んでいる。main への merge は利用者が行う
 
 ## 発見
 

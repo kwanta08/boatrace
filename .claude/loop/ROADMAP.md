@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-24
+updated: 2026-12-09
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -25,8 +25,8 @@ branch: feature/boatev
 | # | TASK | 仕様の該当節 | 受入基準 | risk | 前提 | ネット / 長時間 | 状態 |
 |---|---|---|---|---|---|---|---|
 | 1 | `scaffold`（→ `s01-scaffold-precheck` で実施） | 実装順序 1、前提と制約、システム構成 | ① `py -3.14 -m venv` → requirements-dev.txt で入り、空でないスモークテストと lint が緑 ② `config.yaml` を読む設定ローダ（パス・間隔・閾値・予算。7z パスはハードコードしない）と `boatev <cmd> --help` の CLI 骨格 ③ `.gitignore` が data/ models/ reports/ config.yaml tests/fixtures/real/ .env .venv を除外し、`config.example.yaml` をコミット | low | — | なし | 完了（2026-10-24） |
-| 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 未着手 |
-| 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 未着手 |
+| 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 完了（2026-12-09、`s02-download-pagefetch`） |
+| 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 未着手 |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 未着手 |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 未着手 |
@@ -47,6 +47,22 @@ s01 は spec ステップ 1・2 をまとめて実施した（フェーズ 1 全
 - フェーズ 9 `betting`：config は `budget.monthly_yen` が 10,000 を超えても受け付ける → 月 1 万円の上限はコード側でも強制する
 - cli.py の precheck の既定値（`[1, 12]`、`2`）は precheck.py の定数と二重持ち（値は一致）
 - 利用者の作業：実行PCで `config.yaml` を role: exec にして `boatev precheck --date <過去日> [--date ...]` を実行し、取得できる期間を確かめる。保存 HTML を `tests/fixtures/real/pages/` に持ってくる（フェーズ 5 のパーサー用）
+
+## s02-download-pagefetch で済んだこと・後続への申し送り（2026-12-09、実行PC）
+
+s02 はフェーズ 2・3 を実施した。作業記録は `.claude/loop/s02-download-pagefetch/`（plan.md・review-*.md・report.md・vault-notes.md）。
+
+- 済み：`boatev download --from --to [--force]`（`boatev/download.py`。古い順、B→K、取得済みは飛ばす、当日・前日は取り直し、TXT が無い・読めない日は解凍だけやり直す、当日・前日の 404 は「未公開」）、`boatev odds|beforeinfo --from --to [--jcd] [--rno] [--force]`（`boatev/pagefetch.py`。新しい順、対象レースは B から、保存済みは飛ばす、HTTP 200 かつ title が合うときだけ保存、`--to` は今日より前）。共通部品 `boatev/pages.py`（`page_url`・`page_path`・`save_atomic`・`looks_like_page`・`migrate_legacy_names`）と `boatev/schedule.py`（`venues_from_b_text`・`races_from_b_text`・`read_b_races`）。precheck もこれらを使う
+- 終了コード（download・odds・beforeinfo）：0 全部成功 / 1 エラーあり・連続 5 件の通信失敗（通信例外・403/429/5xx）で打ち切り・ロック中 / 2 使い方・設定・7z 不在（download）・role（odds・beforeinfo） / 130 Ctrl-C。再開は同じコマンドの再実行。precheck は s01 のまま：Ctrl-C は捕まえず（トレースバック）、7z 不在は LZH ごとのエラーで終了 1。ロック中・移行エラーは 1
+- 重複（技術的負債、挙動の食い違いは無い）：連続失敗の判定（`_SERVER_SIDE_STATUS`・`MAX_CONSECUTIVE_FAILURES`）、Fetcher の引数の組み立て、移行結果の表示が download.py・pagefetch.py・precheck.py にある。移行結果の表示形式は precheck と pagefetch で違う
+- 並列化しない：`fetch_lock(data_dir, "lzh"|"page")`（`data/raw/.locks/`、OS のファイルロック）。odds と beforeinfo は同時に走らない（片方はロック中で終了 1）。間隔の強制は従来どおりプロセス内の RateLimiter
+- ページの保存名は `<jcd>_<rno 2 桁>.html` に変更（race_id の下 4 桁と同じ並び）。旧名 `<jcd>_<rno>.html` は odds / beforeinfo / precheck の開始時に自動で改名（実行PC の precheck 分 16 件を改名済み）
+- 解凍の不具合を修正：`extract_lzh` が tempfile の作業ディレクトリを使っていたため、Python 3.13+ の Windows で解凍 TXT が保護 DACL になり、昇格プロセスで作ると通常権限から読めなかった。作業ディレクトリを素の mkdir に変更。実行PC の読めなかった TXT 8 件は download で解凍し直して解消。**取得・解凍・pytest は昇格した端末で走らせない**
+- 実測（実行PC、2026-12-09）：LZH は 1 件あたり約 2.4 秒（取得＋解凍、1 週間 14 件で 33.6 秒）。ページは 1 件あたり平均 3.6〜5.2 秒（小規模。長期取得の見積もりはステップ 5 の最初の数日で測り直す）
+- フェーズ 4 `parse`：`[BK]YYMMDD.TXT` の場所は `lzh.extracted_txt(data_dir, kind, date)` で引ける。B のレース見出しは NFKC 後 `^[ \t]*(\d{1,2})R\s`（1R〜9R は生で全角スペース＋全角数字）。`data/raw/.locks/` と `data/raw/pages/` は B/K の走査対象外
+- フェーズ 5 `pageparse`：保存ページは UTF-8。title で種別を見分けられる（「オッズ（単勝・複勝）｜…」「直前情報｜…」）。precheck の保存は形を見ないので、precheck が保存したメンテナンス画面などは odds / beforeinfo が「保存済み」として飛ばす（パーサーで弾く）。存在しないレース・保存期間外のページが同じ title で返るかは未確認。実サンプルは実行PC の `tests/fixtures/real/pages/`・`tests/fixtures/real/lzh/` に置いた（git 管理外。開発PC には手で持っていく）
+- 長期取得（ステップ 5、利用者）：`boatev download --from <開始> --to <今日>` のあと、`boatev odds --from <開始> --to <昨日>` と `boatev beforeinfo ...` を**順番に**（同時には走らない）。途中で止めても同じコマンドで続きから。B が無い日はページ側がエラーにするので、先に download を済ませる
+- 既知の妥協：tests/test_cli.py の日付境界のテスト 3 本は 0 時をまたぐ瞬間に落ちうる。実 B に見出しの無い場（当日中止など）が現れると、正しい B でも odds / beforeinfo はその場をエラー（終了 1）にする
 
 ## ループ外（利用者が実行・決定する）
 

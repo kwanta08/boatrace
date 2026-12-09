@@ -1,4 +1,9 @@
+import datetime as dt
+import re
+from pathlib import Path
+
 import pytest
+import requests
 
 from boatev.cli import COMMANDS, main
 
@@ -28,9 +33,211 @@ def test_help_lists_all(capsys):
         assert name in out
 
 
-@pytest.mark.parametrize("name", [n for n in NAMES if n != "precheck"])
+IMPLEMENTED = ("precheck", "download", "odds", "beforeinfo")
+
+
+@pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])
 def test_stub_exit_code(name, capsys):
     assert main([name]) == 2
     captured = capsys.readouterr()
     assert "未実装" in captured.err
     assert captured.out == ""
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def valid_config(tmp_path) -> Path:
+    """config.example.yaml を写し、paths.data_dir を tmp_path 配下に向けた有効な設定。"""
+    text = (ROOT / "config.example.yaml").read_text(encoding="utf-8")
+    data_dir = (tmp_path / "data").as_posix()
+    text, n = re.subn(r"(?m)^(\s*data_dir:).*$", lambda m: f"{m.group(1)} {data_dir}", text)
+    assert n == 1
+    p = tmp_path / "config.yaml"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("ネットワークに出てはいけない")
+
+    monkeypatch.setattr(requests.Session, "get", boom)
+
+
+@pytest.mark.parametrize(
+    ("argv_fn", "reason"),
+    [
+        pytest.param(
+            lambda t: ["--from", "2024-01-06", "--to", "2024-01-05"],
+            "--from が --to より後",
+            id="from-after-to",
+        ),
+        pytest.param(
+            lambda t: ["--from", "2024-01-05", "--to", (t + dt.timedelta(days=1)).isoformat()],
+            "--to が今日",
+            id="to-tomorrow",
+        ),
+    ],
+)
+def test_download_rejects_bad_date_ranges(argv_fn, reason, valid_config, no_network, capsys):
+    argv = ["download", *argv_fn(dt.date.today()), "--config", str(valid_config)]
+    assert main(argv) == 2
+    assert reason in capsys.readouterr().err
+
+
+def test_download_rejects_bad_date_format(valid_config, no_network):
+    argv = ["download", "--from", "2024/01/05", "--to", "2024-01-06", "--config", str(valid_config)]
+    with pytest.raises(SystemExit) as e:
+        main(argv)
+    assert e.value.code == 2
+
+
+def test_download_missing_config_exits_2(tmp_path, no_network, capsys):
+    missing = tmp_path / "no-such-config.yaml"
+    argv = ["download", "--from", "2024-01-05", "--to", "2024-01-06", "--config", str(missing)]
+    assert main(argv) == 2
+    assert "設定エラー" in capsys.readouterr().err
+
+
+@pytest.fixture
+def recorded(monkeypatch):
+    calls: list[dict] = []
+
+    def fake(cfg, start, end, *, force=False, today=None, **kw):
+        calls.append({"cfg": cfg, "start": start, "end": end, "force": force, "today": today})
+        return 7
+
+    monkeypatch.setattr("boatev.download.run_download", fake)
+    return calls
+
+
+def test_download_accepts_to_today(valid_config, recorded):
+    today = dt.date.today()
+    argv = ["download", "--from", today.isoformat(), "--to", today.isoformat()]
+    assert main([*argv, "--config", str(valid_config)]) == 7
+    assert len(recorded) == 1
+    assert recorded[0]["end"] == today
+
+
+@pytest.mark.parametrize("force", [True, False])
+def test_download_passes_args_to_run_download(force, valid_config, recorded, tmp_path):
+    argv = ["download", "--from", "2024-01-05", "--to", "2024-01-07"]
+    if force:
+        argv.append("--force")
+    assert main([*argv, "--config", str(valid_config)]) == 7  # 戻り値をそのまま返す
+    (c,) = recorded
+    assert c["start"] == dt.date(2024, 1, 5)
+    assert c["end"] == dt.date(2024, 1, 7)
+    assert c["force"] is force
+    assert c["today"] == dt.date.today()
+    assert c["cfg"].data_dir == tmp_path / "data"
+
+
+PAGE_KINDS = ["odds", "beforeinfo"]
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+@pytest.mark.parametrize(
+    ("argv_fn", "reason"),
+    [
+        pytest.param(
+            lambda t: ["--from", "2024-01-06", "--to", "2024-01-05"],
+            "--from が --to より後",
+            id="from-after-to",
+        ),
+        pytest.param(
+            lambda t: ["--from", "2024-01-05", "--to", t.isoformat()],
+            "--to が今日",
+            id="to-today",
+        ),
+        pytest.param(
+            lambda t: ["--from", "2024-01-05", "--to", (t + dt.timedelta(days=1)).isoformat()],
+            "--to が今日",
+            id="to-tomorrow",
+        ),
+    ],
+)
+def test_page_rejects_bad_date_ranges(name, argv_fn, reason, valid_config, no_network, capsys):
+    argv = [name, *argv_fn(dt.date.today()), "--config", str(valid_config)]
+    assert main(argv) == 2
+    assert reason in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+def test_page_rejects_bad_date_format(name, valid_config, no_network):
+    argv = [name, "--from", "2024/01/05", "--to", "2024-01-06", "--config", str(valid_config)]
+    with pytest.raises(SystemExit) as e:
+        main(argv)
+    assert e.value.code == 2
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+def test_page_missing_config_exits_2(name, tmp_path, no_network, capsys):
+    missing = tmp_path / "no-such-config.yaml"
+    argv = [name, "--from", "2024-01-05", "--to", "2024-01-06", "--config", str(missing)]
+    assert main(argv) == 2
+    assert "設定エラー" in capsys.readouterr().err
+
+
+@pytest.fixture
+def recorded_page(monkeypatch):
+    calls: list[dict] = []
+
+    def fake(cfg, kind, start, end, *, jcds=None, rnos=None, force=False, today=None, **kw):
+        calls.append(
+            {
+                "cfg": cfg,
+                "kind": kind,
+                "start": start,
+                "end": end,
+                "jcds": jcds,
+                "rnos": rnos,
+                "force": force,
+                "today": today,
+            }
+        )
+        return 9
+
+    monkeypatch.setattr("boatev.pagefetch.run_pagefetch", fake)
+    return calls
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+def test_page_passes_defaults(name, valid_config, recorded_page, tmp_path, no_network):
+    argv = [name, "--from", "2024-01-05", "--to", "2024-01-07", "--config", str(valid_config)]
+    assert main(argv) == 9
+    (c,) = recorded_page
+    assert c["kind"] == name
+    assert c["start"] == dt.date(2024, 1, 5)
+    assert c["end"] == dt.date(2024, 1, 7)
+    assert c["jcds"] is None
+    assert c["rnos"] is None
+    assert c["force"] is False
+    assert c["today"] == dt.date.today()
+    assert c["cfg"].data_dir == tmp_path / "data"
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+def test_page_passes_options(name, valid_config, recorded_page, no_network):
+    argv = [name, "--from", "2024-01-05", "--to", "2024-01-05", "--jcd", "3,5", "--rno", "1,12"]
+    assert main([*argv, "--force", "--config", str(valid_config)]) == 9
+    (c,) = recorded_page
+    assert c["jcds"] == ["03", "05"]
+    assert c["rnos"] == [1, 12]
+    assert c["force"] is True
+
+
+@pytest.mark.parametrize("name", PAGE_KINDS)
+def test_page_rejects_unknown_args(name):
+    with pytest.raises(SystemExit) as e:
+        main([name, "--from", "2024-01-05", "--to", "2024-01-05", "--bogus"])
+    assert e.value.code == 2
+
+
+def test_download_rejects_unknown_args(capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["download", "--from", "2024-01-05", "--to", "2024-01-05", "--bogus"])
+    assert e.value.code == 2

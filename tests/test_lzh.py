@@ -1,5 +1,7 @@
 import datetime as dt
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,7 @@ from boatev.lzh import (
     SevenZipNotFound,
     download_lzh,
     extract_lzh,
+    extracted_txt,
     lzh_path,
     lzh_url,
 )
@@ -332,6 +335,96 @@ def test_extract_timeout_is_extract_error(tmp_path, monkeypatch):
     with pytest.raises(ExtractError):
         extract_lzh(exe, src, src.parent)
     assert sorted(p.name for p in src.parent.iterdir()) == ["b240105.lzh"]
+
+
+def test_extract_leaves_no_stage_dir_on_failure(tmp_path, monkeypatch):
+    exe = _fake_exe(tmp_path)
+    src = _lzh_file(tmp_path)
+    _install_fake_run(monkeypatch, {"a.TXT": b"x"}, returncode=1)
+    with pytest.raises(ExtractError):
+        extract_lzh(exe, src, src.parent)
+    assert not list(src.parent.glob(".extract-*"))
+
+    def boom(a, b):
+        raise OSError("disk")
+
+    _install_fake_run(monkeypatch, {"a.TXT": b"x"})
+    monkeypatch.setattr(lzh.os, "replace", boom)
+    with pytest.raises(OSError, match="disk"):
+        extract_lzh(exe, src, src.parent)
+    assert not list(src.parent.glob(".extract-*"))
+
+
+def test_extract_does_not_use_tempfile_dirs(tmp_path, monkeypatch):
+    def forbidden(*a, **k):
+        raise AssertionError("tempfile の作業ディレクトリは使わない")
+
+    monkeypatch.setattr(tempfile, "TemporaryDirectory", forbidden)
+    monkeypatch.setattr(tempfile, "mkdtemp", forbidden)
+    exe = _fake_exe(tmp_path)
+    src = _lzh_file(tmp_path)
+    _install_fake_run(monkeypatch, {"B240105.TXT": b"data"})
+    out = extract_lzh(exe, src, src.parent)
+    assert out == [src.parent / "B240105.TXT"]
+    assert not list(src.parent.glob(".extract-*"))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows の ACL")
+def test_extracted_file_inherits_marker_ace(tmp_path, monkeypatch):
+    exe = _fake_exe(tmp_path)
+    src = _lzh_file(tmp_path)
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    # 目印の継承 ACE（BUILTIN\Users に読み取り）。保護 DACL の作業ディレクトリ経由だと付かない
+    subprocess.run(
+        ["icacls", str(out_dir), "/grant", "*S-1-5-32-545:(OI)(CI)(R)"],
+        check=True,
+        capture_output=True,
+    )
+    _install_fake_run(monkeypatch, {"B240105.TXT": b"data"})
+    # 7z は subprocess.run で呼ばれるが、上で差し替え済み。下の icacls/powershell は実物を使う
+    out = extract_lzh(exe, src, out_dir)
+    monkeypatch.undo()
+
+    ps = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            f"(Get-Acl -LiteralPath '{out[0]}').Sddl",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    sddl = ps.stdout.strip()
+    dacl = sddl.split("D:", 1)[1].split("S:", 1)[0]
+    flags = dacl.split("(", 1)[0]
+    assert "P" not in flags, sddl  # 保護 DACL ではない
+    aces = ["(" + a for a in dacl.split("(")[1:]]
+    assert any(";ID;" in a and a.rstrip(")").endswith(";BU") for a in aces), sddl
+
+
+def test_extracted_txt_finds_case_insensitively(tmp_path):
+    d = tmp_path / "raw" / "B" / "202401"
+    d.mkdir(parents=True)
+    (d / "b240105.txt").write_bytes(b"x")
+    (d / "B240104.TXT").write_bytes(b"y")
+    assert extracted_txt(tmp_path, "B", DAY) == d / "b240105.txt"
+    assert extracted_txt(tmp_path, "B", dt.date(2024, 1, 4)) == d / "B240104.TXT"
+
+
+def test_extracted_txt_none_when_missing(tmp_path):
+    d = tmp_path / "raw" / "K" / "202401"
+    d.mkdir(parents=True)
+    (d / "k240105.lzh").write_bytes(b"x")
+    assert extracted_txt(tmp_path, "K", DAY) is None
+    assert extracted_txt(tmp_path, "B", DAY) is None  # B のディレクトリが無い
+
+
+def test_extracted_txt_bad_kind(tmp_path):
+    with pytest.raises(ValueError):
+        extracted_txt(tmp_path, "X", DAY)
 
 
 def test_find_sevenzip_falls_back_to_path(tmp_path, monkeypatch):

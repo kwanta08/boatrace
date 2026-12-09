@@ -13,6 +13,7 @@ import contextlib
 import datetime as dt
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -152,8 +153,10 @@ def extract_lzh(sevenzip: str | Path, lzh_file: Path, out_dir: Path) -> list[Pat
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(dir=out_dir, prefix=".extract-") as stage_name:
-        stage = Path(stage_name)
+    # 作業ディレクトリは素の mkdir（mode 指定なし）で作る。tempfile.mkdtemp / TemporaryDirectory は
+    # Python 3.13 以降の Windows で保護 DACL（継承なし）を付け、中のファイルが読めなくなる。
+    stage = _make_stage(out_dir)
+    try:
         try:
             proc = subprocess.run(
                 [str(exe), "x", "-y", f"-o{stage}", str(lzh_file)],
@@ -180,4 +183,29 @@ def extract_lzh(sevenzip: str | Path, lzh_file: Path, out_dir: Path) -> list[Pat
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(src, dest)
             placed.append(dest)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
     return sorted(placed)
+
+
+def _make_stage(out_dir: Path) -> Path:
+    """out_dir 内に `.extract-<ランダム>` を素の mkdir で作る。"""
+    while True:
+        stage = out_dir / f".extract-{secrets.token_hex(8)}"
+        try:
+            stage.mkdir()
+        except FileExistsError:
+            continue
+        return stage
+
+
+def extracted_txt(data_dir: Path, kind: str, date: dt.date) -> Path | None:
+    """`data_dir/raw/<kind>/YYYYMM/` から `<KIND><YYMMDD>.TXT` を探す（大文字小文字不問）。"""
+    d = Path(data_dir) / "raw" / _check_kind(kind) / f"{date:%Y%m}"
+    if not d.is_dir():
+        return None
+    want = f"{kind}{date:%y%m%d}.txt".lower()
+    for p in sorted(d.iterdir()):
+        if p.name.lower() == want and p.is_file():
+            return p
+    return None

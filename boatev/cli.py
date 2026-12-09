@@ -1,4 +1,4 @@
-"""boatev コマンド。precheck だけ実装済みで、ほかのサブコマンドは未実装スタブ。"""
+"""boatev コマンド。precheck・download・odds・beforeinfo を実装済みで、ほかは未実装スタブ。"""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ COMMANDS: dict[str, str] = {
     "precheck": "取得できるデータの事前確認をする",
 }
 
+PAGE_COMMANDS = ("odds", "beforeinfo")
 EXIT_NOT_IMPLEMENTED = 2
 EXIT_USAGE = 2
 DEFAULT_CONFIG = Path("config.yaml")  # 既定はカレントディレクトリの config.yaml
@@ -80,6 +81,54 @@ def _add_precheck_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_download_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--from",
+        dest="start",
+        required=True,
+        type=_date,
+        metavar="YYYY-MM-DD",
+        help="開始日（含む）",
+    )
+    p.add_argument(
+        "--to",
+        dest="end",
+        required=True,
+        type=_date,
+        metavar="YYYY-MM-DD",
+        help="終了日（含む。今日まで）",
+    )
+    p.add_argument("--force", action="store_true", help="取得済みの LZH も取り直す")
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
+def _add_page_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--from",
+        dest="start",
+        required=True,
+        type=_date,
+        metavar="YYYY-MM-DD",
+        help="開始日（含む）",
+    )
+    p.add_argument(
+        "--to",
+        dest="end",
+        required=True,
+        type=_date,
+        metavar="YYYY-MM-DD",
+        help="終了日（含む。今日は不可）",
+    )
+    p.add_argument("--jcd", type=_jcds, help="場コードをカンマ区切りで（B にある場だけ取る）")
+    p.add_argument("--rno", type=_rnos, default=None, help="レース番号（既定 B の全レース）")
+    p.add_argument("--force", action="store_true", help="保存済みのページも取り直す")
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boatev", description="ボートレース単勝の期待値予測")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
@@ -87,6 +136,10 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_text, description=help_text)
         if name == "precheck":
             _add_precheck_args(p)
+        elif name == "download":
+            _add_download_args(p)
+        elif name in PAGE_COMMANDS:
+            _add_page_args(p)
     return parser
 
 
@@ -115,6 +168,54 @@ def _run_precheck(args: argparse.Namespace) -> int:
     )
 
 
+def _run_download(args: argparse.Namespace) -> int:
+    from boatev import download
+    from boatev.config import ConfigError, load_config
+
+    today = dt.date.today()
+    if args.start > args.end:
+        print(f"boatev download: --from が --to より後: {args.start} > {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.end > today:
+        print(f"boatev download: --to が今日（{today}）より後: {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev download: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    return download.run_download(cfg, args.start, args.end, force=args.force, today=today)
+
+
+def _run_pagefetch(args: argparse.Namespace) -> int:
+    from boatev import pagefetch
+    from boatev.config import ConfigError, load_config
+
+    name = args.command
+    today = dt.date.today()
+    if args.start > args.end:
+        print(f"boatev {name}: --from が --to より後: {args.start} > {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.end >= today:
+        print(f"boatev {name}: --to が今日（{today}）以降: {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev {name}: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    return pagefetch.run_pagefetch(
+        cfg,
+        name,
+        args.start,
+        args.end,
+        jcds=args.jcd,
+        rnos=args.rno,
+        force=args.force,
+        today=today,
+    )
+
+
 def _make_output_lossless() -> None:
     """stdout・stderr を、表せない文字を置換して出す設定にする。
 
@@ -131,9 +232,13 @@ def main(argv: list[str] | None = None) -> int:
     _make_output_lossless()
     parser = build_parser()
     args, unknown = parser.parse_known_args(argv)
-    if args.command == "precheck":
+    if args.command in ("precheck", "download", *PAGE_COMMANDS):
         if unknown:  # 実装済みのコマンドは未知の引数を黙って捨てない
             parser.error(f"unrecognized arguments: {' '.join(unknown)}")
-        return _run_precheck(args)
+        if args.command == "precheck":
+            return _run_precheck(args)
+        if args.command == "download":
+            return _run_download(args)
+        return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

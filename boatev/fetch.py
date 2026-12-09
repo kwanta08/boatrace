@@ -7,9 +7,12 @@ LZH は 2 秒に 1 件、オッズ・直前情報ページは 3 秒に 1 件以�
 
 from __future__ import annotations
 
+import contextlib
+import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 import requests
@@ -24,6 +27,67 @@ DEFAULT_TIMEOUT_SEC = 30.0
 
 class PageFetchForbidden(Exception):
     """machine.role が exec 以外（開発PC）でページ取得を呼んだ。"""
+
+
+class FetchBusy(Exception):
+    """同じ種別の取得を別の boatev プロセスが実行中でロックが取れない。"""
+
+
+LOCK_CHANNELS = ("lzh", "page")
+
+
+def _try_lock(f: Any) -> bool:
+    if sys.platform == "win32":
+        import msvcrt
+
+        f.seek(0)
+        try:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return False
+        return True
+    import fcntl
+
+    try:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+def _unlock(f: Any) -> None:
+    if sys.platform == "win32":
+        import msvcrt
+
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def fetch_lock(data_dir: Path, channel: str) -> Iterator[Path]:
+    """`data_dir/raw/.locks/<channel>.lock` の排他ロック。取れなければ FetchBusy。
+
+    channel は "lzh" か "page"。ロックファイルは消さない。
+    """
+    if channel not in LOCK_CHANNELS:
+        raise ValueError(f"channel は {LOCK_CHANNELS} のどちらか: {channel!r}")
+    path = Path(data_dir) / "raw" / ".locks" / f"{channel}.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(path, "a+b")  # noqa: SIM115
+    try:
+        if not _try_lock(f):
+            raise FetchBusy(f"別の boatev が取得中です（{channel}）: ロックファイル {path}")
+        try:
+            yield path
+        finally:
+            with contextlib.suppress(OSError):
+                _unlock(f)
+    finally:
+        f.close()
 
 
 class _Session(Protocol):

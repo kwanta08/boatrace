@@ -1,11 +1,14 @@
 import ast
+import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
 import pytest
 
 from boatev.config import load_config
-from boatev.fetch import Fetcher, PageFetchForbidden, RateLimiter
+from boatev.fetch import FetchBusy, Fetcher, PageFetchForbidden, RateLimiter, fetch_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "config.example.yaml"
@@ -316,3 +319,79 @@ def test_fetch_module_has_no_concurrency():
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
     assert not imported & {"concurrent", "asyncio", "multiprocessing", "aiohttp", "httpx"}
+
+
+# --- 取得ロック ---
+
+
+def test_fetch_lock_excludes_second_holder(tmp_path):
+    with fetch_lock(tmp_path, "lzh") as path:
+        assert path == tmp_path / "raw" / ".locks" / "lzh.lock"
+        with pytest.raises(FetchBusy) as ei:
+            with fetch_lock(tmp_path, "lzh"):
+                pass
+        assert str(path) in str(ei.value)
+        assert "別の boatev" in str(ei.value)
+
+
+_HOLDER = """
+import sys
+from pathlib import Path
+from boatev.fetch import fetch_lock
+with fetch_lock(Path(sys.argv[1]), sys.argv[2]):
+    print("locked", flush=True)
+    sys.stdin.readline()
+"""
+
+
+def test_fetch_lock_excludes_other_process(tmp_path):
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    child = subprocess.Popen(
+        [sys.executable, "-c", _HOLDER, str(tmp_path), "page"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        cwd=ROOT,
+        env=env,
+    )
+    try:
+        assert child.stdout.readline().strip() == "locked"
+        with pytest.raises(FetchBusy):
+            with fetch_lock(tmp_path, "page"):
+                pass
+        child.stdin.write("\n")
+        child.stdin.flush()
+        child.wait(timeout=30)
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+        child.stdin.close()
+        child.stdout.close()
+    with fetch_lock(tmp_path, "page"):
+        pass
+
+
+def test_fetch_lock_channels_independent(tmp_path):
+    with fetch_lock(tmp_path, "lzh"), fetch_lock(tmp_path, "page"):
+        pass
+
+
+def test_fetch_lock_released_after_exit(tmp_path):
+    with fetch_lock(tmp_path, "lzh") as path:
+        pass
+    assert path.exists()  # ロックファイルは消さない
+    with fetch_lock(tmp_path, "lzh"):
+        pass
+    with pytest.raises(RuntimeError):
+        with fetch_lock(tmp_path, "lzh"):
+            raise RuntimeError("x")
+    with fetch_lock(tmp_path, "lzh"):  # 例外で抜けても解放される
+        pass
+
+
+def test_fetch_lock_bad_channel(tmp_path):
+    with pytest.raises(ValueError):
+        with fetch_lock(tmp_path, "odds"):
+            pass
+    assert not (tmp_path / "raw").exists()

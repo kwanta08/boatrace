@@ -11,10 +11,9 @@ Fetcher は 1 回の実行で 1 つだけ作り、全日付・全種別で使い
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
-import re
-import unicodedata
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -22,7 +21,7 @@ from typing import Any
 import requests
 
 from boatev.config import Config
-from boatev.fetch import Fetcher, PageFetchForbidden
+from boatev.fetch import FetchBusy, Fetcher, PageFetchForbidden, fetch_lock
 from boatev.lzh import (
     KINDS,
     ExtractError,
@@ -32,13 +31,11 @@ from boatev.lzh import (
     lzh_path,
     lzh_url,
 )
+from boatev.pages import PAGE_PATHS, migrate_legacy_names, page_path, page_url, save_atomic
+from boatev.schedule import venues_from_b_text
 
 DEFAULT_RNOS = (1, 12)
 DEFAULT_MAX_VENUES = 2
-# ページ種別 → URL のパス部分（{race_page_base}/<path>?rno=..&jcd=..&hd=..）
-PAGE_PATHS = {"odds": "oddstf", "beforeinfo": "beforeinfo"}
-# 場の開始マーカー。NFKC で正規化した本文の行頭にある `NNBBGN`（K は `NNKBGN`）
-_B_VENUE_MARKER = re.compile(r"^(\d{2})BBGN", re.MULTILINE)
 _SAMPLE_DIR = "tests/fixtures/real"
 
 EXIT_OK = 0
@@ -59,24 +56,6 @@ def check_past_dates(dates: Sequence[dt.date], today: dt.date) -> list[dt.date]:
             "。今日・未来の日付は取得できないので指定できません"
         )
     return list(dict.fromkeys(dates))
-
-
-def venues_from_b_text(text: str) -> list[str]:
-    """B ファイル本文から、場の開始マーカー `NNBBGN` の jcd（2 桁）を昇順・重複なしで返す。
-
-    全角が混ざることがあるので、NFKC で正規化してから探す。
-    """
-    normalized = unicodedata.normalize("NFKC", text)
-    return sorted(set(_B_VENUE_MARKER.findall(normalized)))
-
-
-def page_url(race_page_base: str, kind: str, jcd: str, rno: int, date: dt.date) -> str:
-    return f"{race_page_base.rstrip('/')}/{PAGE_PATHS[kind]}?rno={rno}&jcd={jcd}&hd={date:%Y%m%d}"
-
-
-def page_path(data_dir: Path, kind: str, jcd: str, rno: int, date: dt.date) -> Path:
-    """保存先 `data_dir/raw/pages/<kind>/YYYYMMDD/<jcd>_<rno>.html`。"""
-    return Path(data_dir) / "raw" / "pages" / kind / f"{date:%Y%m%d}" / f"{jcd}_{rno}.html"
 
 
 def _err(e: BaseException) -> str:
@@ -144,8 +123,7 @@ def _fetch_page(
             entry["error"] = f"HTTP {resp.status_code}"
         else:
             dest = page_path(cfg.data_dir, kind, jcd, rno, date)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(body)
+            save_atomic(dest, body)
             entry["path"] = str(dest)
     except (requests.RequestException, PageFetchForbidden, OSError) as e:
         entry["error"] = _err(e)
@@ -164,7 +142,34 @@ def _summary_path(data_dir: Path, now: dt.datetime) -> Path:
     return p
 
 
-def run_precheck(
+def run_precheck(cfg: Config, dates: Sequence[dt.date], **kwargs: Any) -> int:
+    """取得ロック（lzh・page）を取り、旧保存名を移行してから precheck を実行する。
+
+    ロックが取れなければ理由を出して 1 を返す（リクエストも要約 JSON も出さない）。
+    引数は `_run_precheck` と同じ。
+    """
+    try:
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(fetch_lock(cfg.data_dir, "lzh"))
+            stack.enter_context(fetch_lock(cfg.data_dir, "page"))
+            mig = migrate_legacy_names(cfg.data_dir)
+            if mig.renamed or mig.conflicts or mig.errors:
+                print(
+                    f"旧保存名の移行: 改名 {len(mig.renamed)} 件、"
+                    f"衝突（旧名を残した） {len(mig.conflicts)} 件、"
+                    f"移行エラー {len(mig.errors)} 件"
+                )
+                for old in mig.conflicts:
+                    print(f"  衝突: {old}")
+                for path, reason in mig.errors:
+                    print(f"  移行エラー: {path}: {reason}")
+            return _run_precheck(cfg, dates, migration=mig, **kwargs)
+    except FetchBusy as e:
+        print(f"エラー: {e}")
+        return EXIT_ERRORS
+
+
+def _run_precheck(
     cfg: Config,
     dates: Sequence[dt.date],
     *,
@@ -176,6 +181,7 @@ def run_precheck(
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
     now: Callable[[], dt.datetime] = dt.datetime.now,
+    migration: Any = None,
 ) -> int:
     """precheck を実行し、標準出力に結果を出して終了コードを返す（全部成功 0、エラーあり 1）。
 
@@ -202,6 +208,8 @@ def run_precheck(
     sample_pages: list[Path] = []
     force_hints: list[str] = []
     error_lines: list[str] = []
+    mig_errors = list(migration.errors) if migration is not None else []
+    error_lines.extend(f"旧保存名の移行: {path}: {reason}" for path, reason in mig_errors)
 
     for date in dates:
         day: dict[str, Any] = {
@@ -254,7 +262,7 @@ def run_precheck(
                         page = _fetch_page(fetcher, cfg, kind, jcd, rno, date)
                         day["pages"].append(page)
                         if page["error"] is not None:
-                            day["errors"].append(f"{kind} {jcd}_{rno}: {page['error']}")
+                            day["errors"].append(f"{kind} {jcd}_{rno:02d}: {page['error']}")
                         if page["path"] is not None:
                             sample_pages.append(Path(page["path"]))
 
@@ -274,6 +282,11 @@ def run_precheck(
         "pages_skipped": skip_pages,
         "pages_skipped_reason": skip_reason,
         "ok": not error_lines,
+        "migration": {
+            "renamed": len(migration.renamed) if migration is not None else 0,
+            "conflicts": [str(p) for p in migration.conflicts] if migration is not None else [],
+            "errors": [{"path": str(p), "reason": r} for p, r in mig_errors],
+        },
         "days": days,
     }
     out_path = _summary_path(cfg.data_dir, started)

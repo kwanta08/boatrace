@@ -13,16 +13,11 @@ from lzh_builder import build_lzh
 from boatev import precheck
 from boatev.cli import main
 from boatev.config import load_config
-from boatev.fetch import Fetcher
+from boatev.fetch import Fetcher, fetch_lock
 from boatev.lzh import ExtractError
-from boatev.precheck import (
-    DateRejected,
-    check_past_dates,
-    page_path,
-    page_url,
-    run_precheck,
-    venues_from_b_text,
-)
+from boatev.pages import page_path
+from boatev.precheck import DateRejected, check_past_dates, run_precheck
+from boatev.schedule import venues_from_b_text
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "config.example.yaml"
@@ -128,34 +123,6 @@ def gaps(times: list[float]) -> list[float]:
 # --- 純粋関数 ---
 
 
-def test_page_url_and_path(tmp_path):
-    d = dt.date(2024, 1, 5)
-    assert (
-        page_url(PAGE_BASE, "odds", "03", 12, d) == f"{PAGE_BASE}/oddstf?rno=12&jcd=03&hd=20240105"
-    )
-    assert (
-        page_url(PAGE_BASE + "/", "beforeinfo", "24", 1, d)
-        == f"{PAGE_BASE}/beforeinfo?rno=1&jcd=24&hd=20240105"
-    )
-    assert page_path(tmp_path, "odds", "03", 12, d) == (
-        tmp_path / "raw" / "pages" / "odds" / "20240105" / "03_12.html"
-    )
-
-
-def test_venues_from_b_text_sorted_unique_and_ignores_k():
-    text = "STARTB\r\n24BBGN\r\nx\r\n24BEND\r\n03BBGN\r\n04BBGN\r\n03BBGN\r\n03KBGN\r\n05KBGN\r\n"
-    assert venues_from_b_text(text) == ["03", "04", "24"]
-
-
-def test_venues_from_b_text_normalizes_fullwidth_and_needs_line_start():
-    text = "０９ＢＢＧＮ\r\n 12BBGN\r\nxx13BBGN\r\n07BBGN\r\n"
-    assert venues_from_b_text(text) == ["07", "09"]
-
-
-def test_venues_from_b_text_empty():
-    assert venues_from_b_text("STARTB\r\n") == []
-
-
 def test_check_past_dates_rejects_today_and_future():
     today = dt.date(2024, 1, 10)
     assert check_past_dates([dt.date(2024, 1, 9), dt.date(2024, 1, 9)], today) == [
@@ -235,6 +202,65 @@ def test_exec_saves_pages_and_summary(tmp_path, monkeypatch, capsys):
     assert str(cfg.data_dir / "raw" / "B" / "202401" / "b240105.lzh") in out
     assert str(f) in out
     assert "ページを飛ばした" not in out
+
+
+def test_saved_page_names_use_two_digit_rno(tmp_path, monkeypatch):
+    install_fake_extract(monkeypatch)
+    cfg = make_cfg(tmp_path)
+    clock = FakeClock()
+    run(cfg, [DAYS[0]], FakeSession(clock), clock, jcds=["03"], rnos=[1, 12])
+    names = sorted(p.name for p in (cfg.data_dir / "raw" / "pages" / "odds").rglob("*.html"))
+    assert names == ["03_01.html", "03_12.html"]
+
+
+def test_page_saves_go_through_save_atomic(tmp_path, monkeypatch):
+    install_fake_extract(monkeypatch)
+    cfg = make_cfg(tmp_path)
+    saved = []
+    real = precheck.save_atomic
+
+    def recording(dest, body):
+        saved.append(dest)
+        real(dest, body)
+
+    monkeypatch.setattr(precheck, "save_atomic", recording)
+    clock = FakeClock()
+    run(cfg, [DAYS[0]], FakeSession(clock), clock, jcds=["03"], rnos=[1])
+    assert sorted(p.name for p in saved) == ["03_01.html", "03_01.html"]
+    assert all(p.is_file() for p in saved)
+
+
+def test_precheck_migrates_legacy_names_at_start(tmp_path, monkeypatch, capsys):
+    install_fake_extract(monkeypatch)
+    cfg = make_cfg(tmp_path, role="dev")
+    d = cfg.data_dir / "raw" / "pages" / "odds" / "20240105"
+    d.mkdir(parents=True)
+    (d / "03_1.html").write_bytes(b"old")
+    clock = FakeClock()
+    run(cfg, [DAYS[0]], FakeSession(clock), clock)
+    assert not (d / "03_1.html").exists()
+    assert (d / "03_01.html").read_bytes() == b"old"
+    assert "改名 1 件" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("channel", ["lzh", "page"])
+def test_precheck_exits_1_when_locked(tmp_path, monkeypatch, capsys, channel):
+    install_fake_extract(monkeypatch)
+    cfg = make_cfg(tmp_path)
+    legacy_dir = cfg.data_dir / "raw" / "pages" / "odds" / "20240105"
+    legacy_dir.mkdir(parents=True)
+    (legacy_dir / "03_1.html").write_bytes(b"old")
+    clock = FakeClock()
+    session = FakeSession(clock)
+    with fetch_lock(cfg.data_dir, channel):
+        code = run(cfg, [DAYS[0]], session, clock)
+    assert code == 1
+    # ロックが取れない実行では旧名の移行もしない
+    assert (legacy_dir / "03_1.html").exists()
+    assert not (legacy_dir / "03_01.html").exists()
+    assert session.calls == []
+    assert not (cfg.data_dir / "raw" / "precheck").exists()
+    assert channel in capsys.readouterr().out
 
 
 def test_jcd_rno_max_venues_options(tmp_path, monkeypatch):
@@ -623,3 +649,33 @@ def test_cli_output_survives_cp932_stdout(cli_cfg, monkeypatch):
     assert out_raw.getvalue().decode("cp932").startswith("エラー: 7z の出力 ")
     assert b"?" in out_raw.getvalue()
     assert "stderr 側" in err_raw.getvalue().decode("cp932")
+
+
+def test_migration_error_makes_exit_1_and_is_in_summary(tmp_path, monkeypatch, capsys):
+    from boatev.pages import MigrationResult
+
+    install_fake_extract(monkeypatch)
+    cfg = make_cfg(tmp_path)
+    bad = cfg.data_dir / "raw" / "pages" / "odds" / "20240105" / "03_1.html"
+    monkeypatch.setattr(
+        precheck,
+        "migrate_legacy_names",
+        lambda data_dir: MigrationResult(errors=[(bad, "PermissionError: denied")]),
+    )
+    clock = FakeClock()
+    session = FakeSession(clock)
+
+    code = run(cfg, [DAYS[0]], session, clock)
+
+    assert code == 1
+    assert len(session.urls(PAGE_BASE)) == 8  # 取得は続く
+    summary = read_summary(cfg)
+    assert summary["ok"] is False
+    assert summary["migration"]["renamed"] == 0
+    assert summary["migration"]["conflicts"] == []
+    assert summary["migration"]["errors"] == [
+        {"path": str(bad), "reason": "PermissionError: denied"}
+    ]
+    out = capsys.readouterr().out
+    assert "エラー 1 件:" in out
+    assert "PermissionError: denied" in out

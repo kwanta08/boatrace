@@ -60,7 +60,8 @@ plan は評価 2 周で承認（`plan.md` rev 2）。work-item ごとに impleme
 
 ## コミット
 
-`feature/boatev` に本体のコミット（作成者は `git -c` で kwanta08）を積み、push する。コミットの番号と push の結果は追記コミットでここに書く
+- 994f733「保存済みのオッズ・直前情報ページを Parquet にする pageparse を追加（spec ステップ 7）」（`feature/boatev`、作成者は `git -c` で kwanta08）。push 成功（origin/feature/boatev = 7fe289b..994f733）
+- 続けてこの報告と state の追記コミットを積んで push する
 
 ## 発見
 

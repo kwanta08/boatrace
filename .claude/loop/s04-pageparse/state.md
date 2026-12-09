@@ -1,7 +1,7 @@
 ---
 task: s04-pageparse
 plan: max
-updated: 2026-12-09
+updated: 2026-12-09（完了）
 ---
 
 # s04-pageparse（ROADMAP フェーズ 5 pageparse、spec 実装順序 7）
@@ -38,7 +38,7 @@ updated: 2026-12-09
 - [x] W3 照合レポート（pageparse --check）— implementer sonnet DONE、本体再実行 453 passed / 4 skipped、ruff 2 本クリア → コード評価 1/3 周 R1 APPROVE。確認できなかったことの小修正（--from/--to で読むファイルを絞る、KeyError を終了 1）→ implementer DONE（test_out_of_range_files_are_not_read・test_missing_column_exits_1 追加）、本体再実行 455 passed / 4 skipped
 - [x] 実データで pageparse と --check（本体）— pageparse：1 回目 10 日書き出し・エラー 0・終了 0・0.5 秒、2 回目 10 日飛ばし・終了 0・0.1 秒。odds_win 132 行（ページ 22）、before_info page 132 行。--check（W3 R1 時点）：(a) 22 / 一致 21 / 返還あり 1 / 説明なし 0、(b) 132/132、(c1) 4 項目とも 22/22、(c2) 4 項目とも 現在 1/11・時点 4/11（計 5/22）、(d) 0／0／0。小修正後に再実行して同じ数字（確定）。--from/--to 2026-12-08 で 6 レース・一致 6
 - [x] 全体のテストと全体差分の評価 — 全体差分 1/3 周 R1 APPROVE（fable ★）。確認できなかったことの小修正 2 回（URL・巨大な数字列の ValueError → ParseError、inf のオッズ → ParseError）。最終ゲート：ruff 2 本クリア、456 passed / 4 skipped（skip＝既存 1・欠場受け口 3）。最終コードで pageparse --force → --check の出力が前回とバイト一致、2 回目は 10 日飛ばし
-- [ ] ROADMAP 更新・report.md・vault-notes.md（済）・コミット・push ← 実行中
+- [x] ROADMAP 更新・report.md・vault-notes.md・コミット 994f733（feature/boatev、作成者は `git -c` で kwanta08）、push 成功（origin/feature/boatev = 7fe289b..994f733）。続けて作業記録の追記コミット
 
 ## 偵察で分かったこと（2026-12-09、data/raw/pages の 44 ページ＝odds 22・beforeinfo 22、10 場日）
 - 保存ページは UTF-8、title は全件「オッズ（単勝・複勝）｜BOAT RACE オフィシャルウェブサイト」「直前情報｜BOAT RACE オフィシャルウェブサイト」。メンテナンス画面などの形違いは保存済みの中に無い
@@ -54,7 +54,7 @@ updated: 2026-12-09
 - 保存期間中の K の欠場：202312092110 1 号艇 K0、202312091908 2 号艇 K0、202611090207 3 号艇 K1、202612020508、202612030501（いずれもページは保存されていない）
 
 ## 次にやること
-- コミット（git -c で kwanta08）→ push（GIT_TERMINAL_PROMPT=0）→ report.md のコミット欄と state に結果を追記して追記コミット
+- なし（タスク完了。フェーズ 6・長期取得には進まない）。利用者は要判断を確認する
 
 ## 要判断
 - （新規）欠場のある 3 レースのページの取得：20231209 の 21 場 10R・19 場 8R、20261109 の 02 場 7R の odds・beforeinfo（6 ページ、`boatev odds --from 2023-12-09 --to 2023-12-09 --jcd 21 --rno 10` など）。オッズの欠場表記（仮決め 4「欠場」）を確かめ、`tests/fixtures/real/pages/` に置くと受け口テストが走る。このタスクでは取得しない

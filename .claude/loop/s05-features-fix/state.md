@@ -1,6 +1,6 @@
 ---
 task: s05-features-fix
-updated: 2026-12-10（完了、コミット・push）
+updated: 2026-12-10（完了）
 ---
 
 # s05-features-fix（フェーズ 6 features の要判断 2 件の確定対応）
@@ -48,7 +48,7 @@ updated: 2026-12-10（完了、コミット・push）
 - [x] 全体のテストと全体差分の評価 — 全体差分 1/3 周 R1 APPROVE（fable。参考 2 件＝s05 の vault-notes ADR 0013・report の発見の節の古い記述 → 本体が追記）。最終ゲート：ruff 2 本クリア、567 passed / 4 skipped（skip は既存 4 件）
 - [x] 記録：ROADMAP（updated、フェーズ 6 の行、71 行目の read_processed、108 行目の仮決め、読み出しの行と既知の妥協、ループ外の直近 10 走、s05-features-fix の節を新設）、s05-features の state.md（要判断 2 件を決定済みに）・report.md（要判断 1・2 に決定を追記）
 - [x] report.md（この task。プロンプト / 変更 / 検証）
-- [ ] コミット・push
+- [x] コミット af84daf（feature/boatev、作成者は `git -c` で kwanta08）、push 成功（origin/feature/boatev = ca746b3..af84daf）。続けて作業記録の追記コミット
 
 ## 偵察で分かったこと（2026-12-10）
 - features のデータ読み出しは `features._read_rows`（`pq.read_table(parse._dest(...), columns=...)`）の 1 か所。呼び出しは 5 つ：D の entries（全列）・races（`_RACES_DAY_COLUMNS`）・before_info（全列）、窓の日の results（`_RESULTS_HIST_COLUMNS`）・races（`_RACES_HIST_COLUMNS`）。odds_win・payouts は読まない
@@ -59,7 +59,7 @@ updated: 2026-12-10（完了、コミット・push）
 - テストが読み出しに触る所：L6（test_odds_and_payouts_are_not_read）は pq.read_table 等を包んで開いたファイルの親ディレクトリ名を記録（read_processed 経由でも記録される）、test_no_history_read_when_nothing_to_do は pq.read_table を差し替えて「読まない」を確かめる。どちらも経路の変更で前提は変わらない見込み
 
 ## 次にやること
-- コミット・push → 結果を下の進捗に追記（タスクはここで完了。フェーズ 7 には進まない）
+- なし（タスク完了。フェーズ 7 には進まない・学習しない）。利用者は前からの要判断を確認する
 
 ## 要判断
 - なし（brief の 2 件は利用者が 2026-12-10 に決定済み。この 2 件は要判断に載せない）

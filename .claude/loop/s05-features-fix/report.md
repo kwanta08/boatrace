@@ -84,7 +84,8 @@ plan は評価 1 周で承認した（`plan.md` rev 1.1）。work-item ごとに
 
 ### コミット
 
-- 作成者は `git -c` で kwanta08 を指定した（このPCの git 設定は変えていない）。push の結果は state.md に追記する。
+- af84daf「features の入力を read_processed 経由で読み、read_processed に日付範囲と列の指定を追加（s05 の要判断 2 件の確定対応）」（`feature/boatev`、作成者は `git -c` で kwanta08。このPCの git 設定は変えていない）。push 成功（origin/feature/boatev = ca746b3..af84daf）
+- 続けてこの報告と state の追記コミットを積んで push する
 
 ## 検証
 

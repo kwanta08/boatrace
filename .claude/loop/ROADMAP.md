@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-10（s05-features-fix 完了）
+updated: 2026-12-10（s06-train-fundamental 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -30,7 +30,7 @@ branch: feature/boatev
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`） |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
-| 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 未着手 |
+| 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 未着手 |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 未着手 |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 未着手 |
@@ -121,6 +121,17 @@ s05-features-fix はフェーズ 6 の要判断 2 件を利用者の決定（202
 - 読み出し：`boatev.parse.read_processed` にキーワード専用の `start`・`end`・`columns` を足し（引数なしの挙動は不変）、features の `_read_rows` を `read_processed(start=日, end=日, columns=…)` 経由にした。read_processed はファイルが無いと 0 行を返すので、`_read_rows` は 0 行のときだけファイルの有無を確かめ、無ければ FileNotFoundError（消えた入力を 0 行の特徴量や空の履歴にしない）。特徴量の定義・計算・出力スキーマ・`FEATURES_VERSION` は変えていない
 - 実データ 10 日分（2023-12-09〜2026-12-08）：変更後の `features --force` の出力が変更前と 10/10 バイト一致（sha256・cmp）。force なしは 10 日飛ばし
 - 残したもの：pageparse（`_read_rows`）と pagecheck（範囲の読み）は日ごとのファイルを直接読むまま（今回の決定は features が対象）。ファイル名の日付の規則が `parse._name_date`・`features._DAY_NAME`・`pagecheck._file_date` の 3 か所にある（`YYYYMMDD.parquet` に対する結果は一致）。拡張子が大文字のファイル（`*.PARQUET`）は Windows で read_processed の経路ごとに扱いが違う（`_dest` は常に小文字なので実運用では起きない）
+
+## s06-train-fundamental で済んだこと・後続への申し送り（2026-12-10、実行PC）
+
+s06 はフェーズ 7 を実施した。作業記録は `.claude/loop/s06-train-fundamental/`（brief.md・plan.md・review-*.md・report.md・state.md・vault-notes.md）。
+
+- 済み：`boatev train [--config PATH]`（`boatev/train.py`・`boatev/cli.py`）と段階 1 の計算・保存・読み戻し（`boatev/model.py`）。依存に `lightgbm==4.6.0`・`numpy==2.5.5`・`scipy==1.18.1` を追加（`requirements.txt`・`pyproject.toml`）。`boatev/features.py` に鮮度確認の公開関数（`entry_dates`・`table_dates`・`stale_days`）と `_KDays(data_dir, *, before=None)` を追加
+- 計算・特徴量：`MODEL_FEATURES` は `FEATURE_COLUMNS` から `grade`（全行 null の文字列）を除いた 48 列、カテゴリ列は `MODEL_CATEGORICAL = ("jcd", "wind_dir")`、`LGB_PARAMS`（`objective="binary"`、`metric="binary_logloss"`、`deterministic=True` 等）、`NUM_BOOST_ROUND = 2000`、`EARLY_STOPPING_ROUNDS = 100`。`FundamentalModel.scores` は生スコア（対数オッズ、`raw_score=True`）、`softmax_by_race` で欠場艇・対象外を NaN としてレースごとに正規化し、`fit_temperature`（`β = 1/T` の凸最小化、`T ∈ [0.05, 20.0]`）で検証期間の対数損失最小の温度 T を決める。検証期間の対数損失（推定 T・T=1・一様）と等幅 10 区分の校正表（`calibration_table`）を標準出力と JSON に出す
+- ラベルと鮮度ゲート：`train.label_rows` で中止レース（`canceled`）・results 無し（`no_results`）・results の行無し（`no_result_row`）・欠場艇 `status="K"`（`absent`）・対象艇に 1 着無し（`no_winner`）を除外し、F・L・S は対象（ラベル 0）、同着は両艇ラベル 1・対数損失の目標 `1/勝者数`。学習・検証期間の `entries ∪ features` の全日を `features.stale_days` で検証し、1 日でも古い／欠損／`entries` 無しなら終了 1 で何も書かない。`odds_win`・`payouts` とテスト期間のファイルは読まない（`split.DEFAULT_PERIODS` の `train`・`valid` のみ使用）
+- 保存形式とフェーズ 8 `train-blend` への申し送り：`cfg.models_dir` に `fundamental.txt`（LightGBM 標準テキスト形式、UTF-8・LF バイト列）と `fundamental.json`（`format: "boatev.fundamental/1"`、`model_sha256`、`temperature`、`features`、`params`、`best_iteration`、`periods`、`data`、`valid` 指標・校正表、`allow_nan=False`）を原子的置換で保存（pickle 不使用）。フェーズ 8 は `model.load_fundamental(cfg.models_dir)`（sha256・features・T を検証）で読み戻し、`FundamentalModel.scores` / `win_probs` と `fundamental.json` の `model_sha256` で段階 1 との組を照合する。`boatev train` には段階 2（α・β）を同じコマンドに足す（現在は末尾に「段階 2（α・β）は未実装（フェーズ 8）」を出力）
+- 実データのスモーク：`boatev train --config config.yaml` を 1 回実行し、検証期間（`2024-07-01〜2025-06-30`）の features が 0 日のため「データ不足」で終了 1、`models/` は未作成のまま（「データ不足で未実施」）。長期取得・長期分の `parse`/`pageparse`/`features` 実施後に利用者が実データ学習を行う
+- 確認事項・既知の妥協：早期打ち切り（`EARLY_STOPPING_ROUNDS = 100`）は検証期間の `binary_logloss` で判定しているため、報告される検証期間の対数損失は打ち切り回数と T を同じ検証期間で決めた後の値となり楽観側に偏る（要判断に確認事項として記載。回数を固定するなら `model.py` の定数を変える）。実データ規模（学習 4.5 年・検証 1 年）の所要時間・メモリと macOS での cp314 wheel 有無は未確認
 
 ## ループ外（利用者が実行・決定する）
 

@@ -1,6 +1,7 @@
 """boatev コマンド。
 
-実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features、ほかはスタブ。
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train（段階 1）、
+ほかはスタブ。
 """
 
 from __future__ import annotations
@@ -182,6 +183,12 @@ def _add_features_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_train_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
 def _add_page_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--from",
@@ -224,6 +231,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_pageparse_args(p)
         elif name == "features":
             _add_features_args(p)
+        elif name == "train":
+            _add_train_args(p)
     return parser
 
 
@@ -327,6 +336,18 @@ def _run_features(args: argparse.Namespace) -> int:
     return features.run_features(cfg, args.start, args.end, force=args.force)
 
 
+def _run_train(args: argparse.Namespace) -> int:
+    from boatev import train
+    from boatev.config import ConfigError, load_config
+
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev train: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    return train.run_train(cfg)
+
+
 def _run_pagefetch(args: argparse.Namespace) -> int:
     from boatev import pagefetch
     from boatev.config import ConfigError, load_config
@@ -372,7 +393,16 @@ def main(argv: list[str] | None = None) -> int:
     _make_output_lossless()
     parser = build_parser()
     args, unknown = parser.parse_known_args(argv)
-    if args.command in ("precheck", "download", "parse", "pageparse", "features", *PAGE_COMMANDS):
+    implemented = (
+        "precheck",
+        "download",
+        "parse",
+        "pageparse",
+        "features",
+        "train",
+        *PAGE_COMMANDS,
+    )
+    if args.command in implemented:
         if unknown:  # 実装済みのコマンドは未知の引数を黙って捨てない
             parser.error(f"unrecognized arguments: {' '.join(unknown)}")
         if args.command == "precheck":
@@ -385,6 +415,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_pageparse(args)
         if args.command == "features":
             return _run_features(args)
+        if args.command == "train":
+            return _run_train(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

@@ -1336,3 +1336,142 @@ def test_exit_codes(tmp_path, capsys, monkeypatch):
     assert code == 0
     assert skipped_days(out) == [R1.isoformat()]
     assert written_days(out) == [R2.isoformat(), R3.isoformat()]
+
+
+# ---------------------------------------------------------------- 鮮度の確認（stale_days）
+
+STALE = features.STALE_REASON
+
+
+def test_entry_dates_range(tmp_path):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    dd = cfg.data_dir
+    assert features.entry_dates(dd, None, None) == [R1, R2, R3]
+    assert features.entry_dates(dd, R2, R3) == [R2, R3]
+    assert features.entry_dates(dd, R1, R1) == [R1]
+    assert features.entry_dates(dd, None, R2) == [R1, R2]
+    assert features.entry_dates(dd, R2, None) == [R2, R3]
+    assert features.entry_dates(dd, R3 + dt.timedelta(days=1), None) == []
+    assert features.entry_dates(tmp_path / "none", None, None) == []
+
+
+def test_stale_days_fresh_after_run(tmp_path, capsys, monkeypatch):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    # features を作る前は全日が古い
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == [(d, STALE) for d in (R1, R2, R3)]
+    assert run(cfg, capsys)[0] == 0
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == []
+    assert features.stale_days(cfg.data_dir, [R2]) == []
+    assert features.stale_days(cfg.data_dir, []) == []
+    # 版が変われば全日が古い（run_features の飛ばし判定と同じ規則）
+    monkeypatch.setattr(features, "FEATURES_VERSION", "next")
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == [(d, STALE) for d in (R1, R2, R3)]
+
+
+def test_stale_days_detects_changed_input(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    world = three_days(cfg)
+    assert run(cfg, capsys)[0] == 0
+    # 窓の日 R1 の K を parse し直した（results・races のメタデータが変わる）→ 窓に R1 を含む日
+    place_day(cfg, R1, world[R1], k_sha="k2")
+    assert features.stale_days(cfg.data_dir, [R2, R3]) == [(R2, STALE), (R3, STALE)]
+    code, out = run(cfg, capsys)
+    assert code == 0 and written_days(out) == [d.isoformat() for d in (R1, R2, R3)]
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == []
+    # D（R2）の before_info を書き換えた → R2 だけ
+    place_before(cfg, R2, world[R2], pages_sha="p2")
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == [(R2, STALE)]
+    # run_features の判定と一致する
+    code, out = run(cfg, capsys)
+    assert code == 0 and written_days(out) == [R2.isoformat()]
+
+
+def test_stale_days_missing_features(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    assert run(cfg, capsys)[0] == 0
+    out_file(cfg, R2).unlink()
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == [(R2, STALE)]
+    # 順不同・重複ありで渡しても、日付順・重複なしで返る
+    assert features.stale_days(cfg.data_dir, [R3, R2, R1, R2]) == [(R2, STALE)]
+
+
+def test_stale_days_error_day(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    assert run(cfg, capsys)[0] == 0
+    # features を作った後に before_info が消えた（古い features が残っている）
+    (cfg.data_dir / "processed" / "before_info" / f"{R2:%Y%m%d}.parquet").unlink()
+    assert out_file(cfg, R2).exists()
+    got = features.stale_days(cfg.data_dir, [R1, R2, R3])
+    assert [d for d, _ in got] == [R2]
+    reason = got[0][1]
+    assert reason != STALE and "before_info が無い" in reason and "pageparse" in reason
+
+
+def _record_opened(monkeypatch) -> list[Path]:
+    """pq.read_schema・read_table・read_metadata・ParquetFile に渡されたパスを記録する。"""
+    opened: list[Path] = []
+
+    def note(source) -> None:
+        if isinstance(source, (str, Path)):
+            opened.append(Path(source).resolve())
+
+    def wrap(orig):
+        def f(source, *a, **k):
+            note(source)
+            return orig(source, *a, **k)
+
+        return f
+
+    for name in ("read_schema", "read_table", "read_metadata"):
+        monkeypatch.setattr(pq, name, wrap(getattr(pq, name)))
+
+    orig_pf = pq.ParquetFile
+
+    class RecordingParquetFile(orig_pf):
+        def __init__(self, source, *a, **k):
+            note(source)
+            super().__init__(source, *a, **k)
+
+    monkeypatch.setattr(pq, "ParquetFile", RecordingParquetFile)
+    return opened
+
+
+def test_stale_days_does_not_open_later_k_days(tmp_path, capsys, monkeypatch):
+    cfg = make_cfg(tmp_path)
+    r4 = R3 + dt.timedelta(days=1)
+    r5 = R3 + dt.timedelta(days=2)
+    world = {d: synth_day(d) for d in (R1, R2, R3, r4, r5)}
+    place_world(cfg, world)
+    assert run(cfg, capsys)[0] == 0
+    # dates より後の日の results・races を壊す（開けば例外か、読めない印になる）
+    later = set()
+    for d in (r4, r5):
+        for t in ("results", "races"):
+            p = parse._dest(cfg.data_dir, t, d)
+            p.write_bytes(b"not a parquet file")
+            later.add(p.resolve())
+
+    opened = _record_opened(monkeypatch)
+    assert features.stale_days(cfg.data_dir, [R1, R2, R3]) == []
+    assert later.isdisjoint(opened)
+    # 陽性対照：窓の日（R1・R2）の results・races は記録される
+    window = {
+        parse._dest(cfg.data_dir, t, d).resolve() for d in (R1, R2) for t in ("results", "races")
+    }
+    assert window <= set(opened)
+
+    # before なしの _KDays は今までどおり全日（後の日を含む）のメタデータを開く
+    opened.clear()
+    kdays = features._KDays(cfg.data_dir)
+    assert kdays.dates == [R1, R2, R3, r4, r5]
+    assert later <= set(opened)
+    assert kdays.meta("results", r4) == features._UNREADABLE
+    # before を渡すと before より前の日だけ
+    opened.clear()
+    kdays = features._KDays(cfg.data_dir, before=R3)
+    assert kdays.dates == [R1, R2]
+    assert {p.name for p in opened} == {f"{d:%Y%m%d}.parquet" for d in (R1, R2)}

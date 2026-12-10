@@ -11,6 +11,9 @@ dependencies = [
     "requests",
     "PyYAML",
     "pyarrow",
+    "lightgbm",
+    "numpy",
+    "scipy",
 ]
 
 [project.optional-dependencies]

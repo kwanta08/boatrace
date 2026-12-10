@@ -478,12 +478,19 @@ class _Plan:
 
 
 class _KDays:
-    """窓に使う K の日（results・races のどちらかがある日）と、そのメタデータの控え。"""
+    """窓に使う K の日（results・races のどちらかがある日）と、そのメタデータの控え。
 
-    def __init__(self, data_dir: Path) -> None:
+    before を渡すと before より前の K の日だけを対象にし、before 以降の日のメタデータは
+    開かない（before 以降の日を窓に含まない日だけを判定するとき用）。None は全日。
+    """
+
+    def __init__(self, data_dir: Path, *, before: dt.date | None = None) -> None:
         self.data_dir = data_dir
         res = set(_list_table_dates(data_dir, "results"))
         races = set(_list_table_dates(data_dir, "races"))
+        if before is not None:
+            res = {d for d in res if d < before}
+            races = {d for d in races if d < before}
         self.dates = sorted(res | races)
         self._meta: dict[tuple[str, dt.date], str] = {}
         self._errors: dict[tuple[str, dt.date], str] = {}
@@ -597,6 +604,57 @@ def _build_and_write(data_dir: Path, plan: _Plan, view: HistoryView) -> int:
         seen.add(key)
     parse.write_tables(data_dir, date, {"features": rows}, plan.meta, SCHEMAS)
     return len(rows)
+
+
+def entry_dates(
+    data_dir: Path, start: dt.date | None = None, end: dt.date | None = None
+) -> list[dt.date]:
+    """entries のある日のうち start〜end の日（None は無制限、両端含む、古い順）。"""
+    return [
+        d
+        for d in _list_table_dates(data_dir, "entries")
+        if (start is None or d >= start) and (end is None or d <= end)
+    ]
+
+
+def table_dates(
+    data_dir: Path, table: str, start: dt.date | None = None, end: dt.date | None = None
+) -> list[dt.date]:
+    """`data/processed/<table>/<YYYYMMDD>.parquet` のある日のうち start〜end の日。
+
+    None は無制限、両端含む、古い順。名前だけを見て、ファイルは開かない。
+    """
+    return [
+        d
+        for d in _list_table_dates(data_dir, table)
+        if (start is None or d >= start) and (end is None or d <= end)
+    ]
+
+
+STALE_REASON = "features が無いか古い。boatev features を実行する"
+
+
+def stale_days(data_dir: Path, dates: Iterable[dt.date]) -> list[tuple[dt.date, str]]:
+    """dates のうち features が今の入力・版で作られていない日と理由（日付順）。
+
+    run_features の飛ばし判定と同じ規則（`_plan_day`、force なし）で判定する。その日の入力の
+    エラー（before_info が無いなど）はその理由、エラーは無いが飛ばしにならない日（features が
+    無い・入力の指紋や版が違う）は STALE_REASON。窓の K は max(dates) より前の日しか要らない
+    ので、max(dates) より後の日の results・races は開かない（max(dates) 当日の分は
+    `_check_kproxy` がメタデータを開く）。dates が空なら []。
+    """
+    days = sorted(set(dates))
+    if not days:
+        return []
+    kdays = _KDays(data_dir, before=days[-1])
+    stale: list[tuple[dt.date, str]] = []
+    for d in days:
+        plan = _plan_day(data_dir, d, kdays, force=False)
+        if plan.error is not None:
+            stale.append((d, plan.error))
+        elif not plan.skipped:
+            stale.append((d, STALE_REASON))
+    return stale
 
 
 def run_features(

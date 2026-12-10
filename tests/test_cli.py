@@ -34,7 +34,16 @@ def test_help_lists_all(capsys):
         assert name in out
 
 
-IMPLEMENTED = ("precheck", "download", "parse", "odds", "beforeinfo", "pageparse", "features")
+IMPLEMENTED = (
+    "precheck",
+    "download",
+    "parse",
+    "odds",
+    "beforeinfo",
+    "pageparse",
+    "features",
+    "train",
+)
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])

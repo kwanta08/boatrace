@@ -73,7 +73,8 @@ plan は評価 2 周（`review-plan-1.md` REVISE → `review-plan-2.md` APPROVE�
 
 ## コミット
 
-- （コミット・push 実行後に記録）
+- `fbe2659`「勝率モデルの段階 1（LightGBM 二値分類・softmax・温度 T）を学習する train を追加（spec ステップ 10）」（`feature/boatev`、作成者は `git -c` で `kwanta08`）。push 成功（`origin/feature/boatev = 003b040..fbe2659`）
+- 続けてこの報告と `state.md` の追記コミットを積んで push する
 
 ## 発見
 

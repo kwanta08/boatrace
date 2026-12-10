@@ -1,8 +1,8 @@
 ---
 task: s06-train-fundamental
 course: standard
-phase: in-progress
-updated: 2026-12-10 15:52（記録更新済み・コミット前の最終検証へ）
+phase: done
+updated: 2026-12-10 15:56（fbe2659 コミット・push 完了、作業記録を確定）
 ---
 
 # s06-train-fundamental（ROADMAP フェーズ 7 train-fundamental、spec 実装順序 10・モデル段階 1）
@@ -58,7 +58,7 @@ updated: 2026-12-10 15:52（記録更新済み・コミット前の最終検証�
 - [x] 実データのスモーク（本体。`.venv\Scripts\python.exe -m boatev train --config config.yaml` を 1 回実行：終了 1、`データ不足：valid（2024-07-01〜2025-06-30） に features の対象日が無い。学習しない`、`models/`・`reports/` 未作成。データ不足で未実施）
 - [x] 全体のテストと全体差分の評価（本体再実行：`ruff check .` 0 / `ruff format --check .` 140 files 0 / `pytest` 616 passed, 4 skipped。全体差分 `code-reviewer` `gemini-4-neon-xhigh` `--mode plan` R1 APPROVE、`review-code-all-1.md`）
 - [x] 記録（`ROADMAP.md` フェーズ 7 完了と申し送り、`report.md`、`vault-notes.md`、`state.md`）
-- [ ] コミット・push
+- [x] コミット・push（`fbe2659` を `feature/boatev` に `git -c` でコミットし `origin/feature/boatev` へ push 完了：`003b040..fbe2659`）
 
 ## 偵察で分かったこと（2026-12-10）
 - `boatev/model.py` は 1 行のスタブ。`boatev/cli.py` の `train` は未実装（`tests/test_cli.py` の IMPLEMENTED に無く、`test_stub_exit_code[train]` が終了 2・「未実装」を確かめている → train を実装したら IMPLEMENTED に足す）
@@ -71,7 +71,7 @@ updated: 2026-12-10 15:52（記録更新済み・コミット前の最終検証�
 - ruff format --check は .md も数える（s05-fix の発見）
 
 ## 次にやること
-- 記録ファイルを含めた最終検証ゲート（`ruff check .`・`ruff format --check .`・`pytest` `boatev-pytest-base-s06`）を実行 → `feature/boatev` に `git -c`（作成者 `kwanta08`）でコミット・push → push 結果を `report.md` / `state.md` に追記して `phase: done` にし、追記コミット・push → `agy usage` 確認して完了報告
+- 完了（フェーズ 7 完了。次は利用者が長期取得・長期分の `parse` / `pageparse` / `features`・実データ学習、またはフェーズ 8 `train-blend` を開始）
 
 ## 要判断
 - （解決済み・引き継ぎ停止）開始前ベースライン 616 passed / 4 skipped：利用者指示（2026-12-10）により、既存の W4 実装・テストを含めた 616 passed / 4 skipped を正式ベースラインとして引き継ぎ、W4 のコード評価から再開する

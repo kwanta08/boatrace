@@ -345,11 +345,44 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
     return _DayResult(False, sources, {t: len(r) for t, r in rows.items()})
 
 
-def read_processed(data_dir: Path, table: str) -> pa.Table:
+_PROCESSED_NAME = re.compile(r"(\d{8})\.parquet")
+
+
+def _name_date(name: str) -> dt.date | None:
+    """`YYYYMMDD.parquet` の名前から日付を返す。形が違う・日付として無効なら None。"""
+    m = _PROCESSED_NAME.fullmatch(name)
+    if m is None:
+        return None
+    try:
+        return dt.datetime.strptime(m.group(1), "%Y%m%d").date()
+    except ValueError:
+        return None
+
+
+def read_processed(
+    data_dir: Path,
+    table: str,
+    *,
+    start: dt.date | None = None,
+    end: dt.date | None = None,
+    columns: Iterable[str] | None = None,
+) -> pa.Table:
     """`data/processed/<table>/` の `*.parquet` だけを名前（日付）順に読んで連結する。
 
     table は SCHEMAS の 4 テーブルと、pageparse の odds_win・before_info、features の features。
     `.` で始まる一時ファイルや `.part` などは読まない。1 つも無ければ 0 行の表。
+
+    start・end（両端含む）で日付を絞れる。
+    - 両方 None：`*.parquet` を走査して全部読む（日付でない名前の `*.parquet` も読む）。
+    - 両方あり：start〜end の各日の `<YYYYMMDD>.parquet` を直接組んで読む。
+      ディレクトリは走査しない（日ごとに呼ばれても遅くならない）。
+    - 片方だけ：`*.parquet` を走査し、名前が `YYYYMMDD.parquet` で日付として有効な
+      範囲内のものだけを読む。日付でない名前・無効な日付のファイルは読まない。
+    start > end は ValueError。
+
+    columns を渡すとその列だけを読む（順序は columns の順）。スキーマに無い列名は
+    ファイルの有無によらず ValueError。ファイルの中に列が無いときは pyarrow の例外を
+    そのまま上げる。
     """
     # 遅延 import：pageparse・features は parse を import するので、モジュールの先頭では読まない
     from boatev.features import SCHEMAS as FEATURE_SCHEMAS
@@ -358,15 +391,39 @@ def read_processed(data_dir: Path, table: str) -> pa.Table:
     schemas = {**SCHEMAS, **PAGE_SCHEMAS, **FEATURE_SCHEMAS}
     if table not in schemas:
         raise ValueError(f"table は {tuple(schemas)} のどれか: {table!r}")
+    if start is not None and end is not None and start > end:
+        raise ValueError(f"start が end より後: {start} > {end}")
+    cols: list[str] | None = None
+    if columns is not None:
+        cols = list(columns)
+        unknown = [c for c in cols if c not in schemas[table].names]
+        if unknown:
+            raise ValueError(f"{table} に無い列: {unknown}")
     d = Path(data_dir) / "processed" / table
-    files = (
-        sorted(p for p in d.glob("*.parquet") if p.is_file() and not p.name.startswith("."))
-        if d.is_dir()
-        else []
-    )
+    files: list[Path]
+    if start is not None and end is not None:
+        days = (end - start).days + 1
+        cands = (d / f"{start + dt.timedelta(days=i):%Y%m%d}.parquet" for i in range(days))
+        files = [p for p in cands if p.is_file()]
+    elif not d.is_dir():
+        files = []
+    else:
+        named = sorted(p for p in d.glob("*.parquet") if not p.name.startswith("."))
+        if start is not None or end is not None:
+            kept = []
+            for p in named:
+                day = _name_date(p.name)
+                if day is None or (start is not None and day < start):
+                    continue
+                if end is not None and day > end:
+                    continue
+                kept.append(p)
+            named = kept
+        files = [p for p in named if p.is_file()]
     if not files:
-        return schemas[table].empty_table()
-    tables = [pq.read_table(p).replace_schema_metadata(None) for p in files]
+        empty = schemas[table].empty_table()
+        return empty if cols is None else empty.select(cols)
+    tables = [pq.read_table(p, columns=cols).replace_schema_metadata(None) for p in files]
     return pa.concat_tables(tables)
 
 

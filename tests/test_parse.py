@@ -180,6 +180,103 @@ def test_read_processed_ignores_leftovers(tmp_path, capsys):
     assert pq.read_table(d).num_rows == 48
 
 
+def _three_days(tmp_path, capsys):
+    """races を 3 日分作り、余計なファイルも置く。extra と無効日付は 1 行ずつ。"""
+    cfg = make_cfg(tmp_path)
+    for d in (D1, D2, D3):
+        place_day(cfg, d)
+    assert run(cfg, capsys)[0] == 0
+    d = cfg.data_dir / "processed" / "races"
+    one = read_processed(cfg.data_dir, "races").slice(0, 1)
+    # 読まれたら見分けられるよう、race_id を日付と無関係な値にする
+    i = one.schema.get_field_index("race_id")
+    one = one.set_column(i, "race_id", pa.array(["000000000000"]))
+    pq.write_table(one, d / "extra.parquet")
+    pq.write_table(one, d / "20261340.parquet")
+    (d / ".20260115.parquet.xxx.tmp").write_bytes(b"not parquet")
+    (d / "20260116.parquet.abcd.part").write_bytes(b"not parquet")
+    return cfg
+
+
+def test_read_processed_date_range(tmp_path, capsys):
+    cfg = _three_days(tmp_path, capsys)
+    dd = cfg.data_dir
+
+    def dates(t):
+        return [r["date"] for r in t.to_pylist()]
+
+    every = read_processed(dd, "races")  # 引数なしは日付でない名前も読む
+    assert every.num_rows == 72 + 2
+    base = [r for r in every.to_pylist() if r["race_id"] != "000000000000"]
+    assert len(base) == 72
+    # 日付でない名前を除いた全読みを date 列で絞った結果と、両端指定が一致する
+    both = read_processed(dd, "races", start=D1, end=D2)
+    assert both.num_rows == 48
+    assert both.to_pylist() == [r for r in base if D1 <= r["date"] <= D2]
+    assert set(dates(both)) == {D1, D2}
+    assert read_processed(dd, "races", start=D1, end=D3).num_rows == 72
+    # 片方だけ：extra・無効な日付は読まない
+    assert set(dates(read_processed(dd, "races", start=D2))) == {D2, D3}
+    assert dates(read_processed(dd, "races", start=D2)) == [D2] * 24 + [D3] * 24
+    assert dates(read_processed(dd, "races", end=D2)) == [D1] * 24 + [D2] * 24
+    assert read_processed(dd, "races", start=D2).num_rows == 48
+    assert set(dates(read_processed(dd, "races", end=D2))) == {D1, D2}
+    assert read_processed(dd, "races", end=D2).num_rows == 48
+    assert read_processed(dd, "races", start=D1).num_rows == 72
+    one = read_processed(dd, "races", start=D2, end=D2)
+    assert set(dates(one)) == {D2}
+    assert one.num_rows == 24
+    # ファイルの無い範囲
+    none = read_processed(dd, "races", start=dt.date(2025, 1, 1), end=dt.date(2025, 1, 5))
+    assert none.num_rows == 0
+    assert none.schema.equals(SCHEMAS["races"])
+    assert read_processed(dd, "races", start=dt.date(2030, 1, 1)).num_rows == 0
+
+
+def test_read_processed_bad_range(tmp_path):
+    with pytest.raises(ValueError):
+        read_processed(tmp_path, "races", start=D2, end=D1)
+
+
+def test_read_processed_columns(tmp_path, capsys):
+    cfg = _three_days(tmp_path, capsys)
+    t = read_processed(cfg.data_dir, "races", start=D1, end=D2, columns=["rno", "date"])
+    assert t.column_names == ["rno", "date"]
+    assert t.num_rows == 48
+    e = read_processed(tmp_path / "none", "races", columns=["rno", "date"])
+    assert e.num_rows == 0
+    assert e.column_names == ["rno", "date"]
+    for kw in ({}, {"start": D1, "end": D2}):
+        with pytest.raises(ValueError):
+            read_processed(cfg.data_dir, "races", columns=["rno", "nope"], **kw)
+    with pytest.raises(ValueError):
+        read_processed(tmp_path / "none", "races", columns=["nope"])
+
+
+def test_read_processed_missing_column_in_file(tmp_path, capsys):
+    cfg = _three_days(tmp_path, capsys)
+    p = cfg.data_dir / "processed" / "races" / f"{D2:%Y%m%d}.parquet"
+    t = pq.read_table(p)
+    pq.write_table(t.drop_columns(["rno"]), p)
+    with pytest.raises(pa.ArrowException):
+        read_processed(cfg.data_dir, "races", start=D1, end=D3, columns=["rno"])
+
+
+def test_read_processed_bounded_does_not_scan(tmp_path, capsys, monkeypatch):
+    cfg = _three_days(tmp_path, capsys)
+
+    def boom(*a, **k):
+        raise AssertionError("ディレクトリを走査した")
+
+    monkeypatch.setattr(Path, "glob", boom)
+    monkeypatch.setattr(Path, "iterdir", boom)
+    monkeypatch.setattr(parse.os, "scandir", boom)
+    monkeypatch.setattr(parse.os, "listdir", boom)
+    t = read_processed(cfg.data_dir, "races", start=D1, end=D2)
+    assert t.num_rows == 48
+    assert {r["date"] for r in t.to_pylist()} == {D1, D2}
+
+
 # ---- 走査 -----------------------------------------------------------------------
 
 

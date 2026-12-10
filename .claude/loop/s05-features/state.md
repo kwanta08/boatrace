@@ -63,8 +63,8 @@ updated: 2026-12-09（完了）
 - なし（タスク完了。フェーズ 7 には進まない・学習しない）。利用者は要判断を確認する
 
 ## 要判断
-- （新規）直近 10 走を 1 年の窓に限ってよいか（plan 仮決め 5。spec の「直近10走」に期間の指定なし）
-- （新規）brief「読み出しは read_processed を正」と plan 仮決め 12（features は日ごとに parse._dest で読む）の差（review-plan-2・review-code-all-1 の確認できなかったこと）
+- （決定済み）直近 10 走を 1 年の窓に限ってよいか → 2026-12-10 利用者決定：直近 1 年の窓の中の最後の 10 走のまま（plan 仮決め 5 を正式決定。コードは変えない）
+- （決定済み・対応済み）brief「読み出しは read_processed を正」と plan 仮決め 12 の差 → 2026-12-10 利用者決定：文言どおり read_processed 経由に直す。s05-features-fix で対応（features の入力のデータ行を `read_processed(..., start=日, end=日, columns=…)` で読む。メタデータの読みと日付の列挙は直接のまま。出力は実データ 10 日分でバイト一致）
 - （既存）grade の出典 / 1 点の上限額（仮 1000 円）/ Vault 転記先 / git user 設定 / pytest 残骸（%TEMP%\pytest-of-81901、.pytest_cache）の削除 / 欠場の表記確認（欠場のある 3 レースのページ）
 
 ## 既知の妥協

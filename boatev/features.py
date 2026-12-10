@@ -2,7 +2,10 @@
 
 入力は `data/processed/` だけ（`data/raw/` は読まない）。日 D について entries(D)・races(D)・
 before_info(D) と、窓（D − 365 日 〜 D − 1 日）の各日の results・races を読む。odds_win・
-payouts は読まない。出力は `data/processed/features/<YYYYMMDD>.parquet`（1 日 1 ファイル）、
+payouts は読まない。入力のデータ行は `boatev.parse.read_processed` で読む（日ごと・表ごとに
+start = end = その日、必要な列だけ。`_read_rows`）。ファイルのメタデータ（指紋・飛ばし判定・
+k_proxy の元の照合）と対象日の列挙は、日ごとのファイルを直接見る（read_processed は
+メタデータを落とすため）。出力は `data/processed/features/<YYYYMMDD>.parquet`（1 日 1 ファイル）、
 読み出しは `boatev.parse.read_processed(data_dir, "features")`。
 
 計算部は定数・スキーマと純粋な関数 `build_day`、runner は `run_features`。列の定義は plan
@@ -450,9 +453,18 @@ def _meta_text(path: Path) -> str:
 def _read_rows(
     data_dir: Path, table: str, date: dt.date, columns: Iterable[str] | None = None
 ) -> list[dict[str, Any]]:
-    p = parse._dest(data_dir, table, date)
-    cols = None if columns is None else list(columns)
-    return pq.read_table(p, columns=cols).to_pylist()
+    """data/processed/<table> の date の日の行（columns を渡せばその列だけ）。
+
+    `parse.read_processed`（start = end = date）で読む。read_processed はファイルが無いと
+    0 行を返すので、0 行のときだけファイルの有無を確かめ、無ければ FileNotFoundError を投げる
+    （消えた入力を 0 行の特徴量や空の履歴にしない）。列の欠けたファイルは pyarrow の例外のまま。
+    """
+    t = parse.read_processed(data_dir, table, start=date, end=date, columns=columns)
+    if t.num_rows == 0:
+        p = parse._dest(data_dir, table, date)
+        if not p.is_file():
+            raise FileNotFoundError(f"{table} のファイルが無い: {p}")
+    return t.to_pylist()
 
 
 @dataclass

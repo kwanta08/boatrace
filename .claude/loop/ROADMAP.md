@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-09（s05-features 完了）
+updated: 2026-12-10（s05-features-fix 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -29,7 +29,7 @@ branch: feature/boatev
 | 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`） |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
-| 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。直近 10 走の窓は要判断） |
+| 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 未着手 |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 未着手 |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 未着手 |
@@ -68,7 +68,7 @@ s02 はフェーズ 2・3 を実施した。作業記録は `.claude/loop/s02-do
 
 s03 はフェーズ 4 を実施した。作業記録は `.claude/loop/s03-parse/`（plan.md・review-*.md・report.md・vault-notes.md）。
 
-- 済み：`boatev parse [--from] [--to] [--force]`（`boatev/parse.py`）。B・K の TXT（無い・読めない日は LZH を lzh ロックを取って 7-Zip で解凍）→ `data/processed/<table>/<YYYYMMDD>.parquet`（races / entries / results / payouts、1 日 1 ファイル）。読み出しは `boatev.parse.read_processed(data_dir, table)` を正とする（`*.parquet` だけ読む。pyarrow のディレクトリ読みでも可）。パーサーは `boatev/textnorm.py`（cp932＋NFKC、`ParseError`）・`boatev/parse_b.py`・`boatev/parse_k.py`。依存に pyarrow==26.0.1（numpy 不要）
+- 済み：`boatev parse [--from] [--to] [--force]`（`boatev/parse.py`）。B・K の TXT（無い・読めない日は LZH を lzh ロックを取って 7-Zip で解凍）→ `data/processed/<table>/<YYYYMMDD>.parquet`（races / entries / results / payouts、1 日 1 ファイル）。読み出しは `boatev.parse.read_processed(data_dir, table)` を正とする（`*.parquet` だけ読む。pyarrow のディレクトリ読みでも可）。2026-12-10（s05-features-fix）からキーワード専用の `start`・`end`（ファイル名 `YYYYMMDD.parquet` の日付で両端含む。両端ありは走査せずパスを組む、片方だけは日付名のファイルだけ）と `columns`（スキーマに無い列名は ValueError）で絞れる。引数なしは従来どおり。パーサーは `boatev/textnorm.py`（cp932＋NFKC、`ParseError`）・`boatev/parse_b.py`・`boatev/parse_k.py`。依存に pyarrow==26.0.1（numpy 不要）
 - 飛ばす条件：4 ファイルのメタデータの指紋（B・K の TXT の sha256 と `PARSE_VERSION`）が今の入力と一致する日。パーサーの出力を変えたら `PARSE_VERSION` を上げる（全日やり直し）。終了コード 0 全部成功 / 1 エラーあり / 2 使い方・設定 / 130 Ctrl-C
 - 未知の形はその日のエラー（何も書かず既存の出力を残し、次の日へ）。10 日分の実データには特払・不成立・返還の表記が無かったので、長期取得の全期間を parse すると止まる日が出うる → その日の TXT を見てパーサーに足し、`PARSE_VERSION` を上げて再実行
 - 列の決め（spec に無いもの）：races に event_name（開催名の全文）・entry_fixed（進入固定）・canceled（K の要約表で中止なら True、K が無ければ null）、results に racer_id・status_code（`F`・`L0`・`K1`・`S2` など）。grade は常に null（B・K に出典が無い → 要判断）。close_time は time32[ms]。st は F なら負（`F0.02` → -0.02）、L で時間があれば正、`L .`・`K .` は null。race_time は秒。finish は 1〜6、F/L/K/S は null（status に 1 文字目）、同着は同じ着順が 2 艇。payouts.bet_type は win / place / exacta / quinella / wide / trifecta / trio、combo は元の表記、同着は同じ券種に複数行
@@ -105,12 +105,22 @@ s05 はフェーズ 6 を実施した。作業記録は `.claude/loop/s05-featur
 - 手順：`boatev parse` → `boatev pageparse` → `boatev features`。before_info が無い日・before_info が今の parse の K から作られていない日は features がその日のエラーにする（pageparse を先に／やり直す）
 - 飛ばす条件：`boatev.features_version`（`FEATURES_VERSION`）と `boatev.features_inputs`（D の entries・races・before_info と、窓＝D−365〜D−1 の各日の results・races のメタデータの sha256）が一致する日。列の定義・計算を変えたら `FEATURES_VERSION` を上げる。終了コード 0 / 1 エラーあり（日のエラー、窓の日の K が読めないときは打ち切り）/ 2 使い方・設定 / 130
 - 時点ルール：履歴・場の特性は D−365〜D−1 の K だけ（`History.snapshot(D)` は D 以降の日が入っていれば ValueError、runner は「D を作ってから D の K を足す」）。同日の K から使うのは展示タイム（before_info）と races の気象だけ。odds_win・payouts は読まない。気象（風向・風速・波高）は「締切前に公開される観測」：page（「NR時点」で N < rno、または「HH:MM現在」で時刻 ≤ 締切）→ k_prev（同じ場の前のレースの K）→ k_self（1R・前が全部中止のときは自分の K）→ null。天候は特徴量にしない（spec の表に無い）。リーク防止テストは `tests/test_features_leak.py` の L1〜L9
-- 定義の仮決め（plan.md の仮決め 1〜14）：直近 10 走も 1 年の窓の中だけ（要判断）、F・L・S の着順は 6、平均 ST は F・L を除く、欠場（K）は走に数えない、場×風向の 1 着率は艇番ごと、1 着率の窓も 1 年、ナイター＝同じ場日の最終締切が 18:00 以降、相対値は 1 = 最大（展示タイムだけ 1 = 最小）・同値は小さい方の順位・母集団は entries の 6 艇
+- 定義の仮決め（plan.md の仮決め 1〜14）：直近 10 走も 1 年の窓の中だけ（2026-12-10 利用者決定。コードはそのまま）、F・L・S の着順は 6、平均 ST は F・L を除く、欠場（K）は走に数えない、場×風向の 1 着率は艇番ごと、1 着率の窓も 1 年、ナイター＝同じ場日の最終締切が 18:00 以降、相対値は 1 = 最大（展示タイムだけ 1 = 最小）・同値は小さい方の順位・母集団は entries の 6 艇
 - フェーズ 7 `train-fundamental`：features にラベルは無い → results と (race_id, boat) で突き合わせて finish=1 を 1 にする。欠場艇（results.status=K）と中止レース（races.canceled・results なし）は features に行があるので学習・softmax の正規化から除く。features の終了コードが 1 の範囲では、エラーの日に古い出力が残っている（読む前に終了 0 を確かめる）。データの最初の 1 年は履歴の窓が短い（2020 年前半はほぼ null）。grade は全行 null（出典は要判断）。カテゴリ列は整数の符号（級別 B2=1〜A1=4、風向 無風=0・北=1〜北西=8、場コード 1〜24）
 - フェーズ 11 `today`：`build_day` は当日のページ（締切前の「HH:MM現在」・「(N−1)R時点」）の気象と展示をそのまま受けられる。runner は過去日向けなので、today では前日までの K で History を作って `build_day` を直接呼ぶ入口を作る
 - 長期取得の後に確かめること：K の風向が 9 値（8 方位＋無風）以外の日はその日のエラーになる（parse_k は `\S+` で受ける）。ナイターの閾値 18:00 が薄暮・サマータイム開催で妥当か（場日ごとの最終締切の分布を見る）。2R〜11R のページの「NR時点」の形
 - 実データ（2026-12-09、10 日分）：1 回目 10 日書き出し・8,856 行・エラー 0・0.5 秒、2 回目 10 日飛ばし・0.0〜0.2 秒。weather_src は k_prev 7,986・k_self 732（全部 1R）・page 66（12R）・null 72（12-02 びわこ全 R 中止）。page の気象＝K の N−1 レース 66/66。履歴・場の 6 列を素朴な全走査と全 8,856 行で突き合わせて食い違い 0
-- 既知の妥協：features は入力を `parse._dest` で日ごとに読む（brief の「読み出しは read_processed を正」とは別の入口。pageparse の `_read_rows` と同じ流儀。飛ばし判定にメタデータが要るため）。`--from/--to` を絞っても全期間の K のメタデータ（1 日 2 ファイル）を最初に読む。全期間（約 7 年）の所要時間は未計測（評価役の History 単体の試算は 7 年分で 78.5 秒・96MB）
+- 読み出し（2026-12-10 利用者決定、s05-features-fix で修正）：features の入力のデータ行は `read_processed(data_dir, table, start=日, end=日, columns=…)` で読む（それまでは `parse._dest` で直接読んでいた）。ファイルのメタデータ（指紋・飛ばし判定・k_proxy の元の照合）と対象日の列挙は日ごとのファイルを直接見る（read_processed はメタデータを落とすため）
+- 既知の妥協：`--from/--to` を絞っても全期間の K のメタデータ（1 日 2 ファイル）を最初に読む。全期間（約 7 年）の所要時間は未計測（評価役の History 単体の試算は 7 年分で 78.5 秒・96MB）
+
+## s05-features-fix で済んだこと（2026-12-10、実行PC）
+
+s05-features-fix はフェーズ 6 の要判断 2 件を利用者の決定（2026-12-10）どおりに片付けた。作業記録は `.claude/loop/s05-features-fix/`（plan.md・review-*.md・report.md）。
+
+- 直近 10 走：直近 1 年の窓の中の最後の 10 走のまま（s05 plan 仮決め 5 を正式決定）。コードは変えていない
+- 読み出し：`boatev.parse.read_processed` にキーワード専用の `start`・`end`・`columns` を足し（引数なしの挙動は不変）、features の `_read_rows` を `read_processed(start=日, end=日, columns=…)` 経由にした。read_processed はファイルが無いと 0 行を返すので、`_read_rows` は 0 行のときだけファイルの有無を確かめ、無ければ FileNotFoundError（消えた入力を 0 行の特徴量や空の履歴にしない）。特徴量の定義・計算・出力スキーマ・`FEATURES_VERSION` は変えていない
+- 実データ 10 日分（2023-12-09〜2026-12-08）：変更後の `features --force` の出力が変更前と 10/10 バイト一致（sha256・cmp）。force なしは 10 日飛ばし
+- 残したもの：pageparse（`_read_rows`）と pagecheck（範囲の読み）は日ごとのファイルを直接読むまま（今回の決定は features が対象）。ファイル名の日付の規則が `parse._name_date`・`features._DAY_NAME`・`pagecheck._file_date` の 3 か所にある（`YYYYMMDD.parquet` に対する結果は一致）。拡張子が大文字のファイル（`*.PARQUET`）は Windows で read_processed の経路ごとに扱いが違う（`_dest` は常に小文字なので実運用では起きない）
 
 ## ループ外（利用者が実行・決定する）
 
@@ -118,4 +128,4 @@ s05 はフェーズ 6 を実施した。作業記録は `.claude/loop/s05-featur
 - spec「決めること」の 1 点の上限額は未定 → config に仮の値を置き、要判断に積む
 - races.grade の出典（B・K に無い）は未定 → parse では null、要判断に積む（s03）
 - 欠場の表記の確認（s04）：欠場のあるレースの odds・beforeinfo ページ（例 20231209 の 21 場 10R・19 場 8R、20261109 の 02 場 7R）を取得して `tests/fixtures/real/pages/` に置く
-- 直近 10 走の窓（s05）：spec の「直近10走」に期間の指定が無く、features は 1 年の窓の中だけで数える（plan 仮決め 5）。期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
+- 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる

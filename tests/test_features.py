@@ -1058,6 +1058,131 @@ def test_missing_column_is_day_error(tmp_path, capsys):
     assert written_days(out) == [R1.isoformat(), R3.isoformat()]
 
 
+# 入力のデータ行は parse.read_processed 経由でだけ読む（s05-features-fix の A5・A6）
+_INPUT_TABLES = ("entries", "races", "before_info", "results")
+
+
+def test_inputs_read_via_read_processed(tmp_path, capsys, monkeypatch):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    processed = (cfg.data_dir / "processed").resolve()
+    calls: list[tuple[str, dt.date | None, dt.date | None, tuple[str, ...] | None]] = []
+    outside: list[Path] = []
+    depth = {"n": 0}
+    orig_rp = parse.read_processed
+    orig_rt = pq.read_table
+
+    def rp(data_dir, table, *, start=None, end=None, columns=None):
+        calls.append((table, start, end, None if columns is None else tuple(columns)))
+        depth["n"] += 1
+        try:
+            return orig_rp(data_dir, table, start=start, end=end, columns=columns)
+        finally:
+            depth["n"] -= 1
+
+    def rt(source, *a, **k):
+        if isinstance(source, (str, Path)) and depth["n"] == 0:
+            p = Path(source).resolve()
+            if p.parent.parent == processed and p.parent.name in _INPUT_TABLES:
+                outside.append(p)
+                raise AssertionError(f"read_processed の外で入力を読んだ: {p}")
+        return orig_rt(source, *a, **k)
+
+    monkeypatch.setattr(parse, "read_processed", rp)
+    monkeypatch.setattr(pq, "read_table", rt)
+    code, out = run(cfg, capsys)
+    assert code == 0, out
+    assert written_days(out) == [d.isoformat() for d in (R1, R2, R3)]
+    assert outside == []
+
+    assert {c[0] for c in calls} == set(_INPUT_TABLES)
+    allowed = {
+        "entries": {None},
+        "before_info": {None},
+        "races": {features._RACES_DAY_COLUMNS, features._RACES_HIST_COLUMNS},
+        "results": {features._RESULTS_HIST_COLUMNS},
+    }
+    for table, start, end, cols in calls:
+        assert start is not None and start == end, (table, start, end)
+        assert start in (R1, R2, R3)
+        assert cols in allowed[table], (table, cols)
+    # D の入力は 3 日とも、窓の日（R1・R2）の results・races も読んでいる
+    days = _days_by_table(calls)
+    assert days["entries"] == days["before_info"] == {R1, R2, R3}
+    assert days[("races", features._RACES_DAY_COLUMNS)] == {R1, R2, R3}
+    assert days[("races", features._RACES_HIST_COLUMNS)] == {R1, R2}
+    assert days["results"] == {R1, R2}
+
+    # 陽性対照：read_processed の外の pq.read_table は検出される。中なら通る
+    with pytest.raises(AssertionError, match="read_processed の外"):
+        pq.read_table(parse._dest(cfg.data_dir, "entries", R1))
+    assert outside == [parse._dest(cfg.data_dir, "entries", R1).resolve()]
+    assert parse.read_processed(cfg.data_dir, "entries", start=R1, end=R1).num_rows == 12
+
+
+def _days_by_table(calls) -> dict:
+    """read_processed の記録を、表名と (表名, 列) ごとの日の集合にまとめる。"""
+    days: dict = {}
+    for table, start, _end, cols in calls:
+        days.setdefault(table, set()).add(start)
+        days.setdefault((table, cols), set()).add(start)
+    return days
+
+
+def _unlink_after_plans(monkeypatch, path: Path, last: dt.date) -> None:
+    """全日の判定（最後の日 last の _plan_day）が済んだ直後に path を消す。"""
+    orig = features._plan_day
+
+    def plan_day(data_dir, date, kdays, force):
+        plan = orig(data_dir, date, kdays, force)
+        if date == last:
+            path.unlink()
+        return plan
+
+    monkeypatch.setattr(features, "_plan_day", plan_day)
+
+
+def test_input_vanishes_before_read_is_day_error(tmp_path, capsys, monkeypatch):
+    # 判定の後・読む前に R2 の entries が消えた → 0 行の特徴量を書かず、R2 は日のエラー
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    _unlink_after_plans(monkeypatch, parse._dest(cfg.data_dir, "entries", R2), R3)
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert re.search(rf"^{R2.isoformat()} エラー: .*entries", out, flags=re.M), out
+    assert not out_file(cfg, R2).exists()
+    assert written_days(out) == [R1.isoformat(), R3.isoformat()]
+    assert out_file(cfg, R1).exists() and out_file(cfg, R3).exists()
+
+
+def test_window_day_vanishes_before_read_stops(tmp_path, capsys, monkeypatch):
+    # 判定の後・読む前に窓の日 R1 の results が消えた → 空の履歴で書かず、R2 で打ち切り
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    _unlink_after_plans(monkeypatch, parse._dest(cfg.data_dir, "results", R1), R3)
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert f"{R2.isoformat()} 打ち切り" in out
+    assert re.search(r"^対象 3 日 / .* / 打ち切り", out, flags=re.M)
+    assert written_days(out) == [R1.isoformat()]
+    assert out_file(cfg, R1).exists()
+    assert not out_file(cfg, R2).exists() and not out_file(cfg, R3).exists()
+
+
+def test_read_rows_zero_rows_vs_missing(tmp_path):
+    cfg = make_cfg(tmp_path)
+    meta = {parse._META_B: "b1", parse._META_K: "k1", parse._META_VERSION: parse.PARSE_VERSION}
+    parse.write_tables(
+        cfg.data_dir, R1, {"results": []}, meta, {"results": parse.SCHEMAS["results"]}
+    )
+    assert parse._dest(cfg.data_dir, "results", R1).is_file()
+    assert features._read_rows(cfg.data_dir, "results", R1) == []
+    assert features._read_rows(cfg.data_dir, "results", R1, features._RESULTS_HIST_COLUMNS) == []
+    missing = parse._dest(cfg.data_dir, "results", R2)
+    with pytest.raises(FileNotFoundError, match=re.escape(str(missing))):
+        features._read_rows(cfg.data_dir, "results", R2, features._RESULTS_HIST_COLUMNS)
+
+
 def test_date_range_filter(tmp_path, capsys):
     cfg = make_cfg(tmp_path)
     three_days(cfg)

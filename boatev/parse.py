@@ -36,7 +36,7 @@ EXIT_ERRORS = 1
 EXIT_INTERRUPTED = 130
 
 # パーサーの出力（列・値）を変えたら上げる。指紋に入るので、上げると全日がやり直しになる
-PARSE_VERSION = "1"
+PARSE_VERSION = "2"
 
 _STR = pa.string()
 _INT = pa.int32()
@@ -52,7 +52,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("venue", _STR),
             ("rno", _INT),
             ("race_name", _STR),
-            ("grade", _STR),  # 常に null（出典が決まるまで）
+            ("grade", _STR),  # event_name から推定（不明は null）
             ("event_name", _STR),
             ("distance", _INT),
             ("close_time", pa.time32("ms")),

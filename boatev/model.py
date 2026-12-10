@@ -1,7 +1,8 @@
 """boatev.model：勝率モデル（spec「モデル」段階 1）の計算部。
 
-LightGBM の生スコア s をレース内で softmax して勝率 p_i = exp(s_i/T) / Σ_j exp(s_j/T) にし、
-温度 T を検証期間の対数損失が最小になる値に決める。
+LightGBM を固定回数（``NUM_BOOST_ROUND``）で学習し（検証期間による早期打ち切りは行わない）、
+生スコア s をレース内で softmax して勝率 p_i = exp(s_i/T) / Σ_j exp(s_j/T) にし、
+温度 T のみを検証期間の対数損失が最小になる値に決める。
 
 前半は NumPy だけで書ける純粋な計算（softmax・目標・対数損失・温度・校正表）、後半は
 LightGBM の学習・予測と、モデル（LightGBM のテキスト形式）・メタ情報（JSON）の保存と読み戻し
@@ -316,8 +317,8 @@ LGB_PARAMS: Mapping[str, Any] = MappingProxyType(
 )
 """LightGBM のパラメータ（読み取り専用。JSON に書くときは ``dict(LGB_PARAMS)``）。"""
 
-NUM_BOOST_ROUND = 2000
-EARLY_STOPPING_ROUNDS = 100
+NUM_BOOST_ROUND = 500
+"""LightGBM の学習回数（固定回数。検証期間による早期打ち切りは行わない）。"""
 
 MODEL_FORMAT = "boatev.fundamental/1"
 MODEL_FILE = "fundamental.txt"
@@ -365,44 +366,25 @@ def _check_xy(x: np.ndarray, y: np.ndarray, name: str) -> tuple[np.ndarray, np.n
 def train_booster(
     x_train: np.ndarray,
     y_train: np.ndarray,
-    x_valid: np.ndarray,
-    y_valid: np.ndarray,
 ) -> tuple[str, int]:
-    """LightGBM の二値分類（1 着なら 1）を学習し、(モデル文字列, 最良の回数) を返す。
+    """LightGBM の二値分類（1 着なら 1）を固定回数で学習し、(モデル文字列, 学習回数) を返す。
 
-    x は ``feature_matrix`` の出力（列 = MODEL_FEATURES）、y は 0/1。検証期間の binary_logloss が
-    EARLY_STOPPING_ROUNDS 回改善しなければ止める（上限 NUM_BOOST_ROUND 回）。返す文字列は最良の
-    回数までのモデル（LightGBM のテキスト形式、``lgb.Booster(model_str=...)`` で読み戻せる）。
-    パラメータは LGB_PARAMS（seed・deterministic 固定なので、同じ入力なら同じ文字列になる）。
+    x は ``feature_matrix`` の出力（列 = MODEL_FEATURES）、y は 0/1。検証期間による早期打ち切りは
+    行わず、``NUM_BOOST_ROUND`` 回の固定回数で学習する（検証期間は温度 T の決定にのみ使う）。
+    返す文字列は学習回数までのモデル（LightGBM のテキスト形式、``lgb.Booster(model_str=...)`` で
+    読み戻せる）。パラメータは LGB_PARAMS（seed・deterministic 固定なので、同じ入力なら同じ文字列に
+    なる）。
     """
     xt, yt = _check_xy(x_train, y_train, "train")
-    xv, yv = _check_xy(x_valid, y_valid, "valid")
     params = dict(LGB_PARAMS)
     feature_name = list(MODEL_FEATURES)
     categorical = list(MODEL_CATEGORICAL)
     dtrain = lgb.Dataset(
         xt, label=yt, feature_name=feature_name, categorical_feature=categorical, params=params
     )
-    dvalid = lgb.Dataset(
-        xv,
-        label=yv,
-        feature_name=feature_name,
-        categorical_feature=categorical,
-        reference=dtrain,
-        params=params,
-    )
-    booster = lgb.train(
-        params,
-        dtrain,
-        num_boost_round=NUM_BOOST_ROUND,
-        valid_sets=[dvalid],
-        valid_names=["valid"],
-        callbacks=[lgb.early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)],
-    )
-    best = int(booster.best_iteration)
-    if best <= 0:
-        best = int(booster.current_iteration())
-    return booster.model_to_string(num_iteration=best), best
+    booster = lgb.train(params, dtrain, num_boost_round=NUM_BOOST_ROUND)
+    iters = int(booster.current_iteration())
+    return booster.model_to_string(num_iteration=iters), iters
 
 
 class FundamentalModel:

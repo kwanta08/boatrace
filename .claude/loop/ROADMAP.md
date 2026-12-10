@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-10（s06-train-fundamental 完了）
+updated: 2026-12-10（s07-decisions 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -133,10 +133,22 @@ s06 はフェーズ 7 を実施した。作業記録は `.claude/loop/s06-train-
 - 実データのスモーク：`boatev train --config config.yaml` を 1 回実行し、検証期間（`2024-07-01〜2025-06-30`）の features が 0 日のため「データ不足」で終了 1、`models/` は未作成のまま（「データ不足で未実施」）。長期取得・長期分の `parse`/`pageparse`/`features` 実施後に利用者が実データ学習を行う
 - 確認事項・既知の妥協：早期打ち切り（`EARLY_STOPPING_ROUNDS = 100`）は検証期間の `binary_logloss` で判定しているため、報告される検証期間の対数損失は打ち切り回数と T を同じ検証期間で決めた後の値となり楽観側に偏る（要判断に確認事項として記載。回数を固定するなら `model.py` の定数を変える）。実データ規模（学習 4.5 年・検証 1 年）の所要時間・メモリと macOS での cp314 wheel 有無は未確認
 
+## s07-decisions で済んだこと・後続への申し送り（2026-12-10、実行PC）
+
+s07 は s06 完了時点の要判断に関する利用者決定（2026-12-10）のうちコード変更・実ページ確認を伴う 3 件（W1〜W3）を実施した。作業記録は `.claude/loop/s07-decisions/`（`brief.md`・`plan.md`・`review-*.md`・`report.md`・`state.md`）。
+
+- **決定 1-(b) 早期打ち切りの固定回数化（W1）**：`boatev/model.py` から検証期間による早期打ち切り（`EARLY_STOPPING_ROUNDS`・`valid_sets`・`lgb.early_stopping`）を廃止し、`NUM_BOOST_ROUND = 500` の固定回数で学習するよう変更した（現行上限 2000 からの見直し・`learning_rate=0.05` の標準的固定本数として仮採用。実データ学習が未実施のため実測根拠は無く、**実データ学習後に `NUM_BOOST_ROUND` を見直す**）。`boatev/train.py` の `fundamental.json`（`early_stopping: false`・`best_iteration == num_boost_round`・`valid.tuned_on_valid: ["temperature"]`）と標準出力で「温度 T のみ検証期間で決定」であることを明示。
+- **決定 2-(a) `grade` の開催名からの推定（W2）**：`boatev/parse_b.py` に `GRADES = ("SG", "G1", "G2", "G3", "一般")` と `infer_grade(event_name)` を実装し（NFKC 正規化・明示表記・併催優先順・固定大会名・場外施設除外語［ASCII 単語境界・大小文字無視］＋`開設(\d{2,3})周年記念` 50 年以上・不明時は `None`）、`boatev/parse.py` の `PARSE_VERSION` を `"2"` へ更新した。既存実データ 10 日分（2023-12-09 / 2025-12-09 / 2026-11-09 / 2026-12-02〜08、計 1,476 レース）で `parse` を再実行し、エラー 0 で完了（`G1`: 168 [11.38%] / `G3`: 96 [6.50%] / `一般`: 216 [14.63%] / `null`: 996 [67.48%] / `SG`: 0 / `G2`: 0、全 60 種で誤分類 0）。
+- **後続（`features`・フェーズ 8 以降）への申し送り**：
+  - `boatev/features.py`（および `boatev/model.py` の `MODEL_FEATURES`）への `grade` 特徴量追加は本タスク対象外（追加時は `features.py` 123 行目の旧コメント・`model.py` 297 行目の docstring も更新し、数値符号化と `FEATURES_VERSION` 更新を検討すること）。
+  - `PARSE_VERSION = "2"` への更新に伴い、次回の `boatev pageparse` / `boatev features` 実行時は既存 10 日分を含む過去分も新 `PARSE_VERSION` の指紋で再計算される。
+- **決定 3 1 点上限額**：`config.example.yaml` の `betting.bet_cap_yen: 1000` は変更なしで確定。
+- **決定 7 欠場レース実ページの取得と受け口テスト（W3）**：欠場 3 レース計 6 ページ（`20231209/21_10` 欠場 1、`20231209/19_08` 欠場 2、`20261109/02_07` 欠場 3 の `odds`・`beforeinfo`）を `boatev.pages` 経由で直接取得し（`boatev` 取得コマンド・`data/raw/` 不使用、3.5 秒間隔）、全 6 件 HTTP 200・`looks_like_page=True` で `tests/fixtures/real/pages/` へ保存。`tests/test_parse_pages_real.py::test_real_absent_boat_pages` 3 件が初回から通過（実 HTML 表記は `<td class="oddsPoint is-miss is-fColor1">欠場</td>`、直前情報 `<tbody class="is-fs12 is-miss">`・`&nbsp;`・スタート展示除外で `parse_pages.py` の仮定どおりだったためパーサー本体は変更不要、実表記をカバーする合成・実テストを補強）。
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
-- spec「決めること」の 1 点の上限額は未定 → config に仮の値を置き、要判断に積む
-- races.grade の出典（B・K に無い）は未定 → parse では null、要判断に積む（s03）
-- 欠場の表記の確認（s04）：欠場のあるレースの odds・beforeinfo ページ（例 20231209 の 21 場 10R・19 場 8R、20261109 の 02 場 7R）を取得して `tests/fixtures/real/pages/` に置く
+- spec「決めること」の 1 点の上限額：**決定済み（2026-12-10 利用者）**。1,000 円のまま変更なしで確定
+- races.grade の出典：**決定・実施済み（2026-12-10、`s07-decisions`）**。`event_name` からの推定を `parse_b` に実装（特徴量 `MODEL_FEATURES` への追加は後続申し送り）
+- 欠場の表記の確認（s04）：**実施済み（2026-12-10、`s07-decisions`）**。欠場 3 レース 6 ページを `tests/fixtures/real/pages/` に保存し、オッズ表記「欠場」・直前情報表記の実物確認と受け口テスト 3 件通過を完了
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる

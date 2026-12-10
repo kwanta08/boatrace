@@ -77,15 +77,23 @@ def test_real_beforeinfo(day, name, exh, tilt, parts, weather):
     assert (p.weather, p.wind_dir, p.wind_speed, p.wave, p.weather_as_of) == weather
 
 
-# 欠場のある実ページ（いまは未保存で skip）。(日, jcd_rno, 欠場の艇番)
+# 欠場のある実ページ（取得・実表記確認済み）。(日, jcd_rno, 欠場の艇番)
+# odds は td.oddsPoint.is-miss.is-fColor1「欠場」、
+# beforeinfo は tbody.is-fs12.is-miss で展示項目空欄・スタート展示から除外。
 ABSENT = [("20231209", "21_10", 1), ("20231209", "19_08", 2), ("20261109", "02_07", 3)]
 
 
 @pytest.mark.parametrize(("day", "name", "boat"), ABSENT)
 def test_real_absent_boat_pages(day, name, boat):
     o = _parse("odds", day, name)
-    # 欠場の表記が仮定（「欠場」）どおりでなく数値が残るなら、ここが落ちて分かる
     assert boat in o.absent
+    assert o.absent == (boat,)
     assert boat not in o.odds
+    assert sorted(o.odds) == [i for i in range(1, 7) if i != boat]
     b = _parse("beforeinfo", day, name)
     assert len(b.boats) == 6
+    ab = b.boats[boat - 1]
+    assert ab.boat == boat
+    assert ab.exhibition_time is None
+    assert ab.exhibition_course is None
+    assert ab.tilt is None

@@ -9,9 +9,9 @@
    1 日でも古ければ学習しない
 4. 期間ごとに ``parse.read_processed`` で features・results・races を必要な列だけ読み、
    ``label_rows`` でラベル（1 着なら 1）と対象の艇を決める。対象レースが 0 ならデータ不足
-5. 学習期間で LightGBM を学習し（早期打ち切りは検証期間）、保存するモデル文字列から読み戻した
-   booster の検証期間の生スコアで温度 T を決める。検証期間の対数損失（推定 T・T=1・一様）と
-   10 区分の校正表を出す
+5. 学習期間のみで LightGBM を固定回数（``model.NUM_BOOST_ROUND``、早期打ち切りなし）で学習し、
+   保存するモデル文字列から読み戻した booster の検証期間の生スコアで温度 T のみを決める。検証期間の
+   対数損失（推定 T・T=1・一様）と 10 区分の校正表を出す
 6. ``model.save_fundamental`` で ``cfg.models_dir`` に fundamental.txt・fundamental.json を書く
 
 odds_win・payouts は読まない（時点ルール 5）。失敗したときは models_dir に何も書かない
@@ -280,9 +280,7 @@ def _print_calibration(table: list[dict[str, Any]]) -> None:
 def _train_and_save(cfg: Config, tr: _PeriodData, va: _PeriodData, t0: float) -> None:
     x_train = model.feature_matrix(tr.table)
     y_train = tr.won.astype(np.float64)
-    x_valid = model.feature_matrix(va.table)
-    y_valid = va.won.astype(np.float64)
-    model_text, best_iter = model.train_booster(x_train, y_train, x_valid, y_valid)
+    model_text, best_iter = model.train_booster(x_train, y_train)
 
     # 保存する文字列から読み戻した booster で検証期間のスコアを出す（保存物 = 評価したもの）
     try:
@@ -312,13 +310,14 @@ def _train_and_save(cfg: Config, tr: _PeriodData, va: _PeriodData, t0: float) ->
         "lightgbm_version": lgb.__version__,
         "params": dict(model.LGB_PARAMS),
         "num_boost_round": model.NUM_BOOST_ROUND,
-        "early_stopping_rounds": model.EARLY_STOPPING_ROUNDS,
+        "early_stopping": False,
         "best_iteration": int(best_iter),
         "periods": {
             d.period.name: [d.period.start.isoformat(), d.period.end.isoformat()] for d in (tr, va)
         },
         "data": {d.period.name: d.summary() for d in (tr, va)},
         "valid": {
+            "tuned_on_valid": ["temperature"],
             "logloss": loss,
             "logloss_t1": loss_t1,
             "logloss_uniform": loss_uni,
@@ -329,12 +328,12 @@ def _train_and_save(cfg: Config, tr: _PeriodData, va: _PeriodData, t0: float) ->
         "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
     }
 
-    print(f"最良の回数: {best_iter}")
+    print(f"学習回数（固定）: {best_iter}")
     warn = "（警告：探索範囲の境界に張り付いた）" if at_bound else ""
     print(f"温度 T: {temperature:.4f}{warn}")
     print(
-        f"検証期間の対数損失（レース単位の平均）: 推定 T {loss:.4f} / T=1 {loss_t1:.4f}"
-        f" / 一様 {loss_uni:.4f}"
+        f"検証期間の対数損失（レース単位の平均、温度 T のみ検証期間で決定）: 推定 T {loss:.4f}"
+        f" / T=1 {loss_t1:.4f} / 一様 {loss_uni:.4f}"
     )
     _print_calibration(calibration)
 

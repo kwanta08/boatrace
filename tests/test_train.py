@@ -346,11 +346,9 @@ def trained(base, tmp_path_factory):
     orig_tb = model.train_booster
     orig_ft = model.fit_temperature
 
-    def rec_tb(x_train, y_train, x_valid, y_valid):
-        out = orig_tb(x_train, y_train, x_valid, y_valid)
-        calls["train_booster"].append(
-            {"x_train": x_train, "y_train": y_train, "x_valid": x_valid, "y_valid": y_valid}
-        )
+    def rec_tb(*args, **kwargs):
+        out = orig_tb(*args, **kwargs)
+        calls["train_booster"].append({"args": args, "kwargs": kwargs})
         return out
 
     def rec_ft(scores, y, groups, mask, **kw):
@@ -402,7 +400,11 @@ def test_train_writes_model_and_json(trained):
         "train": [TRAIN_P.start.isoformat(), TRAIN_P.end.isoformat()],
         "valid": [VALID_P.start.isoformat(), VALID_P.end.isoformat()],
     }
-    assert isinstance(meta["best_iteration"], int) and meta["best_iteration"] >= 1
+    assert meta["num_boost_round"] == model.NUM_BOOST_ROUND
+    assert meta["early_stopping"] is False
+    assert "early_stopping_rounds" not in meta
+    assert meta["best_iteration"] == model.NUM_BOOST_ROUND
+    assert meta["valid"]["tuned_on_valid"] == ["temperature"]
     dt.datetime.fromisoformat(meta["created_at"])
     # 件数
     ex_tr = expected(world, TRAIN_DAYS)
@@ -438,13 +440,14 @@ def test_train_writes_model_and_json(trained):
     assert cal == model.calibration_table(p, won, None)
 
     # 標準出力
-    assert "検証期間の対数損失" in out
+    assert "検証期間の対数損失（レース単位の平均、温度 T のみ検証期間で決定）:" in out
     assert f"{meta['valid']['logloss']:.4f}" in out
     assert f"{meta['valid']['logloss_uniform']:.4f}" in out
     cal_lines = re.findall(r"^  \[\d\.\d, \d\.\d[)\]] +\d+ ", out, flags=re.M)
     assert len(cal_lines) == 10
     assert f"温度 T: {meta['temperature']:.4f}" in out
-    assert f"最良の回数: {meta['best_iteration']}" in out
+    assert f"学習回数（固定）: {meta['best_iteration']}" in out
+    assert "最良の回数:" not in out
     assert str(meta_path) in out
     assert "段階 2（α・β）は未実装（フェーズ 8）" in out.splitlines()[-1]
 
@@ -466,13 +469,14 @@ def test_trains_on_train_period_and_fits_t_on_valid(trained):
     assert len(ex_tr.keys) != len(ex_va.keys)
 
     (tb,) = calls["train_booster"]
-    assert tb["x_train"].shape == (len(ex_tr.keys), len(model.MODEL_FEATURES))
-    assert float(np.sum(tb["y_train"])) == ex_tr.wins
-    assert tb["x_valid"].shape[0] == len(ex_va.keys)
-    assert float(np.sum(tb["y_valid"])) == ex_va.wins
-    # 学習の行列は学習期間の対象艇の特徴量そのもの
+    assert tb["kwargs"] == {}
+    assert len(tb["args"]) == 2
+    x_train, y_train = tb["args"]
+    assert x_train.shape == (len(ex_tr.keys), len(model.MODEL_FEATURES))
+    assert float(np.sum(y_train)) == ex_tr.wins
+    # 学習の行列は学習期間の対象艇の特徴量そのもの（検証期間は train_booster に渡さない）
     tr_tbl = target_table(cfg, TRAIN_DAYS, ex_tr.keys)
-    np.testing.assert_array_equal(tb["x_train"], model.feature_matrix(tr_tbl))
+    np.testing.assert_array_equal(x_train, model.feature_matrix(tr_tbl))
 
     (ft,) = calls["fit_temperature"]
     fm = model.load_fundamental(cfg.models_dir)
@@ -537,7 +541,7 @@ def test_absent_and_canceled_excluded(trained):
     # 学習の行にも入らない（件数は欠場・中止・行の無い艇を除いた数）
     (tb,) = calls["train_booster"]
     n_rows_all = sum(len(world[d]["entries"]) for d in TRAIN_DAYS)
-    assert tb["x_train"].shape[0] == n_rows_all - 6 * n_tr - n_tr - n_tr
+    assert tb["args"][0].shape[0] == n_rows_all - 6 * n_tr - n_tr - n_tr
 
 
 def test_repo_models_dir_untouched(trained):

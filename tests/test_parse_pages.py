@@ -56,6 +56,17 @@ def test_odds_absent_boat():
     assert p.absent == (4,)
     assert 4 not in p.odds
     assert sorted(p.odds) == [1, 2, 3, 5, 6]
+    # 実 HTML の欠場セル（oddsPoint is-miss is-fColor1）も同じ結果になる
+    p_real = odds(
+        sub(
+            ODDS,
+            '<td class="oddsPoint ">7.7</td>',
+            '<td class="oddsPoint is-miss is-fColor1">欠場</td>',
+        )
+    )
+    assert p_real.absent == (4,)
+    assert 4 not in p_real.odds
+    assert sorted(p_real.odds) == [1, 2, 3, 5, 6]
 
 
 def test_odds_not_final():
@@ -125,6 +136,28 @@ def test_beforeinfo_absent_boat():
     assert p.boats[4].exhibition_course is None
     assert [b.exhibition_course for b in p.boats] == [2, 1, 3, 4, None, 5]
     assert p.boats[3].exhibition_course == 4
+    # 実 HTML と同じ tbody.is-fs12.is-miss・展示タイム/チルト &nbsp;・スタート展示除外
+    real_miss = sub(
+        BEFORE,
+        '<tbody class="is-fs12 ">\n<tr>\n<td class="is-boatColor5 is-fs14" rowspan="4">5</td>',
+        '<tbody class="is-fs12 is-miss">\n<tr>\n'
+        '<td class="is-boatColor5 is-fs14" rowspan="4">5</td>',
+    )
+    real_miss = sub(
+        real_miss,
+        '<td rowspan="4">6.90</td>\n<td rowspan="4">1.5</td>',
+        '<td rowspan="4">&nbsp;</td>\n<td rowspan="4">&nbsp;</td>',
+    )
+    real_miss = sub(real_miss, '<span class="table1_boatImage1Number is-type5">5</span>', "")
+    p_miss = before(real_miss)
+    assert len(p_miss.boats) == 6
+    b5 = p_miss.boats[4]
+    assert b5.boat == 5
+    assert b5.exhibition_time is None
+    assert b5.exhibition_course is None
+    assert b5.tilt is None
+    assert b5.parts_changed == ""
+    assert [x.exhibition_course for x in p_miss.boats] == [2, 1, 3, 4, None, 5]
 
 
 def test_rejects_wrong_title():

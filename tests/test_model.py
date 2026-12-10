@@ -297,7 +297,8 @@ def test_model_features():
         "force_row_wise": True,
         "verbose": -1,
     }
-    assert (model.NUM_BOOST_ROUND, model.EARLY_STOPPING_ROUNDS) == (2000, 100)
+    assert model.NUM_BOOST_ROUND == 500
+    assert not hasattr(model, "EARLY_STOPPING_ROUNDS")
 
 
 def test_feature_matrix_nulls_to_nan():
@@ -382,7 +383,7 @@ def trained():
     xv = model.feature_matrix(valid_t)
     yt = train_won.astype(np.float64)
     yv = valid_won.astype(np.float64)
-    text, best = model.train_booster(xt, yt, xv, yv)
+    text, best = model.train_booster(xt, yt)
     return {
         "text": text,
         "best": best,
@@ -410,15 +411,16 @@ def _meta(best: int, temperature: float = 1.3) -> dict:
 
 
 def test_train_learns_signal(trained):
-    assert 1 <= trained["best"] < model.NUM_BOOST_ROUND
+    assert trained["best"] == model.NUM_BOOST_ROUND
     booster = lgb.Booster(model_str=trained["text"])
     assert booster.feature_name() == list(model.MODEL_FEATURES)
     assert booster.current_iteration() == trained["best"]
     valid = trained["valid"]
     s = booster.predict(trained["xv"], raw_score=True)
     groups = model.race_groups(np.asarray(valid.column("race_id").to_pylist(), dtype=object))
-    p = model.softmax_by_race(s, groups, 1.0)
     y = model.race_targets(trained["valid_won"], groups, None)
+    t_hat, _ = model.fit_temperature(s, y, groups, None)
+    p = model.softmax_by_race(s, groups, t_hat)
     loss = model.race_log_loss(p, y, groups, None)
     assert loss < math.log(6) - 0.1
     # 1 号艇の平均の勝率がいちばん高い
@@ -464,13 +466,13 @@ def test_trained_model_is_binary_with_categorical(trained):
 
 
 def test_train_booster_wiring(trained, monkeypatch):
-    # lgb.train・lgb.early_stopping に渡る引数を記録して、学習側・検証側・打ち切り回数を固定する
-    calls: dict = {}
+    # lgb.train に渡る引数を記録して、学習側のみ・固定回数・早期打ち切り無しを固定する
+    calls: dict = {"stopping_rounds": []}
     real_train = lgb.train
     real_stop = lgb.early_stopping
 
     def early_stopping(stopping_rounds, *args, **kwargs):
-        calls.setdefault("stopping_rounds", []).append(stopping_rounds)
+        calls["stopping_rounds"].append(stopping_rounds)
         return real_stop(stopping_rounds, *args, **kwargs)
 
     def train(params, train_set, num_boost_round=100, valid_sets=None, **kwargs):
@@ -480,39 +482,33 @@ def test_train_booster_wiring(trained, monkeypatch):
         calls["train_rows"] = np.asarray(train_set.data).shape[0]
         calls["train_cat"] = list(train_set.categorical_feature)
         calls["train_names"] = list(train_set.feature_name)
-        calls["valid"] = [
-            (
-                np.asarray(v.label, dtype=np.float64).copy(),
-                np.asarray(v.data).shape[0],
-                v.reference is train_set,
-            )
-            for v in valid_sets
-        ]
+        calls["valid_sets"] = valid_sets
+        calls["kwargs"] = dict(kwargs)
         return real_train(
             params, train_set, num_boost_round=num_boost_round, valid_sets=valid_sets, **kwargs
         )
 
     monkeypatch.setattr(lgb, "train", train)
     monkeypatch.setattr(lgb, "early_stopping", early_stopping)
-    text, best = model.train_booster(trained["xt"], trained["yt"], trained["xv"], trained["yv"])
+    text, best = model.train_booster(trained["xt"], trained["yt"])
     assert (text, best) == (trained["text"], trained["best"])
-    assert calls["stopping_rounds"] == [model.EARLY_STOPPING_ROUNDS] == [100]
+    assert calls["stopping_rounds"] == []
+    assert calls["valid_sets"] is None
+    assert "valid_names" not in calls["kwargs"]
+    assert "callbacks" not in calls["kwargs"]
     assert calls["num_boost_round"] == model.NUM_BOOST_ROUND
     assert calls["params"] == dict(model.LGB_PARAMS)
     assert calls["train_rows"] == trained["xt"].shape[0]
     np.testing.assert_array_equal(calls["train_label"], trained["yt"])
     assert calls["train_cat"] == list(model.MODEL_CATEGORICAL)
     assert calls["train_names"] == list(model.MODEL_FEATURES)
-    assert len(calls["valid"]) == 1
-    valid_label, valid_rows, is_ref = calls["valid"][0]
-    assert valid_rows == trained["xv"].shape[0]
-    np.testing.assert_array_equal(valid_label, trained["yv"])
-    assert is_ref
+    with pytest.raises(TypeError):
+        model.train_booster(trained["xt"], trained["yt"], trained["xv"], trained["yv"])  # type: ignore[call-arg]
 
 
 def test_training_deterministic(trained):
-    text, best = model.train_booster(trained["xt"], trained["yt"], trained["xv"], trained["yv"])
-    assert best == trained["best"]
+    text, best = model.train_booster(trained["xt"], trained["yt"])
+    assert best == trained["best"] == model.NUM_BOOST_ROUND
     assert text == trained["text"]
 
 

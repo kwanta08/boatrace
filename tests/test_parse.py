@@ -527,13 +527,42 @@ def test_force(tmp_path, capsys):
 
 
 def test_fingerprint_in_metadata(tmp_path, capsys):
+    assert parse.PARSE_VERSION == "2"
     cfg = make_cfg(tmp_path)
     place_txt(cfg, "B", D1)
     assert run(cfg, capsys)[0] == 0
     md = pq.read_schema(cfg.data_dir / "processed" / "entries" / "20260115.parquet").metadata
     assert md[b"boatev.b_sha256"] == parse._sha(B_BYTES).encode()
     assert md[b"boatev.k_sha256"] == b"none"
-    assert md[b"boatev.parse_version"] == parse.PARSE_VERSION.encode()
+    assert md[b"boatev.parse_version"] == b"2"
+
+
+def test_run_parse_writes_inferred_grade_and_k_only_null(tmp_path, capsys):
+    assert parse.PARSE_VERSION == "2"
+    cfg = make_cfg(tmp_path)
+    src_04 = "架空杯争奪戦".encode("cp932")
+    src_20 = "テスト記念　特別選抜競走".encode("cp932")
+    assert src_04 in B_BYTES and src_20 in B_BYTES
+    b_graded = B_BYTES.replace(
+        src_04,
+        "開設71周年記念 海響王決定戦".encode("cp932"),
+    ).replace(
+        src_20,
+        "スカパー!・JLC杯ルーキーシリーズ第23戦".encode("cp932"),
+    )
+    place_txt(cfg, "B", D1, b_graded)
+    place_txt(cfg, "K", D1)
+    place_txt(cfg, "K", D2)  # K のみの日
+    assert run(cfg, capsys)[0] == 0
+
+    d1_races = read_processed(cfg.data_dir, "races", start=D1, end=D1).to_pylist()
+    assert len(d1_races) == 24
+    assert {r["grade"] for r in d1_races if r["jcd"] == "04"} == {"G1"}
+    assert {r["grade"] for r in d1_races if r["jcd"] == "20"} == {"一般"}
+
+    d2_races = read_processed(cfg.data_dir, "races", start=D2, end=D2).to_pylist()
+    assert len(d2_races) == 24
+    assert all(r["grade"] is None and r["event_name"] is None for r in d2_races)
 
 
 def test_reparse_overwrites(tmp_path, capsys):

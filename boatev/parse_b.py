@@ -37,6 +37,115 @@ VENUES: dict[str, str] = {
     "24": "大村",
 }
 
+GRADES: tuple[str, ...] = ("SG", "G1", "G2", "G3", "一般")
+
+_EXPLICIT_GRADE_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?<![A-Za-z0-9])SG(?![A-Za-z0-9])"), "SG"),
+    (re.compile(r"(?<![A-Za-z0-9])(?:PG|G)(?:1|I)(?![A-Za-z0-9])"), "G1"),
+    (re.compile(r"(?<![A-Za-z0-9])G(?:2|II)(?![A-Za-z0-9])"), "G2"),
+    (re.compile(r"(?<![A-Za-z0-9])G(?:3|III)(?![A-Za-z0-9])"), "G3"),
+)
+_PRIORITY_SUBSTRING_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"クイーンズクライマックスシリーズ|QCシリーズ"), "G3"),
+    (re.compile(r"レディースオールスター"), "G2"),
+    (re.compile(r"ヤングダービー"), "G1"),
+    (re.compile(r"スピードクイーンメモリアル"), "G1"),
+)
+_SG_RE = re.compile(
+    r"ボートレースクラシック"
+    r"|総理大臣杯"
+    r"|鳳凰賞"
+    r"|ボートレースオールスター"
+    r"|笹川賞"
+    r"|グランドチャンピオン"
+    r"|オーシャンカップ"
+    r"|ボートレースメモリアル"
+    r"|モーターボート記念"
+    r"|ボートレースダービー"
+    r"|(?:^|\s|第\d+回)全日本選手権"
+    r"|(?<!レディース)(?<!レディース\s)(?:^|\s|第\d+回|ボートレース)チャレンジカップ"
+    r"|グランプリシリーズ"
+    r"|賞金王決定戦"
+    r"|賞金王シリーズ"
+    r"|ボートレースグランプリ"
+    r"|(?:^|\s|第\d+回)グランプリ(?=$|[\s/・(]|シリーズ|決定戦)"
+)
+_G1_RE = re.compile(
+    r"BBCトーナメント"
+    r"|ボートレースバトルチャンピオントーナメント"
+    r"|マスターズチャンピオン"
+    r"|(?:^|\s|第\d+回)名人戦"
+    r"|レディースチャンピオン"
+    r"|女子王座決定戦"
+    r"|クイーンズクライマックス"
+    r"|高松宮記念特別競走"
+    r"|ダイヤモンドカップ"
+    r"|(?:関東|東海|近畿|四国|中国|九州)地区選手権"
+)
+_FACILITY_JP_RE = re.compile(r"ボートピア|ミニボートピア|オラレ|チケットショップ|外向発売所")
+_FACILITY_ASCII_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:BTS|MBP|BP|Mooovi)(?![A-Za-z0-9])", re.IGNORECASE
+)
+_ANNIVERSARY_RE = re.compile(r"開設(\d{2,3})周年記念")
+_G2_RE = re.compile(
+    r"レディースチャレンジカップ"
+    r"|モーターボート大賞"
+    r"|全国ボートレース甲子園"
+    r"|ボートレース甲子園"
+    r"|秩父宮妃記念杯"
+    r"|モーターボート誕生祭"
+)
+_G3_RE = re.compile(
+    r"オールレディース"
+    r"|マスターズリーグ"
+    r"|マスターズ第\d+戦"
+    r"|イースタンヤング"
+    r"|ウエスタンヤング"
+    r"|企業杯"
+)
+_IPPAN_RE = re.compile(
+    r"ルーキーシリーズ"
+    r"|ヴィーナスシリーズ"
+    r"|ヴィーナスS第\d+戦"
+    r"|にっぽん未来プロジェクト競走"
+    r"|ミッドナイトボートレース"
+    r"|(?<![A-Za-z0-9])MNBR(?![A-Za-z0-9])"
+    r"|一般戦"
+)
+
+
+def infer_grade(event_name: str | None) -> str | None:
+    """開催名からグレード（SG / G1 / G2 / G3 / 一般）を推定する。判定不能なら None。"""
+    if event_name is None:
+        return None
+    name = unicodedata.normalize("NFKC", event_name).strip()
+    if not name:
+        return None
+    for pat, grade in _EXPLICIT_GRADE_RULES:
+        if pat.search(name):
+            return grade
+    for pat, grade in _PRIORITY_SUBSTRING_RULES:
+        if pat.search(name):
+            return grade
+    if _SG_RE.search(name):
+        return "SG"
+    if _G1_RE.search(name):
+        return "G1"
+    if (
+        not _FACILITY_JP_RE.search(name)
+        and not _FACILITY_ASCII_RE.search(name)
+        and any(int(m.group(1)) >= 50 for m in _ANNIVERSARY_RE.finditer(name))
+    ):
+        return "G1"
+    if _G2_RE.search(name):
+        return "G2"
+    if _G3_RE.search(name):
+        return "G3"
+    if _IPPAN_RE.search(name):
+        return "一般"
+    return None
+
+
 _BLOCK_START = re.compile(r"^(\d{2})BBGN\s*$")
 _BLOCK_END = re.compile(r"^(\d{2})BEND\s*$")
 _BLOCK_START_LOOSE = re.compile(r"^\d{2}BBGN")
@@ -164,6 +273,7 @@ def _parse_block(
             break
     if event_name is None:
         raise ParseError(f"場 {jcd} の開催名（*** 番組表 *** の次の行）が無い", start)
+    grade = infer_grade(event_name)
 
     current: dict[str, Any] | None = None
     boats: list[dict[str, Any]] = []
@@ -208,7 +318,7 @@ def _parse_block(
                 "venue": VENUES[jcd],
                 "rno": rno,
                 "race_name": body,
-                "grade": None,
+                "grade": grade,
                 "distance": int(h.group("dist")),
                 "close_time": dt.time(hour, minute),
                 "event_name": event_name,

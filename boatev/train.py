@@ -1,6 +1,6 @@
-"""`boatev train`：勝率モデルの段階 1（spec「モデル」）を学習し、モデルと温度 T を保存する。
+"""`boatev train`：勝率モデルの段階 1・段階 2（spec「モデル」）を学習・推定し、保存する。
 
-流れ（plan s06-train-fundamental の W4）：
+流れ（plan s06-train-fundamental の W4・s08-train-blend の W3）：
 
 1. 期間は ``split.DEFAULT_PERIODS`` の train・valid（名前で引く）。test の期間のデータは読まない
 2. 期間ごとに features の対象日（entries のある日）を数え、どちらかが 0 日ならデータ不足
@@ -13,17 +13,27 @@
    保存するモデル文字列から読み戻した booster の検証期間の生スコアで温度 T のみを決める。検証期間の
    対数損失（推定 T・T=1・一様）と 10 区分の校正表を出す
 6. ``model.save_fundamental`` で ``cfg.models_dir`` に fundamental.txt・fundamental.json を書く
+7. 段階 2：``model.load_fundamental`` で保存済みの段階 1 モデルを読み戻し、検証期間のみ
+   ``parse.read_processed`` で ``odds_win``（``snapshot="final"``）を読んで対象艇に突合する。
+   Benter 方式の重み α・β を条件付き最尤推定し、合成後・モデル単体・市場だけの対数損失の比較表
+   （同じ検証期間で推定した後の値で楽観側に偏る旨を明示）を出して ``blend.save_blend`` で
+   ``cfg.models_dir`` に blend.json を書く。``blend.json`` の ``data.valid.excluded`` は
+   段階 1 と同じく除外理由（``no_odds``・``incomplete_odds``）ごとの除外艇数とし、
+   ``data.valid.days`` は ``va.days`` とする
 
-odds_win・payouts は読まない（時点ルール 5）。失敗したときは models_dir に何も書かない
-（既存のファイルは残す）。終了コード：0 成功 / 1 エラー（データ不足・features が古い・読めない）/
+payouts は読まない。odds_win を読むのは検証期間のみ（学習期間・テスト期間の odds_win は読まない）。
+段階 1 で失敗したときは models_dir に何も書かない（既存のファイルは残す）。段階 2 のデータ不足または
+エラー時は、保存済みの段階 1（fundamental.txt・fundamental.json）は壊さず保持し、blend.json は
+書かない（既存の blend.json も残す）。終了コード：0 段階 1・2 ともに成功 / 1 エラー・データ不足 /
 130 Ctrl-C。
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import math
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -31,7 +41,7 @@ import lightgbm as lgb
 import numpy as np
 import pyarrow as pa
 
-from boatev import features, model, parse, split
+from boatev import blend, features, model, parse, split
 from boatev.config import Config
 
 EXIT_OK = 0
@@ -58,8 +68,17 @@ FEATURE_READ_COLUMNS: tuple[str, ...] = tuple(
 )
 RESULT_READ_COLUMNS: tuple[str, ...] = ("race_id", "boat", "finish", "status")
 RACE_READ_COLUMNS: tuple[str, ...] = ("race_id", "canceled")
+ODDS_READ_COLUMNS: tuple[str, ...] = ("race_id", "boat", "snapshot", "odds")
 
-STAGE2_NOTE = "段階 2（α・β）は未実装（フェーズ 8）"
+FINAL_SNAPSHOT = "final"
+BLEND_EXCLUDE_REASONS: tuple[str, ...] = (
+    "no_odds",  # レースに指定 snapshot のオッズ行が 1 行も無い
+    "incomplete_odds",  # レースの対象艇の一部だけオッズ行が欠けている
+)
+OPTIMISTIC_BIAS_NOTE = (
+    "温度 T および重み α・β を同じ検証期間で推定した後の値であるため、楽観側に偏る"
+    "（真の汎化性能の判定はテスト期間で行う）"
+)
 
 
 class TrainDataError(Exception):
@@ -343,11 +362,232 @@ def _train_and_save(cfg: Config, tr: _PeriodData, va: _PeriodData, t0: float) ->
     print(f"経過 {time.monotonic() - t0:.1f} 秒")
 
 
+@dataclass
+class AlignedBlendData:
+    """段階 2（オッズ合成）のために検証期間の対象艇と ``odds_win`` を突合した結果。
+
+    ``table``・``won``・``groups``・``odds`` は突合で残ったレースの対象艇のみ（同長・同順）。
+    ``excluded`` は ``BLEND_EXCLUDE_REASONS``（``no_odds``・``incomplete_odds``）ごとの除外艇数。
+    """
+
+    table: pa.Table
+    won: np.ndarray
+    groups: np.ndarray
+    odds: np.ndarray
+    excluded: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def rows(self) -> int:
+        return self.table.num_rows
+
+    @property
+    def races(self) -> int:
+        return int(np.unique(self.groups).size) if self.groups.size else 0
+
+
+def align_valid_odds(
+    va: _PeriodData,
+    odds_table: pa.Table,
+    *,
+    snapshot: str = FINAL_SNAPSHOT,
+) -> AlignedBlendData:
+    """検証期間の対象艇（``va``）に ``odds_table`` の単勝オッズをレース単位で突合する（純粋関数）。
+
+    - ``odds_table`` から ``snapshot`` が一致する行だけを抽出する。
+    - 抽出した行に ``(race_id, boat)`` の重複があれば ``TrainDataError``。
+    - 対象艇ごとに突合し、レース内に該当 ``snapshot`` のオッズ行が 1 行も無ければ ``no_odds``、
+      一部だけ欠けていれば（残存艇だけで正規化するとオッズ比率が歪むため）レースごと
+      ``incomplete_odds`` として除外する（``excluded`` はいずれも除外艇数を数える）。
+    - 対象艇の ``odds`` が ``None``・非有限・``1.0`` 未満（``bool`` 含む）なら ``TrainDataError``。
+    - ``va`` から除外済みの欠場艇などのオッズ行が ``odds_table`` に余分に残っていても無視する。
+    """
+    odds_by_key: dict[tuple[str, int], Any] = {}
+    races_with_odds: set[str] = set()
+    for r, b, snap, o in zip(
+        odds_table.column("race_id").to_pylist(),
+        odds_table.column("boat").to_pylist(),
+        odds_table.column("snapshot").to_pylist(),
+        odds_table.column("odds").to_pylist(),
+        strict=True,
+    ):
+        if snap != snapshot:
+            continue
+        key = (r, b)
+        if key in odds_by_key:
+            raise TrainDataError(
+                f"odds_win ({snapshot}) のキー (race_id, boat) が重複している: {key}"
+            )
+        odds_by_key[key] = o
+        races_with_odds.add(r)
+
+    va_rids = va.table.column("race_id").to_pylist()
+    va_boats = va.table.column("boat").to_pylist()
+    n = len(va_rids)
+
+    by_race: dict[str, list[int]] = {}
+    for i, r in enumerate(va_rids):
+        by_race.setdefault(r, []).append(i)
+
+    # 先に対象艇のオッズ値の妥当性をすべて検証する（不正値があれば incomplete_odds にも隠さない）
+    checked_odds: dict[tuple[str, int], float] = {}
+    for r, b in zip(va_rids, va_boats, strict=True):
+        key = (r, b)
+        if key not in odds_by_key:
+            continue
+        raw_o = odds_by_key[key]
+        if raw_o is None or isinstance(raw_o, bool) or not isinstance(raw_o, (int, float)):
+            raise TrainDataError(f"odds_win の odds が数値でない ({key}): {raw_o!r}")
+        val = float(raw_o)
+        if not (math.isfinite(val) and val >= 1.0):
+            raise TrainDataError(f"odds_win の odds は 1.0 以上の有限値にする ({key}): {raw_o!r}")
+        checked_odds[key] = val
+
+    keep = np.zeros(n, dtype=bool)
+    odds_arr = np.full(n, np.nan, dtype=np.float64)
+    excluded = dict.fromkeys(BLEND_EXCLUDE_REASONS, 0)
+
+    for r, idxs in by_race.items():
+        if r not in races_with_odds:
+            excluded["no_odds"] += len(idxs)
+            continue
+        if any((r, va_boats[i]) not in checked_odds for i in idxs):
+            excluded["incomplete_odds"] += len(idxs)
+            continue
+        for i in idxs:
+            keep[i] = True
+            odds_arr[i] = checked_odds[(r, va_boats[i])]
+
+    sub_table = va.table.filter(pa.array(keep, type=pa.bool_()))
+    sub_won = va.won[keep]
+    sub_odds = odds_arr[keep]
+    if sub_table.num_rows:
+        sub_groups = model.race_groups(
+            np.asarray(sub_table.column("race_id").to_pylist(), dtype=object)
+        )
+    else:
+        sub_groups = np.zeros(0, dtype=np.int64)
+    return AlignedBlendData(
+        table=sub_table,
+        won=sub_won,
+        groups=sub_groups,
+        odds=sub_odds,
+        excluded=excluded,
+    )
+
+
+def _print_blend_comparison(comparison: Mapping[str, float], res: blend.BlendFitResult) -> None:
+    warn_bound = "（警告：探索範囲の上限に張り付いた）" if res.at_upper_bound else ""
+    print(f"段階 2 重み: α = {res.alpha:.4f}, β = {res.beta:.4f}{warn_bound}")
+    if res.alpha_near_zero:
+        print(
+            f"注記: α がほぼ 0（< {blend.ALPHA_NEAR_ZERO}）："
+            "モデルは市場に何も付け加えていない可能性"
+        )
+    print(f"検証期間の対数損失の比較表（レース単位の平均。注意：{OPTIMISTIC_BIAS_NOTE}）:")
+    print(
+        f"  合成後 (blend)       : {comparison['blend']:.4f}"
+        f"  （市場比 {comparison['blend_minus_market']:+.4f}）"
+    )
+    print(
+        f"  モデル単体 (model)   : {comparison['model_only']:.4f}"
+        f"  （市場比 {comparison['model_minus_market']:+.4f}）"
+    )
+    print(f"  市場だけ (market)    : {comparison['market_only']:.4f}")
+    print(f"  一様 (uniform)       : {comparison['uniform']:.4f}")
+
+
+def _train_and_save_blend(cfg: Config, va: _PeriodData, valid_p: split.Period, t0: float) -> bool:
+    """保存済みの段階 1 モデルと検証期間の ``odds_win`` から α・β を推定し保存する。
+
+    ``blend.json`` の ``data.valid.excluded`` は段階 1 と同じく除外理由（``no_odds``・
+    ``incomplete_odds``）ごとの除外艇数とし、``data.valid.days`` は ``va.days`` とする。
+    突合後の対象レースが 0 のときは段階 1 を保持したまま ``blend.json`` を書かず ``False`` を返す。
+    """
+    fm = model.load_fundamental(cfg.models_dir)
+    odds_table = parse.read_processed(
+        cfg.data_dir,
+        "odds_win",
+        start=valid_p.start,
+        end=valid_p.end,
+        columns=ODDS_READ_COLUMNS,
+    )
+    aligned = align_valid_odds(va, odds_table, snapshot=FINAL_SNAPSHOT)
+    ex = " / ".join(f"{k} {v}" for k, v in aligned.excluded.items())
+    print(
+        f"段階 2 検証オッズ ({FINAL_SNAPSHOT}) {_span(valid_p)}: {va.days} 日 /"
+        f" 対象 {aligned.races} レース / 対象 {aligned.rows} 艇（除外の艇数: {ex}）"
+    )
+    if aligned.races == 0:
+        blend_file = cfg.models_dir / blend.BLEND_FILE
+        print(
+            f"データ不足：{_span(valid_p)} に段階 2（{FINAL_SNAPSHOT} オッズ）の対象レースが無い。"
+            f"段階 1 は保存済みだが、段階 2 は未実施（{blend_file} は書かない）"
+        )
+        return False
+
+    p = fm.win_probs(aligned.table)
+    q = blend.market_probs(aligned.odds, aligned.groups)
+    y = model.race_targets(aligned.won, aligned.groups, None)
+    res = blend.fit_blend(p, q, y, aligned.groups)
+    p_blend = blend.blend_probs(p, q, aligned.groups, res.alpha, res.beta)
+    comparison = blend.compare_log_loss(p, q, p_blend, y, aligned.groups)
+
+    _print_blend_comparison(comparison, res)
+
+    blend_meta: dict[str, Any] = {
+        "temperature": float(fm.temperature),
+        "alpha_near_zero": bool(res.alpha_near_zero),
+        "alpha_near_zero_threshold": blend.ALPHA_NEAR_ZERO,
+        "at_upper_bound": bool(res.at_upper_bound),
+        "bounds": {
+            "alpha": [blend.ALPHA_MIN, blend.ALPHA_MAX],
+            "beta": [blend.BETA_MIN, blend.BETA_MAX],
+        },
+        "init": list(blend.INIT_PARAMS),
+        "method": "L-BFGS-B",
+        "snapshot": FINAL_SNAPSHOT,
+        "periods": {
+            valid_p.name: [valid_p.start.isoformat(), valid_p.end.isoformat()],
+        },
+        "data": {
+            valid_p.name: {
+                "days": va.days,
+                "races": aligned.races,
+                "rows": aligned.rows,
+                "excluded": dict(aligned.excluded),
+            }
+        },
+        "valid": {
+            "tuned_on_valid": ["temperature", "alpha", "beta"],
+            "optimistic_bias_note": OPTIMISTIC_BIAS_NOTE,
+            "comparison": comparison,
+            "races": aligned.races,
+            "rows": aligned.rows,
+        },
+        "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+    }
+    blend_path = blend.save_blend(
+        cfg.models_dir,
+        res.alpha,
+        res.beta,
+        fm.meta["model_sha256"],
+        blend_meta,
+    )
+    print(f"保存: {blend_path}")
+    print(f"経過 {time.monotonic() - t0:.1f} 秒")
+    return True
+
+
 def run_train(cfg: Config, *, periods: Sequence[split.Period] = split.DEFAULT_PERIODS) -> int:
-    """段階 1 を学習して ``cfg.models_dir`` に保存し、終了コードを返す。
+    """段階 1（ファンダメンタル + 温度 T）と段階 2（オッズ合成 α・β）を学習・推定して
+    ``cfg.models_dir`` に保存し、終了コードを返す。
 
     periods はテスト用（既定 ``split.DEFAULT_PERIODS``）。``validate_periods`` を通し、名前
     train・valid の期間だけを使う（無ければ ValueError）。ほかの期間（test）のデータは読まない。
+    ``odds_win`` を読むのは検証期間（``valid``、``snapshot="final"``）のみ。``blend.json`` の
+    ``data.valid.excluded`` は段階 1 と同じく除外艇数とし、``data.valid.days`` は ``va.days``
+    とする。段階 2 がデータ不足またはエラーで失敗した場合は、保存済みの段階 1 成果物を保持したまま
+    ``blend.json`` を書かずに（既存の ``blend.json`` も保持して）終了 1 を返す。
     """
     train_p, valid_p = _pick_periods(periods)
     t0 = time.monotonic()
@@ -377,8 +617,26 @@ def run_train(cfg: Config, *, periods: Sequence[split.Period] = split.DEFAULT_PE
             print(f"エラー: {e}")
             print("学習を中止した")
             return EXIT_ERRORS
+
+        try:
+            ok = _train_and_save_blend(cfg, va, valid_p, t0)
+        except (
+            OSError,
+            pa.ArrowException,
+            model.FundamentalModelError,
+            blend.BlendModelError,
+            TrainDataError,
+            ValueError,
+        ) as e:
+            print(f"段階 2 エラー: {e}")
+            print(
+                "段階 1 は保存済みだが、段階 2 を中止した"
+                f"（{cfg.models_dir / blend.BLEND_FILE} は書かない）"
+            )
+            return EXIT_ERRORS
+        if not ok:
+            return EXIT_ERRORS
     except KeyboardInterrupt:
         print("中断した")
         return EXIT_INTERRUPTED
-    print(STAGE2_NOTE)
     return EXIT_OK

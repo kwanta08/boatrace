@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-10（s07-decisions 完了）
+updated: 2026-12-11（s08-train-blend 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -31,7 +31,7 @@ branch: feature/boatev
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
-| 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 未着手 |
+| 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 未着手 |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 未着手 |
 | 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 未着手 |
@@ -144,6 +144,24 @@ s07 は s06 完了時点の要判断に関する利用者決定（2026-12-10）�
   - `PARSE_VERSION = "2"` への更新に伴い、次回の `boatev pageparse` / `boatev features` 実行時は既存 10 日分を含む過去分も新 `PARSE_VERSION` の指紋で再計算される。
 - **決定 3 1 点上限額**：`config.example.yaml` の `betting.bet_cap_yen: 1000` は変更なしで確定。
 - **決定 7 欠場レース実ページの取得と受け口テスト（W3）**：欠場 3 レース計 6 ページ（`20231209/21_10` 欠場 1、`20231209/19_08` 欠場 2、`20261109/02_07` 欠場 3 の `odds`・`beforeinfo`）を `boatev.pages` 経由で直接取得し（`boatev` 取得コマンド・`data/raw/` 不使用、3.5 秒間隔）、全 6 件 HTTP 200・`looks_like_page=True` で `tests/fixtures/real/pages/` へ保存。`tests/test_parse_pages_real.py::test_real_absent_boat_pages` 3 件が初回から通過（実 HTML 表記は `<td class="oddsPoint is-miss is-fColor1">欠場</td>`、直前情報 `<tbody class="is-fs12 is-miss">`・`&nbsp;`・スタート展示除外で `parse_pages.py` の仮定どおりだったためパーサー本体は変更不要、実表記をカバーする合成・実テストを補強）。
+
+## s08-train-blend で済んだこと・後続への申し送り（2026-12-11、実行PC）
+
+s08 はフェーズ 8（`train-blend`）を実施した。作業記録は `.claude/loop/s08-train-blend/`（`brief.md`・`plan.md`・`review-plan-1.md`・`review-code-W*-1.md`・`review-code-all-1.md`・`report.md`・`state.md`）。
+
+- **済み（`boatev/blend.py` 新設、`boatev/train.py`・`boatev/cli.py` 更新）**：
+  - 市場勝率 `market_probs(odds, groups, mask=None)`：欠場艇（`mask=False`）を `NaN` として除き、対象艇（`odds >= 1.0`、元返し `1.0` や 1〜5 艇へ減少したレースを含む）の `1/o` をレース内で合計 1 に正規化。
+  - 合成勝率 `blend_probs(p, q, groups, alpha, beta, mask=None)`：`p* ∝ exp(α log max(p, P_FLOOR) + β log max(q, P_FLOOR))` をレース内で最大値シフトして softmax 正規化（`mask=False` は `NaN`）。
+  - 条件付き最尤推定 `fit_blend(p, q, y, groups, mask=None)`：解析勾配付き L-BFGS-B（初期値 `INIT_PARAMS = (0.5, 0.5)`、境界 `ALPHA_MIN..ALPHA_MAX = 0.0..20.0`・`BETA_MIN..BETA_MAX = 0.0..20.0`）で検証期間のレース単位負の対数尤度（同着は目標 `1/勝者数`）を最小化し、参照点 `(0,1)`・`(1,0)`・`(0,0)` 比較と定数特徴時の縮退分岐により `blend <= min(model_only, market_only, uniform)` を保証。`alpha < ALPHA_NEAR_ZERO`（`0.05`）で `alpha_near_zero=True`（市場に何も付け加えていない可能性を注記）、上限張り付き（相対 `1e-3` 以内）で `at_upper_bound=True` を返す。
+  - 比較表 `compare_log_loss`・`_print_blend_comparison`：合成後（`blend`）・モデル単体（`model_only`）・市場だけ（`market_only`）・一様（`uniform`）と市場比差分（`blend_minus_market`・`model_minus_market`）を標準出力と JSON に出力し、同じ検証期間で推定した後の値であるため楽観側に偏る旨（`OPTIMISTIC_BIAS_NOTE`）を明示。
+  - 保存・読み戻し `save_blend`・`load_blend`：`cfg.models_dir/blend.json`（`format: "boatev.blend/1"`、`allow_nan=False`、`ensure_ascii=False`、UTF-8 LF、`.` 始まり一時ファイル + `fsync` + `os.replace`、pickle 不使用）。段階 1 の `model_sha256` および `temperature` を記録し、`load_blend`（既定 `verify_fundamental=True`）で `model.load_fundamental(models_dir)` との組一致を検証（不一致・不正 JSON・`FundamentalModelError` は `BlendModelError`）。
+- **`boatev train` 段階 2 統合と終了コードの意味**：
+  - 段階 1（学習・温度 `T` 決定・`fundamental.txt` / `fundamental.json` 保存）完了後、`model.load_fundamental(cfg.models_dir)` で読み戻し検証し、検証期間（`valid`）の `odds_win`（`snapshot="final"`）のみを読み `align_valid_odds` で突合する（`no_odds` / `incomplete_odds` を除外艇数として集計し、対象艇の欠損・非有限・`1.0` 未満・重複は `TrainDataError`）。学習期間・テスト期間の `odds_win`、`payouts`、テスト期間の全ファイルは一切開かない。
+  - 終了コード：`0` 段階 1・2 とも成功 / `1` データ不足またはエラー（**段階 2 がデータ不足またはエラーで失敗した場合、保存済みの段階 1 成果物は保持したまま `blend.json` を書かず［既存の `blend.json` も保持して］終了 `1` を返す**）/ `2` 使い方・設定エラー / `130` Ctrl-C。
+- **実データ推定の実施可否**：`.venv/Scripts/python.exe -m boatev train --config config.yaml` を 1 回実行し、検証期間（`2024-07-01〜2025-06-30`）の features が 0 日のため「データ不足」で終了 `1`、`models/` 未作成（「**データ不足で未実施**」）。長期取得・長期処理の完了後に利用者が `boatev train` を実行して実データでの段階 1・2 学習を行う。
+- **フェーズ 9（`betting`）・10（`backtest`）・11（`today`）への申し送り**：
+  - 推論時は `fm = model.load_fundamental(cfg.models_dir)` と `bm = blend.load_blend(cfg.models_dir, fundamental=fm)` で段階 1・2 の組を検証して読み戻し、`p = fm.win_probs(table, mask)`、`q = blend.market_probs(odds, groups, mask)`、`p_star = bm.predict_probs(p, q, groups, mask)` で合成勝率 $p^*$ を得る。
+  - 既存申し送り再掲：実データ学習後に `boatev/model.py` の `NUM_BOOST_ROUND = 500` を実測に基づき見直すこと。`boatev/features.py`・`boatev/model.py` の `grade` 特徴量追加は依然別タスク（現状 `MODEL_FEATURES` は `grade` 除外の 48 列）。
 
 ## ループ外（利用者が実行・決定する）
 

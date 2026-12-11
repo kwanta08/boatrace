@@ -1,13 +1,14 @@
-"""boatev.train（`boatev train` 段階 1）のテスト。
+"""boatev.train（`boatev train` 段階 1・段階 2）のテスト。
 
-前半は label_rows を合成の表で直接呼ぶ。後半は tmp_path に parse・pageparse の形で合成の表を
-書き、run_features → run_train を通す（パイプライン）。設定の data_dir・models_dir・reports_dir は
-すべて tmp_path 配下に差し替える（リポジトリ直下の models/・reports/ には書かない）。
+前半は label_rows・align_valid_odds を合成の表で直接呼ぶ。後半は tmp_path に parse・pageparse の形で
+合成の表を書き、run_features → run_train を通す（パイプライン）。設定の data_dir・models_dir・
+reports_dir はすべて tmp_path 配下に差し替える（リポジトリ直下の models/・reports/ には書かない）。
 
 合成データ：学習期間の終わり（2024-06-11〜06-30 の 20 日、1 日 6 レース）と検証期間の始め
 （2024-07-01〜07-10 の 10 日、1 日 4 レース）。1 号艇が約 2/3 のレースで 1 着。どの日も
 2R に欠場艇（6 号艇、status K）、3R は中止（races.canceled True、results なし）、4R は同着
 （1・2 号艇が 1 着）、1R の 6 号艇は F。学習期間の 5R は 6 号艇の results の行が無い。
+検証期間の日は snapshot="final" の単勝オッズ（odds_win）も置く（学習期間は 0 行のまま）。
 """
 
 from __future__ import annotations
@@ -24,10 +25,11 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 from test_features import WINDS, _record_opened, entry, place_before, place_day
 
-from boatev import features, model, parse, split, train
+from boatev import blend, features, model, pageparse, parse, split, train
 from boatev.cli import main
 from boatev.config import load_config
 
@@ -309,7 +311,199 @@ def test_label_rows_duplicate_and_empty():
     assert lab.mask.shape == (0,) and lab.rows == 0 and lab.races == 0
 
 
+# ---------------------------------------------------------------- align_valid_odds
+
+
+def _make_period_data(rows: list[tuple[str, int, bool]], days: int = 3) -> train._PeriodData:
+    tbl = pa.table(
+        {
+            "race_id": pa.array([r[0] for r in rows], pa.string()),
+            "boat": pa.array([r[1] for r in rows], pa.int32()),
+        }
+    )
+    won = np.array([r[2] for r in rows], dtype=bool)
+    if rows:
+        groups = model.race_groups(np.asarray([r[0] for r in rows], dtype=object))
+    else:
+        groups = np.zeros(0, dtype=np.int64)
+    return train._PeriodData(
+        period=VALID_P,
+        days=days,
+        table=tbl,
+        won=won,
+        groups=groups,
+        excluded=dict.fromkeys(train.EXCLUDE_REASONS, 0),
+    )
+
+
+def _odds_tbl(rows: list[tuple[str, int, str, float | None]]) -> pa.Table:
+    return pa.table(
+        {
+            "race_id": pa.array([r[0] for r in rows], pa.string()),
+            "boat": pa.array([r[1] for r in rows], pa.int32()),
+            "snapshot": pa.array([r[2] for r in rows], pa.string()),
+            "odds": pa.array([r[3] for r in rows], pa.float64()),
+        }
+    )
+
+
+def test_stage2_align_valid_odds():
+    r1, r2 = "202407010101", "202407010102"
+    # r1: 3 艇、r2: 6 号艇欠場で対象艇は 1・2 の 2 艇
+    va = _make_period_data(
+        [
+            (r1, 1, True),
+            (r1, 2, False),
+            (r1, 3, False),
+            (r2, 1, False),
+            (r2, 2, True),
+        ]
+    )
+    # r2 の欠場艇（boat 6）の余分なオッズ行が odds_win に残り、値が 0.0 等でも無視されること
+    # また features に存在しないレースのオッズ行も無視されること
+    odds_rows = [
+        (r1, 1, "final", 1.8),
+        (r1, 2, "final", 4.0),
+        (r1, 3, "final", 5.0),
+        (r2, 1, "final", 2.0),
+        (r2, 2, "final", 2.5),
+        (r2, 6, "final", 0.0),  # 欠場艇の余分な行 -> 無視
+        ("202407010199", 1, "final", 3.0),  # 対象外レース -> 無視
+    ]
+    aligned = train.align_valid_odds(va, _odds_tbl(odds_rows))
+    assert aligned.races == 2
+    assert aligned.rows == 5
+    assert aligned.excluded == {"no_odds": 0, "incomplete_odds": 0}
+    assert aligned.table.column("race_id").to_pylist() == [r1, r1, r1, r2, r2]
+    assert aligned.table.column("boat").to_pylist() == [1, 2, 3, 1, 2]
+    assert aligned.won.tolist() == [True, False, False, False, True]
+    np.testing.assert_allclose(aligned.odds, [1.8, 4.0, 5.0, 2.0, 2.5], rtol=1e-12)
+    assert np.unique(aligned.groups).size == 2
+
+    # 同一 snapshot 内で (race_id, boat) が重複 -> TrainDataError
+    dup_rows = [*odds_rows, (r1, 1, "final", 1.9)]
+    with pytest.raises(train.TrainDataError, match="重複"):
+        train.align_valid_odds(va, _odds_tbl(dup_rows))
+
+    # 対象艇のオッズが None / NaN / inf / < 1.0 -> TrainDataError（incomplete_odds に隠さない）
+    for bad_val in (None, float("nan"), float("inf"), 0.99, 0.0, -1.5):
+        bad_rows = [
+            (r1, 1, "final", bad_val),
+            (r1, 2, "final", 4.0),
+            # r1 の boat 3 が欠けていても不正オッズエラーが優先される
+        ]
+        with pytest.raises(train.TrainDataError):
+            train.align_valid_odds(va, _odds_tbl(bad_rows))
+
+
+def test_stage2_skips_non_final_and_incomplete_odds():
+    r_ok, r_inc, r_no, r_t5_only = (f"2024070101{n:02d}" for n in range(1, 5))
+    va = _make_period_data(
+        [
+            (r_ok, 1, True),
+            (r_ok, 2, False),
+            (r_ok, 3, False),
+            (r_inc, 1, True),
+            (r_inc, 2, False),
+            (r_inc, 3, False),
+            (r_no, 1, False),
+            (r_no, 2, True),
+            (r_t5_only, 1, True),
+            (r_t5_only, 2, False),
+        ]
+    )
+    odds_rows = [
+        # r_ok: T-5 と final が混在（T-5 に不正値や重複相当があっても final のみ見る）
+        (r_ok, 1, "T-5", 9.9),
+        (r_ok, 2, "T-5", 0.5),
+        (r_ok, 1, "final", 1.5),
+        (r_ok, 2, "final", 3.5),
+        (r_ok, 3, "final", 6.0),
+        # r_inc: 3 艇中 2 艇しか final オッズが無い -> incomplete_odds (3 艇除外)
+        (r_inc, 1, "final", 2.0),
+        (r_inc, 2, "final", 3.0),
+        (r_inc, 3, "T-5", 4.0),  # final でないので欠損扱い
+        # r_no: オッズ行が 1 行も無い -> no_odds (2 艇除外)
+        # r_t5_only: T-5 のみで final が 1 行も無い -> no_odds (2 艇除外)
+        (r_t5_only, 1, "T-5", 2.0),
+        (r_t5_only, 2, "T-5", 2.0),
+    ]
+    aligned = train.align_valid_odds(va, _odds_tbl(odds_rows))
+    assert aligned.races == 1
+    assert aligned.rows == 3
+    assert aligned.excluded == {
+        "no_odds": 2 + 2,
+        "incomplete_odds": 3,
+    }
+    assert aligned.table.column("race_id").to_pylist() == [r_ok, r_ok, r_ok]
+    np.testing.assert_allclose(aligned.odds, [1.5, 3.5, 6.0], rtol=1e-12)
+
+
 # ---------------------------------------------------------------- パイプライン
+
+
+def signal_odds(date: dt.date, tables: dict) -> list[dict]:
+    """1 日分の検証期間用 odds_win 行（snapshot="final"）。
+
+    中止レースには書かず、欠場艇（status="K"）を除いた対象艇に 1.0 以上の妥当なオッズを振る。
+    R_ABSENT の 6 号艇（欠場）には pagecheck (d) 相当の余分な行を混ぜ、無視されることも確かめる。
+    """
+    canceled = {r["race_id"] for r in tables["races"] if r["canceled"]}
+    res = {(r["race_id"], r["boat"]): r for r in tables["results"]}
+    fetched = dt.datetime(date.year, date.month, date.day, 17, 0, tzinfo=pageparse.JST)
+    rows: list[dict] = []
+    for e in tables["entries"]:
+        r, b = e["race_id"], e["boat"]
+        if r in canceled:
+            continue
+        got = res.get((r, b))
+        if got is None:
+            continue
+        if got["status"] == "K":
+            # 欠場艇の余分な行（0.0 でも対象外なので無視される）
+            rows.append(
+                {
+                    "race_id": r,
+                    "boat": b,
+                    "snapshot": "final",
+                    "odds": 0.0,
+                    "fetched_at": fetched,
+                }
+            )
+            continue
+        rno = int(r[-2:])
+        k = date.toordinal() + rno
+        # 1 号艇および勝ち艇を低めオッズにしつつ、日・艇ごとにばらつかせる
+        base_prob = 0.42 if b == 1 else 0.14 - 0.015 * (b - 2)
+        if got["finish"] == 1:
+            base_prob += 0.12
+        noise = ((k * 7 + b * 13) % 11 - 5) * 0.006
+        prob = max(0.03, base_prob + noise)
+        odds = round(max(1.1, 0.75 / prob), 1)
+        rows.append(
+            {
+                "race_id": r,
+                "boat": b,
+                "snapshot": "final",
+                "odds": odds,
+                "fetched_at": fetched,
+            }
+        )
+    return rows
+
+
+def place_odds(cfg, date: dt.date, rows: list[dict]) -> None:
+    """指定日の odds_win Parquet のみを書き換える（before_info や features 指紋には影響しない）。"""
+    dest = parse._dest(cfg.data_dir, "odds_win", date)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    meta = {
+        pageparse._META_PAGES: "p1",
+        pageparse._META_KPROXY: pageparse._kproxy_src(cfg.data_dir, date),
+        pageparse._META_VERSION: pageparse.PAGEPARSE_VERSION,
+    }
+    schema = pageparse.SCHEMAS["odds_win"].with_metadata(meta)
+    data = [{c: r.get(c) for c in schema.names} for r in rows]
+    pq.write_table(pa.Table.from_pylist(data, schema=schema), dest)
 
 
 @pytest.fixture(scope="module")
@@ -320,6 +514,8 @@ def base(tmp_path_factory) -> tuple[Path, dict]:
     world = make_world()
     for d in sorted(world):
         place_day(cfg, d, world[d])
+    for d in VALID_DAYS:
+        place_odds(cfg, d, signal_odds(d, world[d]))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         assert features.run_features(cfg) == 0, buf.getvalue()
@@ -439,7 +635,7 @@ def test_train_writes_model_and_json(trained):
     assert sum(r["n"] for r in cal) == len(ex_va.keys)
     assert cal == model.calibration_table(p, won, None)
 
-    # 標準出力
+    # 標準出力（段階 1）
     assert "検証期間の対数損失（レース単位の平均、温度 T のみ検証期間で決定）:" in out
     assert f"{meta['valid']['logloss']:.4f}" in out
     assert f"{meta['valid']['logloss_uniform']:.4f}" in out
@@ -449,7 +645,71 @@ def test_train_writes_model_and_json(trained):
     assert f"学習回数（固定）: {meta['best_iteration']}" in out
     assert "最良の回数:" not in out
     assert str(meta_path) in out
-    assert "段階 2（α・β）は未実装（フェーズ 8）" in out.splitlines()[-1]
+    assert "段階 2（α・β）は未実装" not in out
+
+    # 段階 2：blend.json の中身と段階 1 照合・比較表・再計算の一致
+    blend_path = cfg.models_dir / "blend.json"
+    assert blend_path.is_file()
+    bmeta = _load_json(blend_path)
+    assert bmeta["format"] == blend.BLEND_FORMAT
+    assert bmeta["fundamental_file"] == "fundamental.txt"
+    assert bmeta["fundamental_meta_file"] == "fundamental.json"
+    assert bmeta["model_sha256"] == meta["model_sha256"]
+    assert bmeta["temperature"] == meta["temperature"]
+    assert 0.0 <= bmeta["alpha"] <= blend.ALPHA_MAX
+    assert 0.0 <= bmeta["beta"] <= blend.BETA_MAX
+    assert bmeta["alpha_near_zero"] == (bmeta["alpha"] < blend.ALPHA_NEAR_ZERO)
+    assert bmeta["alpha_near_zero_threshold"] == blend.ALPHA_NEAR_ZERO
+    assert isinstance(bmeta["at_upper_bound"], bool)
+    assert bmeta["bounds"] == {
+        "alpha": [blend.ALPHA_MIN, blend.ALPHA_MAX],
+        "beta": [blend.BETA_MIN, blend.BETA_MAX],
+    }
+    assert bmeta["init"] == list(blend.INIT_PARAMS)
+    assert bmeta["method"] == "L-BFGS-B"
+    assert bmeta["snapshot"] == "final"
+    assert bmeta["periods"] == {
+        "valid": [VALID_P.start.isoformat(), VALID_P.end.isoformat()],
+    }
+    assert bmeta["data"]["valid"] == {
+        "days": len(VALID_DAYS),
+        "races": len(ex_va.races),
+        "rows": len(ex_va.keys),
+        "excluded": {"no_odds": 0, "incomplete_odds": 0},
+    }
+    assert bmeta["valid"]["tuned_on_valid"] == ["temperature", "alpha", "beta"]
+    assert "楽観側に偏る" in bmeta["valid"]["optimistic_bias_note"]
+    assert bmeta["valid"]["races"] == len(ex_va.races)
+    assert bmeta["valid"]["rows"] == len(ex_va.keys)
+    dt.datetime.fromisoformat(bmeta["created_at"])
+
+    # load_blend で段階 1 との sha256・temperature 照合が通り、予測確率と損失比較表が再計算と一致
+    bm = blend.load_blend(cfg.models_dir)
+    assert (bm.alpha, bm.beta) == (bmeta["alpha"], bmeta["beta"])
+    odds_map = {
+        (row["race_id"], row["boat"]): row["odds"]
+        for d in VALID_DAYS
+        for row in signal_odds(d, world[d])
+        if row["odds"] >= 1.0
+    }
+    odds_arr = np.array([odds_map[k] for k in ex_va.keys], dtype=np.float64)
+    q = blend.market_probs(odds_arr, groups)
+    p_blend = bm.predict_probs(p, q, groups)
+    expected_comp = blend.compare_log_loss(p, q, p_blend, y, groups)
+    comp = bmeta["valid"]["comparison"]
+    assert set(comp.keys()) == set(expected_comp.keys())
+    for k, val in expected_comp.items():
+        assert comp[k] == pytest.approx(val, rel=1e-12, abs=1e-12), k
+    assert comp["blend"] <= min(comp["model_only"], comp["market_only"], comp["uniform"]) + 1e-12
+
+    # 標準出力（段階 2：重み・比較表・楽観バイアス明示・保存パス）
+    assert f"段階 2 重み: α = {bm.alpha:.4f}, β = {bm.beta:.4f}" in out
+    assert "検証期間の対数損失の比較表" in out
+    assert "楽観側に偏る" in out
+    assert f"{comp['blend']:.4f}" in out
+    assert f"{comp['model_only']:.4f}" in out
+    assert f"{comp['market_only']:.4f}" in out
+    assert str(blend_path) in out
 
 
 def world_won(world: dict, key: tuple[str, int]) -> bool:
@@ -551,6 +811,7 @@ def test_repo_models_dir_untouched(trained):
     cfg = trained["cfg"]
     # 書いたのは tmp_path 配下の models_dir
     assert (cfg.models_dir / "fundamental.json").is_file()
+    assert (cfg.models_dir / "blend.json").is_file()
     assert not cfg.models_dir.resolve().is_relative_to((ROOT / "models").resolve())
     assert not cfg.reports_dir.exists()
 
@@ -560,7 +821,8 @@ def test_repo_models_dir_untouched(trained):
 
 @pytest.fixture(scope="module")
 def recorded_run(base, tmp_path_factory):
-    """テスト期間の日に壊したファイルを置き、開いたパスを記録しながら run_train を通す。"""
+    """テスト期間の全テーブルと学習期間の odds_win / payouts に壊したファイルを置き、
+    開いたパスを記録しながら run_train を通す。"""
     root, world = base
     work = tmp_path_factory.mktemp("train-opened")
     shutil.copytree(root / "data", work / "data")
@@ -573,6 +835,16 @@ def recorded_run(base, tmp_path_factory):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b"not a parquet file")
             planted.add(p.resolve())
+    # 学習期間の odds_win と全期間の payouts にも壊したファイルを置く（読んだら即座に失敗する）
+    for d in TRAIN_DAYS:
+        for t in ("odds_win", "payouts"):
+            p = parse._dest(cfg.data_dir, t, d)
+            p.write_bytes(b"not a parquet file")
+            planted.add(p.resolve())
+    for d in VALID_DAYS:
+        p = parse._dest(cfg.data_dir, "payouts", d)
+        p.write_bytes(b"not a parquet file")
+        planted.add(p.resolve())
     with pytest.MonkeyPatch.context() as mp:
         opened = _record_opened(mp)
         code, out = run_quiet(cfg)
@@ -602,13 +874,19 @@ def test_odds_and_payouts_not_read(recorded_run):
     assert recorded_run["code"] == 0, recorded_run["out"]
     opened = recorded_run["opened"]
     tables = {p.parent.name for p in opened}
-    assert "odds_win" not in tables
     assert "payouts" not in tables
-    # 陽性対照：日のファイルは置いてあり、features・results・races は記録される
+    # odds_win は検証期間の日のみ開かれ、学習期間・テスト期間の odds_win は一切開かれない
+    odds_opened = {p for p in opened if p.parent.name == "odds_win"}
     dd = recorded_run["cfg"].data_dir
-    assert parse._dest(dd, "odds_win", VALID_DAYS[0]).is_file()
+    expected_odds = {parse._dest(dd, "odds_win", d).resolve() for d in VALID_DAYS}
+    assert odds_opened == expected_odds
+    for p in odds_opened:
+        d = _name_date(p)
+        assert d is not None and VALID_P.start <= d <= VALID_P.end, p
+    # 陽性対照：学習期間の odds_win や検証期間の payouts も実在するが opened に含まれない
+    assert parse._dest(dd, "odds_win", TRAIN_DAYS[0]).is_file()
     assert parse._dest(dd, "payouts", VALID_DAYS[0]).is_file()
-    assert {"features", "results", "races"} <= tables
+    assert {"features", "results", "races", "odds_win"} <= tables
 
 
 # ---------------------------------------------------------------- 失敗
@@ -718,6 +996,70 @@ def test_existing_model_kept_on_failure(env, monkeypatch, how):
     if how == "unreadable":
         assert "エラー" in out
     _assert_old_kept(cfg)
+
+
+OLD_BLEND = b'{"old_blend": true}\n'
+
+
+@pytest.mark.parametrize("how", ["empty_odds", "incomplete_only", "existing_blend_kept"])
+def test_stage2_data_shortage_preserves_stage1(env, how):
+    cfg, world = env
+    if how in ("empty_odds", "existing_blend_kept"):
+        for d in VALID_DAYS:
+            place_odds(cfg, d, [])
+    else:
+        # 全検証レースで 1 号艇のオッズを欠落させる -> 全レース incomplete_odds で対象 0 レース
+        for d in VALID_DAYS:
+            rows = [r for r in signal_odds(d, world[d]) if r["boat"] != 1]
+            place_odds(cfg, d, rows)
+    if how == "existing_blend_kept":
+        cfg.models_dir.mkdir(parents=True, exist_ok=True)
+        (cfg.models_dir / "blend.json").write_bytes(OLD_BLEND)
+
+    code, out = run_quiet(cfg)
+    assert code == 1, out
+    assert "データ不足" in out
+    assert "段階 1 は保存済み" in out
+    # 段階 1 の成果物は正常に保存され load_fundamental で読み戻せる
+    fm = model.load_fundamental(cfg.models_dir)
+    assert fm.temperature > 0.0
+    if how == "existing_blend_kept":
+        assert (cfg.models_dir / "blend.json").read_bytes() == OLD_BLEND
+    else:
+        assert not (cfg.models_dir / "blend.json").exists()
+
+
+@pytest.mark.parametrize("how", ["bad_odds", "broken_parquet", "save_blend_fail"])
+def test_stage2_invalid_odds_preserves_stage1(env, monkeypatch, how):
+    cfg, world = env
+    cfg.models_dir.mkdir(parents=True, exist_ok=True)
+    (cfg.models_dir / "blend.json").write_bytes(OLD_BLEND)
+
+    if how == "bad_odds":
+        d0 = VALID_DAYS[0]
+        rows = signal_odds(d0, world[d0])
+        for r in rows:
+            if r["boat"] == 1:
+                r["odds"] = 0.8  # 1.0 未満の不正オッズ
+                break
+        place_odds(cfg, d0, rows)
+    elif how == "broken_parquet":
+        parse._dest(cfg.data_dir, "odds_win", VALID_DAYS[0]).write_bytes(b"broken parquet")
+    else:
+
+        def fail_save(*a, **k):
+            raise blend.BlendModelError("blend 保存失敗")
+
+        monkeypatch.setattr(blend, "save_blend", fail_save)
+
+    code, out = run_quiet(cfg)
+    assert code == 1, out
+    assert "段階 2 エラー" in out
+    assert "段階 1 は保存済み" in out
+    # 段階 1 は保存済みで正常に読み戻せ、既存の blend.json も壊されない
+    fm = model.load_fundamental(cfg.models_dir)
+    assert fm.temperature > 0.0
+    assert (cfg.models_dir / "blend.json").read_bytes() == OLD_BLEND
 
 
 @pytest.mark.parametrize("where", ["stale_days", "train_booster"])

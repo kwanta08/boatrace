@@ -1,6 +1,6 @@
 """boatev コマンド。
 
-実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train（段階 1）、
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train、
 ほかはスタブ。
 """
 

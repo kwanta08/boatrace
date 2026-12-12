@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-11（s08-train-blend 完了）
+updated: 2026-12-12（s09-betting 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -32,7 +32,7 @@ branch: feature/boatev
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
-| 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 未着手 |
+| 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 未着手 |
 | 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 未着手 |
 
@@ -162,6 +162,25 @@ s08 はフェーズ 8（`train-blend`）を実施した。作業記録は `.clau
 - **フェーズ 9（`betting`）・10（`backtest`）・11（`today`）への申し送り**：
   - 推論時は `fm = model.load_fundamental(cfg.models_dir)` と `bm = blend.load_blend(cfg.models_dir, fundamental=fm)` で段階 1・2 の組を検証して読み戻し、`p = fm.win_probs(table, mask)`、`q = blend.market_probs(odds, groups, mask)`、`p_star = bm.predict_probs(p, q, groups, mask)` で合成勝率 $p^*$ を得る。
   - 既存申し送り再掲：実データ学習後に `boatev/model.py` の `NUM_BOOST_ROUND = 500` を実測に基づき見直すこと。`boatev/features.py`・`boatev/model.py` の `grade` 特徴量追加は依然別タスク（現状 `MODEL_FEATURES` は `grade` 除外の 48 列）。
+
+## s09-betting で済んだこと・後続への申し送り（2026-12-12、実行PC）
+
+s09 はフェーズ 9（`betting`）を実施した。作業記録は `.claude/loop/s09-betting/`（`brief.md`・`plan.md`・`review-plan-1.md`・`review-code-W1-1.md`・`review-code-W2-1.md`・`review-code-all-1.md`・`report.md`・`state.md`）。
+
+- **済み（`config.example.yaml`・`boatev/config.py` 更新、`boatev/betting.py` 新設）**：
+  - 設定確定と値域検証：`config.example.yaml` の `betting.bet_cap_yen: 1000` の「仮置き」コメントを `# 2026-12-10 確定（spec「決めること」）` へ更新。`boatev/config.py` に `MONTHLY_YEN_MAX = 10_000` を追加し、`load_config` で `betting.*`・`budget.*` 全 9 項目の有限値・整数・`bool` 拒否・値域（`1 <= monthly_yen <= 10_000` 等）を検証して違反時に `ConfigError` を送出するよう強化（`tests/test_config.py` に 83 ケース追加）。
+  - 買い目決定・資金管理純粋モジュール `boatev/betting.py`（691 行、標準ライブラリ＋`Config` のみ、pickle/joblib 不使用）：
+    - 定数・見送り理由：`MONTHLY_BUDGET_HARD_CAP_YEN = 10_000`、`VALID_BOATS = (1..6)`、`SKIP_DAILY_STOP_LOSS` / `SKIP_MONTHLY_BUDGET_EXHAUSTED` / `SKIP_NO_VALID_RUNNERS` / `SKIP_NO_QUALIFYING_CANDIDATE` / `SKIP_BELOW_MIN_UNIT`。
+    - 不変 dataclass（`frozen=True`）：`BettingRules`（`from_config`, `effective_monthly_yen`, `daily_stop_loss_yen`）、`CandidateBet`、`BudgetState`（`initial`）、`BetDecision`。
+    - 純粋計算・状態遷移関数：`kelly_fraction`（`Decimal` で元返し `o <= 1.0`・`EV <= 1.0` は `0.0`）、`select_candidate`（`mask=False` / `None` / `NaN` 除外、`EV >= 1.10`・`p* >= 0.05`・`1.0 < o <= 50.0`・最大 EV 1 点・`(ev, p_star, -boat)` 決定論的タイブレーク）、`compute_stake_yen`（ケリー額・資金 2%・上限額・月残予算上限を適用し `unit_yen=100` 円単位切り捨て）、`advance_date`・`is_daily_stopped`・`remaining_monthly_yen`・`decide_bet`・`apply_bet`・`settle_bet`。
+- **定義の明文化（plan 4 節 1〜3）**：
+  - **資金（`bankroll_yen`）**：現在の運用資金残高（非負整数円）。`BudgetState.initial(rules, *, bankroll_yen=None)` で省略時は `rules.effective_monthly_yen`（10,000 円）、`BudgetState.initial` や `decide_bet(..., bankroll_yen=...)` で呼び出し側が上書き可能。
+  - **月 1 万円上限（`monthly_yen`）**：カレンダー月 `(YYYY, MM)` ごとの購入総額累計 `monthly_spent_yen` が `10,000` 円を超えないこと（損失ベースではなく購入総額ベース、返還時も購入累計は戻さない安全側）。残予算が希望賭け金未満なら残予算へ切り下げて `unit_yen` で切り捨て、`remaining_monthly_yen < unit_yen` なら `SKIP_MONTHLY_BUDGET_EXHAUSTED` で見送る。`boatev/config.py::MONTHLY_YEN_MAX` と `boatev/betting.py::MONTHLY_BUDGET_HARD_CAP_YEN` / `effective_monthly_yen` / `apply_bet` で二重強制。
+  - **日次損切り（`daily_stop_fraction`）**：停止閾値は `Decimal(effective_monthly_yen) * Decimal(str(daily_stop_fraction))` で厳密計算（既定 1,000 円）。当日実現損益 `daily_pnl_yen` の損失 `-daily_pnl_yen >= threshold` で `daily_stopped = True` にラッチし、同日中の後続勝ち精算でも解除しない。翌日（同月）で `daily_pnl_yen`・`daily_stopped` のみリセット、月替わりで `monthly_spent_yen` もリセット、日付逆行は `ValueError`。
+- **フェーズ 10（`backtest`）・フェーズ 11（`today`）への申し送り**：
+  - `decide_bet -> apply_bet -> settle_bet` の純粋状態遷移（または部品関数 `select_candidate` / `compute_stake_yen`）を両フェーズで共通利用する。`bets_log` の永続化はフェーズ 11 の範囲。
+  - 実データでの買い目生成は段階 1・2 モデルが未学習のため未実施（`tests/test_betting.py` 22 本の合成・境界値・性質テストで検証）。
+  - 既存申し送り再掲：`docs/spec.md:246` の `- [ ] 1点の上限額（月の上限は1万円に決定）」は未チェックのまま残存（本フェーズ対象外）。
 
 ## ループ外（利用者が実行・決定する）
 

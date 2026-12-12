@@ -30,7 +30,7 @@ betting:
   odds_max: 50
   kelly: 0.25
   bet_cap_fraction: 0.02
-  bet_cap_yen: 1000  # 仮置き（spec「決めること」）
+  bet_cap_yen: 1000  # 2026-12-10 確定（spec「決めること」）
   unit_yen: 100
 
 budget:

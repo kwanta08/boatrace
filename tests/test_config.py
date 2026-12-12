@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from boatev import __version__
-from boatev.config import VERSION_PLACEHOLDER, ConfigError, load_config
+from boatev.config import MONTHLY_YEN_MAX, VERSION_PLACEHOLDER, ConfigError, load_config
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "config.example.yaml"
@@ -144,3 +144,136 @@ def test_no_hardcoded_sevenzip_in_code():
         text = f.read_text(encoding="utf-8")
         assert "7z.exe" not in text, f
         assert "Program Files" not in text, f
+
+
+def test_example_bet_cap_yen_comment_confirmed():
+    assert MONTHLY_YEN_MAX == 10_000
+    text = EXAMPLE.read_text(encoding="utf-8")
+    assert "仮置き" not in text
+    bet_cap_lines = [line for line in text.splitlines() if line.strip().startswith("bet_cap_yen:")]
+    assert len(bet_cap_lines) == 1
+    assert "# 2026-12-10 確定（spec「決めること」）" in bet_cap_lines[0]
+    assert load_config(EXAMPLE).bet_cap_yen == 1000
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value", "expected"),
+    [
+        ("betting", "ev_min", 1.0, 1.0),
+        ("betting", "ev_min", 1, 1.0),
+        ("betting", "p_min", 0.0, 0.0),
+        ("betting", "p_min", 1.0, 1.0),
+        ("betting", "odds_max", 1.0001, 1.0001),
+        ("betting", "odds_max", 50, 50.0),
+        ("betting", "kelly", 1e-6, 1e-6),
+        ("betting", "kelly", 1.0, 1.0),
+        ("betting", "bet_cap_fraction", 1e-6, 1e-6),
+        ("betting", "bet_cap_fraction", 1.0, 1.0),
+        ("betting", "bet_cap_yen", 1, 1),
+        ("betting", "unit_yen", 1, 1),
+        ("budget", "monthly_yen", 1, 1),
+        ("budget", "monthly_yen", 10000, 10000),
+        ("budget", "daily_stop_fraction", 1e-6, 1e-6),
+        ("budget", "daily_stop_fraction", 1.0, 1.0),
+    ],
+)
+def test_betting_and_budget_valid_boundaries(tmp_path, section, key, value, expected):
+    def m(raw):
+        raw[section][key] = value
+
+    cfg = load_config(_write(tmp_path, m))
+    assert getattr(cfg, key) == expected
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value"),
+    [
+        ("betting", "ev_min", 0.999999),
+        ("betting", "ev_min", 0.0),
+        ("betting", "ev_min", -1.0),
+        ("betting", "p_min", -1e-9),
+        ("betting", "p_min", -0.1),
+        ("betting", "p_min", 1.0 + 1e-9),
+        ("betting", "p_min", 1.5),
+        ("betting", "odds_max", 1.0),
+        ("betting", "odds_max", 0.99),
+        ("betting", "odds_max", 0.0),
+        ("betting", "odds_max", -5.0),
+        ("betting", "kelly", 0.0),
+        ("betting", "kelly", -0.01),
+        ("betting", "kelly", 1.0 + 1e-9),
+        ("betting", "kelly", 1.5),
+        ("betting", "bet_cap_fraction", 0.0),
+        ("betting", "bet_cap_fraction", -0.02),
+        ("betting", "bet_cap_fraction", 1.0 + 1e-9),
+        ("betting", "bet_cap_fraction", 2.0),
+        ("betting", "bet_cap_yen", 0),
+        ("betting", "bet_cap_yen", -1),
+        ("betting", "bet_cap_yen", -100),
+        ("betting", "unit_yen", 0),
+        ("betting", "unit_yen", -1),
+        ("betting", "unit_yen", -100),
+        ("budget", "monthly_yen", 0),
+        ("budget", "monthly_yen", -1),
+        ("budget", "monthly_yen", -10000),
+        ("budget", "monthly_yen", 10001),
+        ("budget", "monthly_yen", 20000),
+        ("budget", "daily_stop_fraction", 0.0),
+        ("budget", "daily_stop_fraction", -0.1),
+        ("budget", "daily_stop_fraction", 1.0 + 1e-9),
+        ("budget", "daily_stop_fraction", 1.1),
+    ],
+)
+def test_betting_and_budget_out_of_range_rejected(tmp_path, section, key, value):
+    def m(raw):
+        raw[section][key] = value
+
+    with pytest.raises(ConfigError, match=rf"{section}\.{key}"):
+        load_config(_write(tmp_path, m))
+
+
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [
+        ("betting", "ev_min"),
+        ("betting", "p_min"),
+        ("betting", "odds_max"),
+        ("betting", "kelly"),
+        ("betting", "bet_cap_fraction"),
+        ("budget", "daily_stop_fraction"),
+    ],
+)
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_betting_and_budget_non_finite_rejected(tmp_path, section, key, value):
+    def m(raw):
+        raw[section][key] = value
+
+    with pytest.raises(ConfigError, match=rf"{section}\.{key}"):
+        load_config(_write(tmp_path, m))
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value"),
+    [
+        ("betting", "ev_min", True),
+        ("betting", "ev_min", "1.10"),
+        ("betting", "p_min", False),
+        ("betting", "odds_max", True),
+        ("betting", "kelly", True),
+        ("betting", "bet_cap_fraction", False),
+        ("betting", "bet_cap_yen", True),
+        ("betting", "bet_cap_yen", 1000.0),
+        ("betting", "unit_yen", False),
+        ("betting", "unit_yen", 100.5),
+        ("budget", "monthly_yen", True),
+        ("budget", "monthly_yen", 10000.0),
+        ("budget", "monthly_yen", "10000"),
+        ("budget", "daily_stop_fraction", True),
+    ],
+)
+def test_betting_and_budget_bad_types_rejected(tmp_path, section, key, value):
+    def m(raw):
+        raw[section][key] = value
+
+    with pytest.raises(ConfigError, match=rf"{section}\.{key}"):
+        load_config(_write(tmp_path, m))

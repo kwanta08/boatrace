@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-12（s09-betting 完了）
+updated: 2026-12-13（s10-backtest 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -33,7 +33,7 @@ branch: feature/boatev
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
-| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 未着手 |
+| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ） |
 | 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 未着手 |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
@@ -182,10 +182,44 @@ s09 はフェーズ 9（`betting`）を実施した。作業記録は `.claude/l
   - 実データでの買い目生成は段階 1・2 モデルが未学習のため未実施（`tests/test_betting.py` 22 本の合成・境界値・性質テストで検証）。
   - 既存申し送り再掲：`docs/spec.md:246` の `- [ ] 1点の上限額（月の上限は1万円に決定）」は未チェックのまま残存（本フェーズ対象外）。
 
+## s10-backtest で済んだこと・後続への申し送り（2026-12-13、実行PC）
+
+s10 はフェーズ 10（`backtest`、spec 実装順序 12・13 の仕組み部分）を実施した。作業記録は `.claude/loop/s10-backtest/`（`brief.md`・`plan.md`・`review-plan-*.md`・`review-code-W*-*.md`・`review-code-all-*.md`・`report.md`・`state.md`・`vault-notes.md`）。W0〜W3 は Gemini（agy）が実装・評価し、2026-12-13 19:59 に agy の週間上限で停止。全体差分評価・valid スモーク・記録・コミットは Claude Code（Opus 5.5）が引き継いだ。
+
+- **済み（`boatev/backtest.py` 実装、`boatev/backtest_report.py` 新設、`boatev/cli.py` 更新）**：
+  - バックテスト本体 `boatev/backtest.py`：`run_backtest(cfg, period_name=..., start=..., end=..., confirm_gate1=..., ...)` が段階 1（`model.load_fundamental`）・段階 2（`blend.load_blend(..., verify_fundamental=True)`）を読み、期間内の `features`・`results`・`races`・`odds_win`（`snapshot="final"`）・`payouts` を突合して `simulate_backtest` で時系列順（`(date, close_time is None, close_time, race_id)`）に処理する。評価対象レースは `train.label_rows` と `train.align_valid_odds` と同じ基準（中止・結果無し・欠場 K・1 着無し・オッズ欠けを除外）。
+  - 実払戻 `resolve_win_payout_yen`：`payouts` の `bet_type="win"` で払戻（同着は各艇の払戻）。返還は中止レースと `status` が K・F・L の艇（F/L は公式ルール上の返還欠場）、S は外れ。返還ベットはベット数・回収率・ブートストラップから除き `refund_count` に別計上（損益 0）。
+  - 指標：回収率・ベット数・的中率・純利益・最大 DD（レース決済単位、資金管理ありは残高ベースで率も、定額戦略は累積損益ベースで率は `None`）・月別収支（0 ベット月も出す）・レース単位ブートストラップ 95%CI（`--bootstrap-n` 既定 10,000、`--seed` 既定 42、チャンク分割で省メモリ）・オッズ帯別（`1.0-2.0`／`2.0-5.0`／`5.0-10.0`／`10.0-20.0`／`20.0-50.0`（50.0 を含む）／`50.0+`）・対数損失比較（`blend.compare_log_loss`）。
+  - 比較対象（同じ評価レース集合・同じ時刻順・同じ実払戻規則）：`model_blend`（提案手法、`p*` で `betting.decide_bet -> apply_bet -> settle_bet`、資金管理あり）／`flat_all`（全有効艇に 100 円ずつ、資金管理なし、≈75% の検算用）／`boat1`（1 号艇に 100 円、資金管理なし）／`market_q`（`p*` の代わりに `q` を同じ買い目決定に通す、資金管理あり。控除下ではほぼ 0 件が正常）。
+  - レポート `boatev/backtest_report.py`：`write_reports(result, out_dir)` が `report.html`（単体完結・外部リソースなし・`html.escape`）・`summary.csv`・`monthly.csv`・`odds_bands.csv`・`bets.csv` を UTF-8 LF で原子的に書く。各ファイルに期間・`model_sha256`・T・α・β・買い目ルールの出所を載せる。既定の出力先は `reports/<period>_<YYYYmmdd_HHMMSS>/`（`--out-dir` で変更可）。
+  - CLI `boatev backtest`：`--period {valid,train,test}`（省略時 valid）か `--from/--to`（両方必須、`--period` と併用不可、テスト期間と 1 日でも重なれば終了 2 で拒否）、`--confirm-gate1`（`--period test` 専用）、`--bankroll`（省略時は月予算 10,000 円）、`--bootstrap-n`（既定 10,000、test 期間は 10,000 固定）、`--seed`（既定 42）、`--out-dir`、`--config`。終了コード：`0` 成功／`1` データ不足・モデル不在・features が古い・ゲート 1 記録既存などのエラー／`2` 使い方・設定エラー（`--period test` で `--confirm-gate1` 無し、テスト期間との重複を含む）／`130` Ctrl-C。
+- **ゲート 1 の一度だけ実行の仕組み**：
+  - `--period test` は `--confirm-gate1` が無ければ設定もデータも読まずに終了 2。
+  - `--confirm-gate1` 付きでも、モデルとデータを読む前に `reports_dir/gate1_judgment.json`（`config.yaml` の `paths.reports_dir` 直下、`--out-dir` に関係なく固定）の有無を確かめ、あれば（壊れていても）終了 1 で拒否する。
+  - テスト期間のブートストラップは spec どおり 10,000 回に固定（`--bootstrap-n` が 10,000 以外なら設定も読まずに終了 2。`run_backtest` を直接呼んでも `ValueError`）。valid・カスタム期間は 1 以上の任意。
+  - 判定（回収率 ≥ 1.05、ベット ≥ 1,000、95%CI 下限 ≥ 0.95 の 3 条件すべてで PASS）を、シミュレーションの後・**レポート出力より前に** `O_CREAT | O_EXCL` の排他作成で `gate1_judgment.json`（実行日時・期間・`model_sha256`・T・α・β・設定・指標・合否・予定の出力パス）に書く。**記録が確定するまでレポート・判定・指標を一切出さない**（全体差分評価 R1 の指摘で W4 として入れ替えた）。記録の作成に失敗・競合・中断したときは結果を出さずに終わるので再実行できる。記録の確定後にレポート出力が失敗・中断しても記録は消さず、終了 1（Ctrl-C は 130）で「判定記録は保存済み・再実行不可」と記録のパスを出す（判定と指標は記録ファイルにある）。
+  - 既知の制約：記録ファイルの有無だけで判定するので、**`gate1_judgment.json` を消す・移す、または `paths.reports_dir` を変えた設定（`--config`）で実行すると再実行できてしまう**。データ不足・モデル不在・features が古い等で記録を作る前に止まった実行は記録を残さない（結果も出ないので、原因を直して再実行できる）。
+- **実データでの実行可否（2026-12-13）**：`.venv/Scripts/python.exe -m boatev backtest --period valid --config config.yaml` を 1 回実行し、`models/fundamental.json` が無いため終了 1（データは読まずに停止）。検証期間（2024-07-01〜2025-06-30）の entries・features・odds_win・races・results・payouts はいずれも 0 日で、**実データでの valid バックテストはデータ不足・モデル未学習で未実施**。期間をずらした実行・テスト期間の実行はしていない。全機能は `tmp_path` の合成データのテスト（`tests/test_backtest.py` 39 本・`tests/test_backtest_report.py` 6 本・`tests/test_cli.py` +38 本。全体 880 → 963 passed / 1 skipped）で確かめた。
+- **ゲート 1 の実行手順（実行PC、利用者が一度だけ。spec 実装順序 13）**：
+  1. 長期取得の完了後、学習・検証・テスト期間の `parse`・`pageparse`・`features` を作る（features が古い日・欠けた日があると backtest は終了 1 で止まる）。
+  2. `boatev train --config config.yaml` で段階 1・2 を学習し、`models/` に `fundamental.txt`・`fundamental.json`・`blend.json` を作る。
+  3. 検証期間で確かめ、閾値を決める：`.venv/Scripts/python.exe -m boatev backtest --period valid --config config.yaml`（回数制限なし）。`flat_all` がおよそ 75%、`market_q` がほぼ 0 件であることを確かめ（外れたら計算かデータを疑う）、`config.yaml` の `betting.*`（`ev_min` 等）は検証期間の結果だけで決める。
+  4. 閾値・モデルを固定し、`config.yaml` と `models/` を控えておく（spec「閾値は検証期間だけで決め、テスト期間では動かさない」）。
+  5. 一度だけ実行：`.venv/Scripts/python.exe -m boatev backtest --period test --confirm-gate1 --config config.yaml`（`--bootstrap-n` は付けない。既定の 10,000 回以外は拒否される）。その前に、下の「ゲート 1 前に決めること」を決めておく。
+  6. `reports/gate1_judgment.json` と `reports/test_<日時>/` を消さず・動かさず、別の場所にもバックアップする。以後 `--period test` は終了 1 で拒否される。
+  7. FAIL なら spec どおりステップ 9（features）に戻り、実弾は使わない。記録を消して同じテスト期間で再実行しない（テスト期間を使い切ったことになる）。PASS ならフェーズ 11（`today`）とペーパートレード（ゲート 2）へ。
+- **ゲート 1 前に決めること（利用者、未決）**：提案手法 `model_blend` はブリーフどおりフェーズ 9 の資金管理（月の購入総額 10,000 円上限・100 円単位。返還も購入累計に入る）を通すので、1 か月最大 100 件、テスト期間 12 か月で最大 1,200 件しか賭けられず、ゲート 1 の「ベット 1,000 件以上」はほぼ毎月予算を使い切らないと届かない。spec「検証」は「この判定は件数を無制限に増やせるバックテストで行い」「105% を 100% と区別するには約 7,000 ベット」としている。(1) 現状のまま資金管理込みで判定する (2) ゲート 1 用に月予算を外した評価を用意し、資金管理込みは参考に併記する（`config.py` は `monthly_yen <= 10,000` を強制するので、バックテスト専用の口を足すコード変更が要る）(3) 件数基準を読み替える、のどれにするかを、**ゲート 1 を実行する前に**決める（実行後に変えると一度だけの意味が無くなる）。出典：`.claude/loop/s10-backtest/review-code-all-1.md`、`state.md` の要判断。
+- **フェーズ 11（`today`）への申し送り**：
+  - 買い目は `betting.decide_bet -> apply_bet -> settle_bet` を共通で使う（backtest の `model_blend` と同じ経路）。翌日の照合では `backtest.resolve_win_payout_yen` の返還規則（中止・K・F・L は返還、S は外れ、同着は各艇の払戻）をそのまま使える。`bets_log` の永続化は未実装（フェーズ 11 の範囲）。
+  - backtest は確定オッズ（`snapshot="final"`）で評価しており、**購入時オッズとの差の補正は入れていない**（補正値 0）。spec のゲート 2 基準 2「締切 5 分前オッズから確定オッズへの変化率の中央値が、バックテストで使った補正値の範囲内」の「補正値」は現状未定義なので、フェーズ 11 で T-5 オッズを記録しはじめた後に、補正の入れ方（backtest 側に入れるか、ゲート 2 の基準を読み替えるか）を決める必要がある。
+  - spec「検証」の頑健性確認（月ごとに学習し直して翌月を予測するウォークフォワード）は本フェーズの範囲外で未実装。
+  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量追加、`docs/spec.md:246` の「1点の上限額」チェックボックス未更新。
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
 - spec「決めること」の 1 点の上限額：**決定済み（2026-12-10 利用者）**。1,000 円のまま変更なしで確定
 - races.grade の出典：**決定・実施済み（2026-12-10、`s07-decisions`）**。`event_name` からの推定を `parse_b` に実装（特徴量 `MODEL_FEATURES` への追加は後続申し送り）
 - 欠場の表記の確認（s04）：**実施済み（2026-12-10、`s07-decisions`）**。欠場 3 レース 6 ページを `tests/fixtures/real/pages/` に保存し、オッズ表記「欠場」・直前情報表記の実物確認と受け口テスト 3 件通過を完了
+- ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10 で実装済み。手順は上の「s10-backtest で済んだこと」の「ゲート 1 の実行手順」（長期取得・features・train・valid での閾値決定の後に `--period test --confirm-gate1` を一度だけ）。`reports/gate1_judgment.json` は消さない。**実行前に「月予算 1 万円と、ゲート 1 のベット 1,000 件以上」の扱いを決める**（同節の「ゲート 1 前に決めること」）
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる

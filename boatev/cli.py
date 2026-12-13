@@ -1,6 +1,6 @@
 """boatev コマンド。
 
-実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train、
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest、
 ほかはスタブ。
 """
 
@@ -62,6 +62,16 @@ def _positive(s: str) -> int:
         raise argparse.ArgumentTypeError(f"整数で指定する: {s!r}") from None
     if v < 1:
         raise argparse.ArgumentTypeError(f"1 以上で指定する: {s!r}")
+    return v
+
+
+def _non_negative_int(s: str) -> int:
+    try:
+        v = int(s)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"整数で指定する: {s!r}") from None
+    if v < 0:
+        raise argparse.ArgumentTypeError(f"0 以上で指定する: {s!r}")
     return v
 
 
@@ -189,6 +199,67 @@ def _add_train_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_backtest_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--period",
+        choices=("valid", "train", "test"),
+        default=None,
+        help="評価期間（既定 valid。--from/--to と併用不可）",
+    )
+    p.add_argument(
+        "--from",
+        dest="start",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="開始日（含む。--to と同時指定、--period と併用不可）",
+    )
+    p.add_argument(
+        "--to",
+        dest="end",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="終了日（含む。--from と同時指定、--period と併用不可）",
+    )
+    p.add_argument(
+        "--confirm-gate1",
+        action="store_true",
+        help="テスト期間（ゲート 1）の一度だけ実行を確認する（--period test 専用）",
+    )
+    p.add_argument(
+        "--bankroll",
+        type=_non_negative_int,
+        default=None,
+        metavar="INT",
+        help="初期資金（円、0 以上。省略時は月間購入上限）",
+    )
+    p.add_argument(
+        "--bootstrap-n",
+        type=_positive,
+        default=10000,
+        metavar="INT",
+        help="ブートストラップのリサンプル回数（1 以上、既定 10000）",
+    )
+    p.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        metavar="INT",
+        help="ブートストラップの乱数シード（既定 42）",
+    )
+    p.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="レポート出力先ディレクトリ（省略時は reports/<period>_<timestamp>）",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
 def _add_page_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--from",
@@ -233,6 +304,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_features_args(p)
         elif name == "train":
             _add_train_args(p)
+        elif name == "backtest":
+            _add_backtest_args(p)
     return parser
 
 
@@ -348,6 +421,72 @@ def _run_train(args: argparse.Namespace) -> int:
     return train.run_train(cfg)
 
 
+def _run_backtest(args: argparse.Namespace) -> int:
+    from boatev import backtest
+    from boatev.config import ConfigError, load_config
+
+    if args.period is not None and (args.start is not None or args.end is not None):
+        print("boatev backtest: --period と --from/--to は併用できない", file=sys.stderr)
+        return EXIT_USAGE
+    if (args.start is None) != (args.end is None):
+        print("boatev backtest: --from と --to は両方同時に指定する", file=sys.stderr)
+        return EXIT_USAGE
+    if args.start is not None and args.end is not None and args.start > args.end:
+        print(f"boatev backtest: --from が --to より後: {args.start} > {args.end}", file=sys.stderr)
+        return EXIT_USAGE
+
+    period_name: str | None = args.period
+    if period_name is None and args.start is None and args.end is None:
+        period_name = "valid"
+
+    if args.confirm_gate1 and period_name != "test":
+        print(
+            "boatev backtest: --confirm-gate1 は --period test のときのみ指定できる",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    if period_name == "test" and not args.confirm_gate1:
+        print(
+            "boatev backtest: 警告: テスト期間（ゲート 1）のバックテストは"
+            "最後に一度だけ実行できます。"
+            "実行する場合は --confirm-gate1 を明示的に指定してください。",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    if period_name == "test" and args.bootstrap_n != backtest.DEFAULT_BOOTSTRAP_RESAMPLES:
+        print(
+            "boatev backtest: テスト期間（ゲート 1）の --bootstrap-n は "
+            f"{backtest.DEFAULT_BOOTSTRAP_RESAMPLES} 固定（spec「検証」）。"
+            f"指定値 {args.bootstrap_n} は使えない",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev backtest: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+
+    try:
+        if args.start is not None and args.end is not None:
+            backtest.check_test_period_overlap(args.start, args.end)
+        return backtest.run_backtest(
+            cfg,
+            period_name=period_name,
+            start=args.start,
+            end=args.end,
+            confirm_gate1=args.confirm_gate1,
+            initial_bankroll_yen=args.bankroll,
+            bootstrap_resamples=args.bootstrap_n,
+            bootstrap_seed=args.seed,
+            out_dir=args.out_dir,
+        )
+    except (backtest.TestPeriodOverlapError, ValueError) as e:
+        print(f"boatev backtest: {e}", file=sys.stderr)
+        return EXIT_USAGE
+
+
 def _run_pagefetch(args: argparse.Namespace) -> int:
     from boatev import pagefetch
     from boatev.config import ConfigError, load_config
@@ -400,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         "pageparse",
         "features",
         "train",
+        "backtest",
         *PAGE_COMMANDS,
     )
     if args.command in implemented:
@@ -417,6 +557,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_features(args)
         if args.command == "train":
             return _run_train(args)
+        if args.command == "backtest":
+            return _run_backtest(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

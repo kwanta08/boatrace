@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13（s10-backtest 完了）
+updated: 2026-12-14（s11-today 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -34,7 +34,7 @@ branch: feature/boatev
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ） |
-| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 未着手 |
+| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施） |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
 
@@ -205,7 +205,7 @@ s10 はフェーズ 10（`backtest`、spec 実装順序 12・13 の仕組み部�
   2. `boatev train --config config.yaml` で段階 1・2 を学習し、`models/` に `fundamental.txt`・`fundamental.json`・`blend.json` を作る。
   3. 検証期間で確かめ、閾値を決める：`.venv/Scripts/python.exe -m boatev backtest --period valid --config config.yaml`（回数制限なし）。`flat_all` がおよそ 75%、`market_q` がほぼ 0 件であることを確かめ（外れたら計算かデータを疑う）、`config.yaml` の `betting.*`（`ev_min` 等）は検証期間の結果だけで決める。
   4. 閾値・モデルを固定し、`config.yaml` と `models/` を控えておく（spec「閾値は検証期間だけで決め、テスト期間では動かさない」）。
-  5. 一度だけ実行：`.venv/Scripts/python.exe -m boatev backtest --period test --confirm-gate1 --config config.yaml`（`--bootstrap-n` は付けない。既定の 10,000 回以外は拒否される）。その前に、下の「ゲート 1 前に決めること」を決めておく。
+  5. 一度だけ実行：`.venv/Scripts/python.exe -m boatev backtest --period test --confirm-gate1 --virtual-bankroll <円> --config config.yaml`（`--bootstrap-n` は付けない。既定の 10,000 回以外は拒否される）。その前に、下の「ゲート 1 前に決めること」を決めておく。**s11 で `--virtual-bankroll`（上限なし戦略の初期の仮想資金）が必須になった**（手順の詳細は「s11-today で済んだこと」節）。
   6. `reports/gate1_judgment.json` と `reports/test_<日時>/` を消さず・動かさず、別の場所にもバックアップする。以後 `--period test` は終了 1 で拒否される。
   7. FAIL なら spec どおりステップ 9（features）に戻り、実弾は使わない。記録を消して同じテスト期間で再実行しない（テスト期間を使い切ったことになる）。PASS ならフェーズ 11（`today`）とペーパートレード（ゲート 2）へ。
 - **ゲート 1 前に決めること（利用者、決定済み 2026-12-14）**：提案手法 `model_blend` はフェーズ 9 の資金管理（月の購入総額 10,000 円上限・100 円単位）を通すので、テスト期間 12 か月で最大 1,200 件しか賭けられず、ゲート 1 の「ベット 1,000 件以上」とほぼ両立しない件について、利用者が (2) を選んだ。すなわち **ゲート 1 の判定は月予算の上限を外した仮想資金での評価で行い、回収率 ≥ 1.05・ベット ≥ 1,000・95%CI 下限 ≥ 0.95 の 3 条件はそのまま**。月 1 万円上限ありのシミュレーションは参考値としてレポートに併記する。理由：ゲート 1 はエッジの統計的検証で、月予算は運用側の制約。月上限・日次損切りを判定に入れると負けが続いた月でベットが止まり回収率推定に偏りが入る。実予算でのベット頻度はゲート 2（ペーパートレード）で見る。実装（バックテスト専用の口。`config.py` は `monthly_yen <= 10,000` を強制するのでコード変更が要る）はフェーズ 11 のブリーフに含める。出典：`.claude/loop/s10-backtest/review-code-all-1.md`、`state.md` の要判断、2026-12-14 利用者決定。
@@ -215,11 +215,57 @@ s10 はフェーズ 10（`backtest`、spec 実装順序 12・13 の仕組み部�
   - spec「検証」の頑健性確認（月ごとに学習し直して翌月を予測するウォークフォワード）は本フェーズの範囲外で未実装。
   - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量追加、`docs/spec.md:246` の「1点の上限額」チェックボックス未更新。
 
+## s11-today で済んだこと・後続への申し送り（2026-12-14、実行PC）
+
+s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フロー」）と、ゲート 1 判定の月予算上限外し（2026-12-14 利用者決定）を実施した。作業記録は `.claude/loop/s11-today/`（`brief.md`・`plan.md`・`review-plan-*.md`・`review-code-W*-*.md`・`review-code-all-1.md`・`report.md`・`state.md`・`vault-notes.md`）。1 回目のセッションが W3 の評価修正中に Claude の使用量上限で止まり（13:18）、2 回目のセッションが `state.md` から再開して完了した。
+
+- **済み（`boatev/betslog.py` 新設、`boatev/today.py` 実装、`backtest.py`・`backtest_report.py`・`cli.py`・`download.py`・`features.py`・`pageparse.py`・`docs/spec.md` 更新）**：
+  - **W1 ゲート 1 判定の上限外し**：新しい戦略 `model_blend_uncapped`（同じ p*・同じ `betting.select_candidate`・`compute_stake_yen(remaining_monthly_yen=None)`・同じ実払戻規則で、月予算上限と日次損切りだけを外す。資金は仮想資金を払戻で増減）を backtest の中だけに足し、ゲート 1 はこれで判定する。上限ありの `model_blend` は「参考（月 1 万円上限・日次損切りあり）」としてレポートと記録に併記。ゲート 1 記録は `boatev.gate1/2`（`judgment.strategy`・`budget_limits`・`metrics`＝上限なし・`reference_capped`＝上限あり・`config.virtual_bankroll_yen`）。CLI `boatev backtest --virtual-bankroll <円>`（`--period test` では必須、設定も読まずに終了 2。1 件も賭けられない仮想資金は拒否）。戦略ごとに見送り理由の件数 `skip_counts` と `last_bet_date` をレポート・`summary.csv`・記録に出す。`betting.py`・`config.py` は無変更（`monthly_yen <= 10,000` の二重強制のまま、today から上限外しに到達できない）。`docs/spec.md` の「1 点の上限額」を `[x]` に更新し、「検証」にゲート 1 の判定方法を追記
+  - **W2 `today --prepare`**：既存の `download.run_download(cfg, D−1, D, pace_edges=True)` と `parse.run_parse` で B(D)・K(D−1) を取り込み、履歴（当日−365〜当日−1 の K）と場の特性を `prepared.json`（`boatev.today_prepared/1`、JSON）に凍結し、直前情報なしの特徴量を `features_base.parquet` に書く。`pace_edges=True` は lzh ロックを取った直後と放す前に `lzh_interval_sec` 待つ（起動をまたいでも 2 秒間隔）。締切前は凍結ビューで `features.build_day` をそのまま呼ぶので、学習時と同じ関数で特徴量を作る。窓の途中の K 欠けは警告と取り込みコマンドを表示し、`prepared.json` に `missing_ranges` を残す
+  - **W3 bets_log と予算**：`data/today/bets_log/<YYYYMMDD>.parquet`（1 行 = 1 レースの判定、買い・見送りとも）と `data/today/odds_t5/<YYYYMMDD>.parquet`（odds_win と同じ列、`snapshot="T-5"`）。書き込みは検証 → 一時ファイル → fsync → `os.replace`、排他は `data/today/.locks/bets_log.lock`。予算の状態は当月の行から作る（過去の行は今のルールで検証し直さない）。`--record <場> <R> <購入額>`（0 は買わなかった、既存の記録を置き換えるときは前の記録を表示）、`--status`（当月の推奨累計・実購入累計・残り・当日の損益・損切り停止・当月の過去日の未精算）
+  - **W4 `today --race <場> <R>`**：role=exec のときだけ、モデル（段階 1・段階 2 を `model_sha256` で照合）・`prepared.json`・番組表・締切・bets_log 全体を取得前に検査してから、page ロックの中で直前情報 → オッズを 1 回ずつ取得（ロックを取った直後と放す前に 3 秒待つ＝長期の `odds`・`beforeinfo`・別の `--race` と起動をまたいでも 3 秒間隔。失敗の終了でも待つ）。ページは `data/today/pages/{beforeinfo,odds}/<日>/` に保存（長期取得の保存先には置かない）。`betting.decide_bet -> apply_bet` で p・q・p*・EV・賭け金か「見送り（理由）」を表示し、bets_log と odds_t5 に記録。締切時オッズのページ・締切後・HTTP エラー・パースエラーは記録せず終了 1。投票済み（placed=True）のレースはやり直さない
+  - **W5 `today --settle`（既定は前日、`--date`）**：`run_download(D, D, pace_edges=True)` → `run_parse` で K を取り込み、`backtest.resolve_win_payout_yen` で推奨額と実購入額の払戻を出す。精算できない行は推測せず未精算（`no_results`・`no_winner`・`no_result_row`・`no_payout`）で残し終了 1（再実行で精算）。確定オッズは `data/processed/odds_win/<D>.parquet` の final を読むだけ（無ければ取るコマンドを表示して終了 0）。日次の件数・推奨額ベースと実購入ベースの収支・回収率、買い目の艇の「T-5 − 確定」（T-5 は `bets_log.odds_at_bet`）の平均・中央値・変化率の中央値・確定オッズで EV ≥ 1.0 を保つ割合、全艇の変化率の中央値を表示
+  - **W6 CLI `boatev today`**：`--prepare` / `--race JCD R` / `--record JCD R YEN` / `--status` / `--settle` の排他・必須、`--date` は `--record`・`--settle` だけ。終了コード 0 / 1 / 2 / 130。`cli.py` は today・betslog・backtest をモジュールの先頭で読まない（長期取得の `beforeinfo` 段が読み込むモジュールを増やさない）
+- **検証**：全スイート 963 → **1158 passed / 1 skipped**（skip は既存の `tests/test_precheck.py:530`）。ruff 2 本緑。実サンプル E2E（`tests/test_today_real.py`：2026-12-08 の実 LZH を 7-Zip で解凍し、実ページで prepare → race 03 1R → record → settle、合成モデル）はこのPCで実際に走って通過。実サンプルの無い環境でも、合成 B/K を本物の `run_parse` に通す settle の通しと、`run_race` → `run_settle` の合成の通しが常に走る。評価：plan 2 周、W1〜W4 は各 2 周、W5・W6・全体差分は 1 周で APPROVE
+- **実データでの実行可否（2026-12-14）**：**today の実データ取得スモークは未実施**（長期取得 BoatEvFetchLong の `odds` 段が実行中で、page ロック・LZH の取得と競合するため。ループでは取得コマンドを実行しない）。**実データで買い目候補が出ることの確認も未実施**（段階 1・2 のモデルが未学習のためデータ不足。期間をずらして実行していない）。ゲート 1 も未実行
+- **ゲート 1 の実行手順（s11 で更新。実行PC、利用者が一度だけ）**：s10 節の手順 1〜7 のうち、
+  - 手順 3 で検証期間のバックテスト（`boatev backtest --period valid --config config.yaml`、`--virtual-bankroll` は省略可＝`--bankroll` と同じ、試すなら `--virtual-bankroll 50000` など）を実行し、レポートの `model_blend_uncapped`（判定用）の `skip_counts`（とくに `below_min_unit`）と `last_bet_date` を見て仮想資金の初期額を決める。既定設定（1 点上限は資金の 2%・上限 1,000 円）では、5,000 円未満は 1 件も賭けられず拒否され、1 点上限 1,000 円が効くのは 50,000 円以上
+  - 手順 5 は `.venv/Scripts/python.exe -m boatev backtest --period test --confirm-gate1 --virtual-bankroll <円> --config config.yaml`。判定は `model_blend_uncapped`、`model_blend` は参考
+- **ペーパートレード（ゲート 2）の開始手順（実行PC、ゲート 1 PASS の後）**：
+  1. 長期取得（BoatEvFetchLong）の終了か停止を待つ。実行中は page ロックを持つので `--race` は毎回「ロック中」で終了 1
+  2. 毎朝：前日分の精算 `boatev today --settle`（前日の K を取り込んで照合）→ 当日の準備 `boatev today --prepare`（B(D) と K(D−1)。B(D) が未公開なら終了 1、時間をおいて再実行）
+  3. 各レースの締切 10〜5 分前（展示の後）：`boatev today --race <場> <R>`。「買い：N 号艇 X 円」か「見送り（理由）」が出る
+  4. 実際に投票したら `boatev today --record <場> <R> <購入額>`、買わなかったら 0（投票サイトの操作はシステムの外）。ペーパートレード中は推奨額での収支（`stake`・`payout_yen`）が bets_log に残るので記録は要らない
+  5. 随時 `boatev today --status` で当月の予算・当日の損益・損切り停止・未精算を確かめる
+  6. 確定オッズとの差を集計するには、長期取得と同じ手順で `boatev odds --from D --to D` → `boatev pageparse --from D --to D` → `boatev today --settle --date D` を再実行する（settle はページを取りに行かない）
+  7. `data/today/`（bets_log・odds_t5・prepared・pages）は取り直せない記録なので消さず、バックアップする
+- **実行PCで最初に確かめること（実データでしか確かめられない点）**：
+  - 締切前のオッズページの形（`tab4_time` の表記、発売直後の 0.0 表示、欠場の出方）と、直前情報の気象の時点表記（「(N−1)R 時点」）
+  - B(D)・K(D−1) の公開時刻（朝の `--prepare` の時刻を決める）。K(D−1) が朝に未公開で、その日の bets_log も無いと、その K は翌日以降も自動では入らない（`--prepare` の窓の警告と取り込みコマンドで気付ける）
+  - 実データの K の特払・不成立・返還の表記（未対応の表記は parse がその日ごとエラーにし、その日の買いは `no_results` のまま精算できない）
+  - 特徴量の分布の差：当日の気象は K の N−1 レースの値で学習期間の k_prev と意味は揃うが、展示進入・チルト・部品交換は学習期間の大半が null で当日は値が入る（spec 時点ルール 3 の設計上の性質）。実データ学習後に確かめる
+  - 365 日の窓に開催の無い暦日が元からあれば、毎朝同じ「K 欠け」の警告が出続ける。表示する取り込みコマンドは欠けの最初〜最後の 1 本で、履歴の短い環境では約 1 年分になる（開発PCでは LZH は数週間分まで）
+- **要判断（利用者。ゲート 1・ペーパートレードの評価の前に）**：
+  1. ゲート 1 の仮想資金の初期額（`--virtual-bankroll`）：上の手順 3 で決める
+  2. today の資金を月ごとに実効月予算（10,000 円）から始める仮決め（前月までの損益を持ち越さない。backtest の `model_blend` は期間通しで持ち越す）。持ち越すなら `betslog.budget_state` の初期資金だけを変える
+  3. 当日の未精算を損失とみなす日次損切り：当日の推奨額の合計が 1,000 円に達すると止まる。当日中は資金も減るので、資金 10,000 円・1 点上限 2% では 1 本目が 200 円、2 本目以降は 100 円に落ちる。backtest（結果をすぐ精算）より件数が減り賭け金の分布も違うので、ゲート 2 基準 3（1 日あたりの件数）の比べ方に影響する
+  4. ゲート 2 の比べる相手：テスト期間の「1 日あたりの件数」（基準 3）・「回収率の 95%CI」（基準 4）を上限なし・上限ありのどちらで取るか。s10 の「補正値」未定義（基準 2）と合わせて決める。あわせて、日次損切り・月上限で見送った行には候補の p*・EV・艇が残らない（`betting.decide_bet` が選別の前に返す）ので、上限到達後のレースは「EV ≥ 1.10 だったか」が記録されず、基準 1 の分母と基準 3 の件数に効く。後から再計算するには保存ページ・`prepared.json`・当時のモデルが要り、月 1 回の再学習で `models/` を上書きすると再現できない
+  5. spec のデータ仕様と実装の差：`docs/spec.md` のデータ仕様は「odds_win に T-5」「bets_log のキーは race_id, boat」のまま。実装は `data/today/odds_t5/` の別ファイル（`pageparse` が `data/processed/odds_win/<日>.parquet` を日単位で上書きして T-5 の行を消すため）と「1 レース 1 行、見送りは boat が null」。spec に反映するか
+  6. このPCの位置づけ：「共通の前提」は「このPCは開発PC」だが、`config.yaml` は `role: exec` で長期取得もこのPCで回している。role の検査はこのPCでは `--race` のページ取得を止めない。CLAUDE.md と「共通の前提」を実態に合わせるか
+- **後続への申し送り**：
+  - 見送りのレースや `--race` を通していないレースで実際に買った分は記録できず、実購入の安全柵にも入らない（plan §2-12 の承認済み決定）。spec「全ベットの収支ログを残す」との関係は、ペーパートレードの運用で問題になれば記録の口を足す
+  - 恒久的に精算できない行（不成立、K に場が無いなど）は `--settle --date D` が毎回終了 1 になり、手動で確定する口が無い。`--status` の「当月の過去日の未精算」も月末まで出続ける
+  - 確定オッズ欠落の案内は、T-5 の後に欠場した艇が 1 艇でもあると、odds_win があっても毎回出る
+  - 「−」「≥」は cp932 に無いので、出力をリダイレクトすると「?」になる（落ちはしない）。Git Bash のパイプでは日本語全体が化ける（s10 の Gotcha と同じ、`PYTHONIOENCODING=utf-8`）
+  - odds_t5 → bets_log の 2 ファイル書き込みは 1 つの取引ではない（まれに odds_t5 だけ新しい版になる。settle は買い目の艇の T-5 に `bets_log.odds_at_bet` を使うので集計には効かない）
+  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量の追加、ウォークフォワード（いずれも範囲外のまま）
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
 - spec「決めること」の 1 点の上限額：**決定済み（2026-12-10 利用者）**。1,000 円のまま変更なしで確定
 - races.grade の出典：**決定・実施済み（2026-12-10、`s07-decisions`）**。`event_name` からの推定を `parse_b` に実装（特徴量 `MODEL_FEATURES` への追加は後続申し送り）
 - 欠場の表記の確認（s04）：**実施済み（2026-12-10、`s07-decisions`）**。欠場 3 レース 6 ページを `tests/fixtures/real/pages/` に保存し、オッズ表記「欠場」・直前情報表記の実物確認と受け口テスト 3 件通過を完了
-- ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10 で実装済み。手順は上の「s10-backtest で済んだこと」の「ゲート 1 の実行手順」（長期取得・features・train・valid での閾値決定の後に `--period test --confirm-gate1` を一度だけ）。`reports/gate1_judgment.json` は消さない。月予算とベット件数の扱いは 2026-12-14 に決定済み（同節の「ゲート 1 前に決めること」）。判定は月予算上限を外した仮想資金で行い、上限ありは参考併記。実装はフェーズ 11 のブリーフに含める
+- ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
+- ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる

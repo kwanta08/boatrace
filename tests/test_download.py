@@ -370,3 +370,150 @@ def test_real_7z_extracts_synthetic_lzh(tmp_path, sevenzip_exe, monkeypatch):
         txt = extracted_txt(cfg.data_dir, k, d)
         assert txt is not None
         assert txt.read_bytes() == f"{k} body".encode("ascii")
+
+
+# ---------------------------------------------------------------- pace_edges（today 用）
+
+
+class LockRecorder(list):
+    """ロックを取った・放した時刻の記録（("acquire" | "release", 時刻) の列）。"""
+
+    clock: FakeClock
+
+
+@pytest.fixture
+def lock_events(monkeypatch):
+    """download.fetch_lock を包み、ロックを取った・放した時刻を記録する（時計は後で入れる）。"""
+    import contextlib
+
+    events = LockRecorder()
+    orig = download.fetch_lock
+
+    @contextlib.contextmanager
+    def wrapped(data_dir, channel):
+        with orig(data_dir, channel) as p:
+            events.append(("acquire", events.clock.now))
+            try:
+                yield p
+            finally:
+                events.append(("release", events.clock.now))
+
+    monkeypatch.setattr(download, "fetch_lock", wrapped)
+    return events
+
+
+def _locked_windows(events):
+    acquires = [t for k, t in events if k == "acquire"]
+    releases = [t for k, t in events if k == "release"]
+    assert len(acquires) == len(releases)
+    return list(zip(acquires, releases, strict=True))
+
+
+def test_pace_edges_keeps_interval_across_runs(tmp_path, lock_events):
+    duration = 0.4
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = make_cfg(tmp_path)
+    # 1 回目：成功で終わる（3 日分 6 件）
+    s1 = FakeSession(clock, duration)
+    assert run(cfg, OLD, s1, clock, pace_edges=True) == 0
+    # 2 回目：HTTP 500 の失敗で終わる（当日 B・K の 2 件）
+    s2 = FakeSession(clock, duration, handler=status(500))
+    assert run(cfg, [TODAY], s2, clock, pace_edges=True) == 1
+    # 3 回目：成功（前日の B・K。取り直し対象）
+    s3 = FakeSession(clock, duration)
+    assert run(cfg, [TODAY - dt.timedelta(days=1)], s3, clock, pace_edges=True) == 0
+
+    runs = [s1.calls, s2.calls, s3.calls]
+    assert [len(c) for c in runs] == [6, 2, 2]
+    starts = [t for calls in runs for _, t in calls]
+    assert all(b - a >= 2.0 for a, b in zip(starts, starts[1:], strict=False))
+    windows = _locked_windows(lock_events)
+    assert len(windows) == 3
+    for (acq, rel), calls in zip(windows, runs, strict=True):
+        first_start = calls[0][1]
+        last_end = calls[-1][1] + duration
+        assert first_start - acq >= 2.0  # ロックを取ってから最初の要求まで
+        assert rel - last_end >= 2.0  # 最後の応答からロックを放すまで
+
+
+def test_pace_edges_waits_after_abort(tmp_path, lock_events):
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = make_cfg(tmp_path)
+    session = FakeSession(clock, 0.3, handler=status(503))
+    dates = [OLD[0], OLD[0] + dt.timedelta(days=4)]
+    assert run(cfg, dates, session, clock, pace_edges=True) == 1
+    assert len(session.calls) == 5  # 打ち切り
+    ((acq, rel),) = _locked_windows(lock_events)
+    assert session.calls[0][1] - acq >= 2.0
+    assert rel - (session.calls[-1][1] + 0.3) >= 2.0
+
+
+def test_pace_edges_waits_after_unexpected_exception(tmp_path, lock_events, monkeypatch):
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = make_cfg(tmp_path)
+
+    def boom(*a, **k):
+        raise RuntimeError("想定外")
+
+    monkeypatch.setattr(download, "extract_lzh", boom)
+    session = FakeSession(clock, 0.3)
+    with pytest.raises(RuntimeError):
+        run(cfg, OLD[:1], session, clock, pace_edges=True)
+    assert len(session.calls) == 1
+    ((acq, rel),) = _locked_windows(lock_events)
+    assert rel - (session.calls[-1][1] + 0.3) >= 2.0
+
+
+def test_pace_edges_no_request_skips_trailing_wait(tmp_path, lock_events):
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = make_cfg(tmp_path)
+    assert run(cfg, OLD, FakeSession(clock, 0.3), clock) == 0
+    lock_events.clear()
+    session = FakeSession(clock, 0.3)
+    assert run(cfg, OLD, session, clock, pace_edges=True) == 0  # 全部取得済みで飛ばす
+    assert session.calls == []
+    ((acq, rel),) = _locked_windows(lock_events)
+    assert rel - acq == pytest.approx(2.0)  # 最初の待ちだけ
+
+
+def test_pace_edges_interrupt_does_not_wait_at_end(tmp_path, lock_events):
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = make_cfg(tmp_path)
+
+    def handler(u, n):
+        if n == 1:
+            raise KeyboardInterrupt
+
+    session = FakeSession(clock, 0.3, handler=handler)
+    assert run(cfg, OLD, session, clock, pace_edges=True) == 130
+    ((acq, rel),) = _locked_windows(lock_events)
+    assert rel - session.calls[-1][1] < 2.0
+
+
+def test_pace_edges_missing_sevenzip_or_lock_returns_without_wait(tmp_path, monkeypatch):
+    clock = FakeClock()
+    cfg = make_cfg(tmp_path)
+    session = FakeSession(clock, 0.3)
+    with fetch_lock(cfg.data_dir, "lzh"):
+        assert run(cfg, OLD, session, clock, pace_edges=True) == 1
+    assert clock.now == 1000.0
+    monkeypatch.setattr(download, "find_sevenzip", lambda p: None)
+    assert run(cfg, OLD, session, clock, pace_edges=True) == 2
+    assert clock.now == 1000.0
+    assert session.calls == []
+
+
+def test_pace_edges_uses_configured_interval(tmp_path, lock_events):
+    clock = FakeClock()
+    lock_events.clock = clock
+    cfg = dataclasses.replace(make_cfg(tmp_path), lzh_interval_sec=5.0)
+    session = FakeSession(clock, 0.3)
+    assert run(cfg, OLD[:1], session, clock, pace_edges=True) == 0
+    ((acq, rel),) = _locked_windows(lock_events)
+    assert session.calls[0][1] - acq == pytest.approx(5.0)
+    assert rel - (session.calls[-1][1] + 0.3) == pytest.approx(5.0)

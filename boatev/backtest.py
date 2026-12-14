@@ -3,10 +3,15 @@
 段階 1（``model.load_fundamental``）・段階 2（``blend.load_blend``）の勝率予測と
 フェーズ 9（``betting.decide_bet -> apply_bet -> settle_bet``）の買い目決定・資金管理を、
 ``(race_date, close_time, race_id)`` の時系列順に適用し、``payouts``（``bet_type="win"``）の
-実払戻ベースで 4 戦略（提案手法 ``model_blend``・均等買い ``flat_all``・1 号艇買い ``boat1``・
+実払戻ベースで 5 戦略（ゲート 1 判定用の上限なし ``model_blend_uncapped``・
+月 1 万円上限ありの提案手法 ``model_blend``（参考）・均等買い ``flat_all``・1 号艇買い ``boat1``・
 市場勝率のみ ``market_q``）を同一評価レース集合で公平比較する。
 
-あわせてテスト期間（``--period test``）のゲート 1 判定を一度だけ実行し、
+``model_blend_uncapped`` は ``model_blend`` と同じ p*・買い目選別・賭け金計算・実払戻規則で、
+月予算上限と日次損切りだけを外した仮想資金の評価（2026-12-14 決定）。上限外しはこのモジュールの
+中だけにあり、``betting``・``config`` の上限（月 1 万円・日次損切り）は変えない。
+
+あわせてテスト期間（``--period test``）のゲート 1 判定を ``model_blend_uncapped`` で一度だけ実行し、
 ``gate1_judgment.json`` を排他作成（``O_CREAT | O_EXCL``）して再実行を事前拒否する。
 """
 
@@ -25,6 +30,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +50,7 @@ FINAL_SNAPSHOT: str = "final"
 WIN_BET_TYPE: str = "win"
 
 GATE1_RECORD_FILE: str = "gate1_judgment.json"
-GATE1_FORMAT: str = "boatev.gate1/1"
+GATE1_FORMAT: str = "boatev.gate1/2"
 GATE1_MIN_RETURN_RATE: float = 1.05
 GATE1_MIN_BET_COUNT: int = 1_000
 GATE1_MIN_CI_LOWER: float = 0.95
@@ -63,11 +69,15 @@ DEFAULT_ODDS_BANDS: tuple[tuple[str, float, float | None], ...] = (
     ("50.0+", 50.0, None),
 )
 
+STRATEGY_MODEL_BLEND_UNCAPPED: str = "model_blend_uncapped"
 STRATEGY_MODEL_BLEND: str = "model_blend"
 STRATEGY_FLAT_ALL: str = "flat_all"
 STRATEGY_BOAT1: str = "boat1"
 STRATEGY_MARKET_Q: str = "market_q"
+# ゲート 1 を判定する戦略（月予算上限・日次損切りなしの仮想資金）。model_blend は参考。
+STRATEGY_GATE1: str = STRATEGY_MODEL_BLEND_UNCAPPED
 STRATEGY_ORDER: tuple[str, ...] = (
+    STRATEGY_MODEL_BLEND_UNCAPPED,
     STRATEGY_MODEL_BLEND,
     STRATEGY_FLAT_ALL,
     STRATEGY_BOAT1,
@@ -75,9 +85,16 @@ STRATEGY_ORDER: tuple[str, ...] = (
 )
 
 _STRATEGY_META: dict[str, tuple[str, str, bool]] = {
+    STRATEGY_MODEL_BLEND_UNCAPPED: (
+        "提案手法・上限なし（ゲート1判定用）",
+        "model_blend と同じ p*・EV 選別・分数ケリー・1 点上限で、月予算上限・日次損切りなしの"
+        "仮想資金（払戻で増減）。ゲート 1 の判定に使う",
+        False,
+    ),
     STRATEGY_MODEL_BLEND: (
         "提案手法（段階1+2合成）",
-        "段階1勝率 p と市場勝率 q の対数重み付け合成 p* に EV 選別と分数ケリー・予算管理を適用",
+        "段階1勝率 p と市場勝率 q の対数重み付け合成 p* に EV 選別と分数ケリー・予算管理を適用"
+        "（参考：月 1 万円上限・日次損切りあり。ゲート 1 の判定には使わない）",
         True,
     ),
     STRATEGY_FLAT_ALL: (
@@ -96,6 +113,17 @@ _STRATEGY_META: dict[str, tuple[str, str, bool]] = {
         True,
     ),
 }
+
+# 資金（残高）を持つ戦略。最大ドローダウンを残高ベース（0 でクランプ、率あり）で出す。
+_BANKROLL_STRATEGIES: frozenset[str] = frozenset(
+    {STRATEGY_MODEL_BLEND_UNCAPPED, STRATEGY_MODEL_BLEND, STRATEGY_MARKET_Q}
+)
+# 上限なし戦略で起こりうる見送り理由（月予算・日次損切りは見ないので含めない）。
+_UNCAPPED_SKIP_REASONS: tuple[str, ...] = (
+    betting.SKIP_NO_VALID_RUNNERS,
+    betting.SKIP_NO_QUALIFYING_CANDIDATE,
+    betting.SKIP_BELOW_MIN_UNIT,
+)
 
 _REFUND_STATUSES: frozenset[str] = frozenset({"K", "F", "L"})
 _ALLOWED_STATUSES: frozenset[str | None] = frozenset({None, "K", "F", "L", "S"})
@@ -241,12 +269,17 @@ class StrategyResult:
     monthly: tuple[MonthlyStats, ...]
     odds_bands: tuple[OddsBandStats, ...]
     bets: tuple[BetRecord, ...]
+    # 見送り理由（betting.SKIP_* の値）→ 件数。買い目選別を通さない定額戦略は空。
+    skip_counts: Mapping[str, int] = dataclasses.field(default_factory=dict)
+    # 最後に賭けた（返還を含む）レースの日。賭けが 0 件なら None。
+    last_bet_date: dt.date | None = None
 
 
 @dataclass(frozen=True)
 class Gate1Result:
-    """ゲート 1（テスト期間 12 か月）の合否判定結果。"""
+    """ゲート 1（テスト期間 12 か月）の合否判定結果。``strategy`` は判定した戦略名。"""
 
+    strategy: str
     passed: bool
     verdict: str
     checks: Mapping[str, bool]
@@ -263,6 +296,7 @@ class BacktestResult:
     end_date: dt.date
     executed_at: str
     initial_bankroll_yen: int
+    virtual_bankroll_yen: int
     model_sha256: str
     temperature: float
     alpha: float
@@ -520,7 +554,10 @@ def bootstrap_return_rate_ci(
 
 
 def evaluate_gate1(strategy: StrategyResult) -> Gate1Result:
-    """提案手法の ``StrategyResult`` がゲート 1 の 3 基準をすべて満たすか判定する。"""
+    """渡された戦略の ``StrategyResult`` がゲート 1 の 3 基準をすべて満たすか判定する。
+
+    ``simulate_backtest`` は ``STRATEGY_GATE1``（上限なしの ``model_blend_uncapped``）を渡す。
+    """
     if not isinstance(strategy, StrategyResult):
         raise ValueError(f"strategy は StrategyResult である必要があります: {strategy!r}")
 
@@ -545,6 +582,7 @@ def evaluate_gate1(strategy: StrategyResult) -> Gate1Result:
     }
     passed = all(checks.values())
     return Gate1Result(
+        strategy=strategy.name,
         passed=passed,
         verdict="PASS" if passed else "FAIL",
         checks=checks,
@@ -639,6 +677,7 @@ def _aggregate_strategy(
     bootstrap_resamples: int,
     bootstrap_seed: int,
     ci_level: float,
+    skip_counts: Mapping[str, int] | None = None,
 ) -> StrategyResult:
     label, description, uses_budget_rules = _STRATEGY_META[name]
 
@@ -678,7 +717,7 @@ def _aggregate_strategy(
     max_dd_yen, max_dd_rate = compute_max_drawdown(
         initial_bankroll_yen,
         race_net_pnls,
-        clamp_zero=uses_budget_rules,
+        clamp_zero=name in _BANKROLL_STRATEGIES,
     )
     ci = bootstrap_return_rate_ci(
         race_stake_payouts,
@@ -759,6 +798,8 @@ def _aggregate_strategy(
         monthly=tuple(monthly_list),
         odds_bands=tuple(odds_band_list),
         bets=tuple(all_bets),
+        skip_counts={} if skip_counts is None else dict(skip_counts),
+        last_bet_date=all_bets[-1].race_date if all_bets else None,
     )
 
 
@@ -769,9 +810,10 @@ def _simulate_budget_strategy(
     use_market_q: bool,
     rules: betting.BettingRules,
     initial_bankroll_yen: int,
-) -> list[list[BetRecord]]:
+) -> tuple[list[list[BetRecord]], dict[str, int]]:
     state = betting.BudgetState.initial(rules, bankroll_yen=initial_bankroll_yen)
     bets_by_race: list[list[BetRecord]] = []
+    skip_counts: dict[str, int] = dict.fromkeys(betting.SKIP_REASONS, 0)
 
     for race in ordered_races:
         probs = race.q_market if use_market_q else race.p_star
@@ -785,6 +827,8 @@ def _simulate_budget_strategy(
         )
         state = betting.apply_bet(state, race.race_date, decision, rules)
         if not decision.should_bet or decision.boat is None:
+            reason = str(decision.reason)
+            skip_counts[reason] = skip_counts.get(reason, 0) + 1
             bets_by_race.append([])
             continue
 
@@ -820,7 +864,89 @@ def _simulate_budget_strategy(
         )
         bets_by_race.append([rec])
 
-    return bets_by_race
+    return bets_by_race, skip_counts
+
+
+def _is_missing(value: object) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, numbers.Real) and not _is_bool(value):
+        return math.isnan(float(value))
+    return False
+
+
+def _simulate_uncapped_strategy(
+    strategy_name: str,
+    ordered_races: Sequence[RaceData],
+    *,
+    rules: betting.BettingRules,
+    initial_bankroll_yen: int,
+) -> tuple[list[list[BetRecord]], dict[str, int]]:
+    """月予算上限・日次損切りを外した仮想資金で ``model_blend`` と同じ買い目を評価する。
+
+    レースごとに ``betting.select_candidate`` → ``betting.compute_stake_yen``
+    （``remaining_monthly_yen`` を渡さない＝月予算で削らない。
+    資金の 2%・上限額・単位切り捨ては同じ）
+    → 単位未満は見送り → ``resolve_win_payout_yen`` → 仮想資金を ``max(0, 資金 + 払戻 − 賭け金)``
+    で更新する。ゲート 1 判定専用で、``betting`` の上限・損切りは変えない。
+    """
+    bankroll = initial_bankroll_yen
+    bets_by_race: list[list[BetRecord]] = []
+    skip_counts: dict[str, int] = dict.fromkeys(_UNCAPPED_SKIP_REASONS, 0)
+
+    for race in ordered_races:
+        probs = race.p_star
+        has_runner = any(
+            not (_is_missing(p) or _is_missing(o)) for p, o in zip(probs, race.odds, strict=True)
+        )
+        if not has_runner:
+            skip_counts[betting.SKIP_NO_VALID_RUNNERS] += 1
+            bets_by_race.append([])
+            continue
+
+        cand = betting.select_candidate(race.boats, probs, race.odds, rules)
+        if cand is None:
+            skip_counts[betting.SKIP_NO_QUALIFYING_CANDIDATE] += 1
+            bets_by_race.append([])
+            continue
+
+        stake_yen, kelly_f = betting.compute_stake_yen(cand.p_star, cand.odds, bankroll, rules)
+        if stake_yen < rules.unit_yen:
+            skip_counts[betting.SKIP_BELOW_MIN_UNIT] += 1
+            bets_by_race.append([])
+            continue
+
+        idx = race.boats.index(cand.boat)
+        payout_yen, is_hit, is_refund = resolve_win_payout_yen(
+            stake_yen,
+            cand.boat,
+            win_payouts_by_boat=race.win_payouts_by_boat,
+            race_canceled=False,
+            boat_status=race.boat_status[idx],
+        )
+        bankroll = max(0, bankroll + payout_yen - stake_yen)
+        rec = BetRecord(
+            strategy=strategy_name,
+            race_id=race.race_id,
+            race_date=race.race_date,
+            close_time=race.close_time,
+            boat=cand.boat,
+            p_model=float(race.p_model[idx]),
+            q_market=float(race.q_market[idx]),
+            p_star=float(probs[idx]),
+            odds=float(race.odds[idx]),
+            ev=float(cand.ev),
+            kelly_f=kelly_f,
+            stake_yen=stake_yen,
+            payout_yen=payout_yen,
+            net_profit_yen=payout_yen - stake_yen,
+            is_hit=is_hit,
+            is_refund=is_refund,
+            bankroll_after_yen=bankroll,
+        )
+        bets_by_race.append([rec])
+
+    return bets_by_race, skip_counts
 
 
 def _simulate_fixed_strategy(
@@ -888,14 +1014,24 @@ def simulate_backtest(
     bootstrap_seed: int = DEFAULT_BOOTSTRAP_SEED,
     ci_level: float = DEFAULT_CI_LEVEL,
     include_gate1: bool | None = None,
+    virtual_bankroll_yen: int | None = None,
 ) -> BacktestResult:
-    """``RaceData`` 列を時系列順にシミュレーションし、全 4 戦略と対数損失・ゲート 1 を返す。"""
+    """``RaceData`` 列を時系列順にシミュレーションし、全 5 戦略と対数損失・ゲート 1 を返す。
+
+    ``virtual_bankroll_yen`` は上限なし戦略（``model_blend_uncapped``、ゲート 1 判定用）の
+    初期の仮想資金。``None`` なら ``initial_bankroll_yen``（の実効値）と同じ。
+    """
     if not isinstance(rules, betting.BettingRules):
         raise ValueError(f"rules は BettingRules である必要があります: {rules!r}")
     eff_bankroll = (
         rules.effective_monthly_yen
         if initial_bankroll_yen is None
         else _as_nonneg_int(initial_bankroll_yen, "initial_bankroll_yen")
+    )
+    eff_virtual = (
+        eff_bankroll
+        if virtual_bankroll_yen is None
+        else _as_nonneg_int(virtual_bankroll_yen, "virtual_bankroll_yen")
     )
     n_res = _as_exact_int(bootstrap_resamples, "bootstrap_resamples")
     if n_res < 1:
@@ -934,7 +1070,13 @@ def simulate_backtest(
         month_race_counts[m_key] = month_race_counts.get(m_key, 0) + 1
     months_in_order = tuple(month_race_counts.keys())
 
-    raw_bets: dict[str, list[list[BetRecord]]] = {
+    raw_bets: dict[str, tuple[list[list[BetRecord]], dict[str, int] | None]] = {
+        STRATEGY_MODEL_BLEND_UNCAPPED: _simulate_uncapped_strategy(
+            STRATEGY_MODEL_BLEND_UNCAPPED,
+            ordered_races,
+            rules=rules,
+            initial_bankroll_yen=eff_virtual,
+        ),
         STRATEGY_MODEL_BLEND: _simulate_budget_strategy(
             STRATEGY_MODEL_BLEND,
             ordered_races,
@@ -942,17 +1084,23 @@ def simulate_backtest(
             rules=rules,
             initial_bankroll_yen=eff_bankroll,
         ),
-        STRATEGY_FLAT_ALL: _simulate_fixed_strategy(
-            STRATEGY_FLAT_ALL,
-            ordered_races,
-            only_boat1=False,
-            unit_yen=rules.unit_yen,
+        STRATEGY_FLAT_ALL: (
+            _simulate_fixed_strategy(
+                STRATEGY_FLAT_ALL,
+                ordered_races,
+                only_boat1=False,
+                unit_yen=rules.unit_yen,
+            ),
+            None,
         ),
-        STRATEGY_BOAT1: _simulate_fixed_strategy(
-            STRATEGY_BOAT1,
-            ordered_races,
-            only_boat1=True,
-            unit_yen=rules.unit_yen,
+        STRATEGY_BOAT1: (
+            _simulate_fixed_strategy(
+                STRATEGY_BOAT1,
+                ordered_races,
+                only_boat1=True,
+                unit_yen=rules.unit_yen,
+            ),
+            None,
         ),
         STRATEGY_MARKET_Q: _simulate_budget_strategy(
             STRATEGY_MARKET_Q,
@@ -965,16 +1113,20 @@ def simulate_backtest(
 
     strategies: dict[str, StrategyResult] = {}
     for s_name in STRATEGY_ORDER:
+        s_bets, s_skips = raw_bets[s_name]
         strategies[s_name] = _aggregate_strategy(
             name=s_name,
             ordered_races=ordered_races,
             months_in_order=months_in_order,
             month_race_counts=month_race_counts,
-            bets_by_race=raw_bets[s_name],
-            initial_bankroll_yen=eff_bankroll,
+            bets_by_race=s_bets,
+            initial_bankroll_yen=(
+                eff_virtual if s_name == STRATEGY_MODEL_BLEND_UNCAPPED else eff_bankroll
+            ),
             bootstrap_resamples=n_res,
             bootstrap_seed=seed_int,
             ci_level=level,
+            skip_counts=s_skips,
         )
 
     p_all = np.concatenate([np.asarray(r.p_model, dtype=np.float64) for r in ordered_races])
@@ -988,7 +1140,7 @@ def simulate_backtest(
     log_loss = blend.compare_log_loss(p_all, q_all, ps_all, y_all, groups)
 
     do_gate1 = (period_name == split.TEST_NAME) if include_gate1 is None else bool(include_gate1)
-    gate1 = evaluate_gate1(strategies[STRATEGY_MODEL_BLEND]) if do_gate1 else None
+    gate1 = evaluate_gate1(strategies[STRATEGY_GATE1]) if do_gate1 else None
 
     summary_dict: dict[str, Any] = (
         {"races": len(ordered_races)} if data_summary is None else dict(data_summary)
@@ -1000,6 +1152,7 @@ def simulate_backtest(
         end_date=e_date,
         executed_at=exec_ts,
         initial_bankroll_yen=eff_bankroll,
+        virtual_bankroll_yen=eff_virtual,
         model_sha256=str(model_sha256),
         temperature=temp_f,
         alpha=alpha_f,
@@ -1323,13 +1476,40 @@ def _planned_report_paths(target_out_dir: Path, *, default_writer: bool) -> dict
     return planned
 
 
+def _strategy_metrics(st: StrategyResult) -> dict[str, Any]:
+    """ゲート 1 記録に載せる 1 戦略分の指標（JSON 化できる値だけ）。"""
+    return {
+        "strategy": st.name,
+        "race_count": st.race_count,
+        "bet_count": st.bet_count,
+        "hit_count": st.hit_count,
+        "refund_count": st.refund_count,
+        "total_stake_yen": st.total_stake_yen,
+        "total_payout_yen": st.total_payout_yen,
+        "net_profit_yen": st.net_profit_yen,
+        "return_rate": st.return_rate,
+        "hit_rate": st.hit_rate,
+        "max_drawdown_yen": st.max_drawdown_yen,
+        "max_drawdown_rate": st.max_drawdown_rate,
+        "bootstrap_ci": dataclasses.asdict(st.bootstrap_ci),
+        "skip_counts": {str(k): int(v) for k, v in st.skip_counts.items()},
+        "last_bet_date": None if st.last_bet_date is None else st.last_bet_date.isoformat(),
+    }
+
+
 def _build_gate1_payload(
     result: BacktestResult,
     reports_dict: Mapping[str, str],
 ) -> dict[str, Any]:
     assert result.gate1 is not None
-    mb = result.strategies[STRATEGY_MODEL_BLEND]
     g1 = result.gate1
+    judged = result.strategies[g1.strategy]
+    capped = result.strategies[STRATEGY_MODEL_BLEND]
+    metrics = _strategy_metrics(judged)
+    metrics["log_loss"] = dict(result.log_loss)
+    reference = _strategy_metrics(capped)
+    reference["used_for_judgment"] = False
+    reference["budget_limits"] = {"monthly_cap": True, "daily_stop_loss": True}
     return {
         "format": GATE1_FORMAT,
         "executed_at": result.executed_at,
@@ -1346,65 +1526,115 @@ def _build_gate1_payload(
         },
         "config": {
             "initial_bankroll_yen": result.initial_bankroll_yen,
-            "bootstrap_resamples": mb.bootstrap_ci.n_resamples,
-            "bootstrap_seed": mb.bootstrap_ci.seed,
-            "ci_level": mb.bootstrap_ci.ci_level,
+            "virtual_bankroll_yen": result.virtual_bankroll_yen,
+            "bootstrap_resamples": judged.bootstrap_ci.n_resamples,
+            "bootstrap_seed": judged.bootstrap_ci.seed,
+            "ci_level": judged.bootstrap_ci.ci_level,
             "rules": dataclasses.asdict(result.rules),
         },
         "judgment": {
+            "strategy": g1.strategy,
             "passed": g1.passed,
             "verdict": g1.verdict,
             "checks": dict(g1.checks),
             "thresholds": dict(g1.thresholds),
             "actuals": dict(g1.actuals),
         },
-        "metrics": {
-            "race_count": mb.race_count,
-            "bet_count": mb.bet_count,
-            "hit_count": mb.hit_count,
-            "refund_count": mb.refund_count,
-            "total_stake_yen": mb.total_stake_yen,
-            "total_payout_yen": mb.total_payout_yen,
-            "net_profit_yen": mb.net_profit_yen,
-            "return_rate": mb.return_rate,
-            "hit_rate": mb.hit_rate,
-            "max_drawdown_yen": mb.max_drawdown_yen,
-            "max_drawdown_rate": mb.max_drawdown_rate,
-            "bootstrap_ci": dataclasses.asdict(mb.bootstrap_ci),
-            "log_loss": dict(result.log_loss),
-        },
+        "budget_limits": {"monthly_cap": False, "daily_stop_loss": False},
+        "metrics": metrics,
+        "reference_capped": reference,
         "data_summary": dict(result.data_summary),
         "reports": dict(reports_dict),
         "note": (
             "テスト期間（ゲート 1）の一度だけ実行の判定記録です。"
+            f"判定は月予算上限・日次損切りなしの仮想資金（{g1.strategy}、"
+            f"初期 {result.virtual_bankroll_yen} 円）で行い、"
+            f"月 1 万円上限ありの {STRATEGY_MODEL_BLEND} は参考"
+            "（reference_capped、判定に使わない）です。"
             "このファイルを削除すると再実行防止が失われるため、削除せずバックアップしてください。"
         ),
     }
 
 
-def _print_summary(result: BacktestResult, out_dir: Path, elapsed_sec: float) -> None:
-    mb = result.strategies[STRATEGY_MODEL_BLEND]
-    rr_text = "-" if mb.return_rate is None else f"{mb.return_rate * 100:.2f}%"
-    hr_text = "-" if mb.hit_rate is None else f"{mb.hit_rate * 100:.2f}%"
+def _summary_line(title: str, st: StrategyResult) -> str:
+    rr_text = "-" if st.return_rate is None else f"{st.return_rate * 100:.2f}%"
+    hr_text = "-" if st.hit_rate is None else f"{st.hit_rate * 100:.2f}%"
     ci_text = (
         "-"
-        if mb.bootstrap_ci.lower is None or mb.bootstrap_ci.upper is None
-        else f"[{mb.bootstrap_ci.lower * 100:.2f}%, {mb.bootstrap_ci.upper * 100:.2f}%]"
+        if st.bootstrap_ci.lower is None or st.bootstrap_ci.upper is None
+        else f"[{st.bootstrap_ci.lower * 100:.2f}%, {st.bootstrap_ci.upper * 100:.2f}%]"
     )
+    last_text = "-" if st.last_bet_date is None else st.last_bet_date.isoformat()
+    return (
+        f"  {title} ({st.name}): "
+        f"ベット {st.bet_count} 件（返還 {st.refund_count} 件）"
+        f" / 回収率 {rr_text} / 的中率 {hr_text} / 純利益 {st.net_profit_yen:+,d} 円"
+        f" / 95%CI {ci_text} / 最後の賭け {last_text}"
+    )
+
+
+def _print_summary(result: BacktestResult, out_dir: Path, elapsed_sec: float) -> None:
+    judged = result.strategies[STRATEGY_GATE1]
+    capped = result.strategies[STRATEGY_MODEL_BLEND]
     print(
         f"バックテスト完了: 期間 {result.period_name} "
         f"({result.start_date.isoformat()}〜{result.end_date.isoformat()}) / "
-        f"対象 {mb.race_count} レース"
+        f"対象 {judged.race_count} レース"
     )
     print(
-        f"  提案手法 ({STRATEGY_MODEL_BLEND}): "
-        f"ベット {mb.bet_count} 件（返還 {mb.refund_count} 件）"
-        f" / 回収率 {rr_text} / 的中率 {hr_text} / 純利益 {mb.net_profit_yen:+,d} 円"
-        f" / 95%CI {ci_text}"
+        _summary_line(
+            f"判定用・上限なし（仮想資金 {result.virtual_bankroll_yen:,d} 円から）", judged
+        )
     )
+    print(_summary_line("参考・月 1 万円上限あり", capped))
     if result.gate1 is not None:
-        print(f"  ゲート 1 判定: {result.gate1.verdict}")
+        print(f"  ゲート 1 判定（{result.gate1.strategy}）: {result.gate1.verdict}")
     print(f"  レポート出力先: {out_dir}（経過 {elapsed_sec:.1f} 秒）")
+
+
+def _max_stake_yen(bankroll_yen: int, rules: betting.BettingRules) -> int:
+    """資金 ``bankroll_yen`` で 1 件に賭けられる最大額（円）。
+
+    ``betting.compute_stake_yen`` と同じく ``min(資金 × bet_cap_fraction, bet_cap_yen)`` を
+    ``Decimal`` で計算し、``unit_yen`` の倍数に切り捨てる（ケリー額はこれ以下にしかならない）。
+    """
+    bankroll = _as_nonneg_int(bankroll_yen, "bankroll_yen")
+    cap_frac_dec = Decimal(bankroll) * Decimal(str(rules.bet_cap_fraction))
+    capped_dec = min(cap_frac_dec, Decimal(rules.bet_cap_yen))
+    return (int(capped_dec) // rules.unit_yen) * rules.unit_yen
+
+
+def _min_bettable_bankroll_yen(rules: betting.BettingRules) -> int | None:
+    """``_max_stake_yen`` が ``unit_yen`` 以上になる最小の資金（円）。
+
+    1 点上限額が単位未満なら ``None``。
+    """
+    if rules.bet_cap_yen < rules.unit_yen:
+        return None
+    need = (Decimal(rules.unit_yen) / Decimal(str(rules.bet_cap_fraction))).to_integral_value(
+        rounding=ROUND_CEILING
+    )
+    return int(need)
+
+
+def _check_gate1_virtual_bankroll(virtual_bankroll_yen: int, rules: betting.BettingRules) -> None:
+    """テスト期間で 1 件も賭けられない仮想資金なら、記録を作る前に ``ValueError`` で止める。"""
+    if _max_stake_yen(virtual_bankroll_yen, rules) >= rules.unit_yen:
+        return
+    need = _min_bettable_bankroll_yen(rules)
+    hint = (
+        f"仮想資金は {need:,d} 円以上が必要です"
+        f"（資金の {rules.bet_cap_fraction:g} 倍が購入単位 {rules.unit_yen:,d} 円以上）"
+        if need is not None
+        else f"1 点上限 bet_cap_yen ({rules.bet_cap_yen:,d} 円) が購入単位 "
+        f"({rules.unit_yen:,d} 円) 未満のため、どの仮想資金でも賭けられません"
+    )
+    raise ValueError(
+        f"virtual_bankroll_yen={virtual_bankroll_yen:,d} 円は 1 件も賭けられない仮想資金です"
+        f"（1 件の最大賭け金 {_max_stake_yen(virtual_bankroll_yen, rules):,d} 円 < "
+        f"購入単位 {rules.unit_yen:,d} 円）。{hint}。"
+        "テスト期間（ゲート 1）は一度しか実行できないため、実行前に拒否します"
+    )
 
 
 def run_backtest(
@@ -1420,8 +1650,14 @@ def run_backtest(
     out_dir: Path | None = None,
     periods: Sequence[split.Period] = split.DEFAULT_PERIODS,
     report_writer: Callable[[BacktestResult, Path], Any] | None = None,
+    virtual_bankroll_yen: int | None = None,
 ) -> int:
-    """設定と期間に従いバックテスト・レポート出力・ゲート 1 記録を実行し終了コードを返す。"""
+    """設定と期間に従いバックテスト・レポート出力・ゲート 1 記録を実行し終了コードを返す。
+
+    ``virtual_bankroll_yen`` は上限なし戦略（ゲート 1 判定用）の初期の仮想資金。
+    テスト期間では必須（無ければ記録もモデルも読まずに ``ValueError``）。
+    それ以外で省略すると ``initial_bankroll_yen``（の実効値）と同じ。
+    """
     if not isinstance(cfg, Config):
         raise ValueError(f"cfg は Config である必要があります: {cfg!r}")
     if not isinstance(confirm_gate1, bool):
@@ -1432,6 +1668,8 @@ def run_backtest(
     seed_int = _as_exact_int(bootstrap_seed, "bootstrap_seed")
     if initial_bankroll_yen is not None:
         _as_nonneg_int(initial_bankroll_yen, "initial_bankroll_yen")
+    if virtual_bankroll_yen is not None:
+        _as_nonneg_int(virtual_bankroll_yen, "virtual_bankroll_yen")
     if report_writer is not None and not callable(report_writer):
         raise ValueError(f"report_writer は呼び出し可能である必要があります: {report_writer!r}")
 
@@ -1476,11 +1714,22 @@ def run_backtest(
             file=sys.stderr,
         )
         return EXIT_USAGE
+    if eff_period_name == split.TEST_NAME and virtual_bankroll_yen is None:
+        # 一度きりの判定で既定値が黙って使われないよう、仮想資金は明示を必須にする。
+        raise ValueError(
+            "テスト期間（ゲート 1）では上限なし戦略の初期の仮想資金 "
+            "virtual_bankroll_yen（--virtual-bankroll）の指定が必須です"
+        )
 
     rules = betting.BettingRules.from_config(cfg)
+    if eff_period_name == split.TEST_NAME:
+        assert virtual_bankroll_yen is not None
+        # 取り消せない一度きりの判定なので、記録・モデル・データを読む前に止める。
+        _check_gate1_virtual_bankroll(int(virtual_bankroll_yen), rules)
     eff_bankroll = (
         rules.effective_monthly_yen if initial_bankroll_yen is None else int(initial_bankroll_yen)
     )
+    eff_virtual = eff_bankroll if virtual_bankroll_yen is None else int(virtual_bankroll_yen)
 
     t0 = time.monotonic()
     try:
@@ -1526,6 +1775,7 @@ def run_backtest(
                 races,
                 rules=rules,
                 initial_bankroll_yen=eff_bankroll,
+                virtual_bankroll_yen=eff_virtual,
                 period_name=eff_period_name,
                 start_date=start_date,
                 end_date=end_date,

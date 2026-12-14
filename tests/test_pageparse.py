@@ -219,6 +219,21 @@ def test_before_info_page_rows(tmp_path, capsys):
         assert (r["source"], r["weather_as_of"]) == ("page", "10:45現在")
 
 
+def test_beforeinfo_rows_matches_pageparse_output(tmp_path, capsys):
+    """公開の beforeinfo_rows はパーサーの結果から pageparse の出力と同じ行を作る。"""
+    from boatev.parse_pages import decode_page, parse_beforeinfo_page
+
+    cfg = make_cfg(tmp_path)
+    p = place_page(cfg, "beforeinfo", D1, 3)
+    code, _ = run(cfg, capsys)
+    assert code == 0
+    bp = parse_beforeinfo_page(decode_page(p.read_bytes()), D1, JCD, 3)
+    got = pageparse.beforeinfo_rows(bp)
+    assert got == rows(cfg, "before_info")
+    assert all(set(r) == set(SCHEMAS["before_info"].names) for r in got)
+    assert {r["source"] for r in got} == {"page"}
+
+
 def test_k_proxy_rows():
     races_by_id = {rid(D1, 1): race(D1, 1, weather="雨", wind_dir="南東", wind_speed=4, wave=6)}
     got = k_proxy_rows([result(D1, 1, 1, 6.71), result(D1, 1, 2, 6.8)], races_by_id)

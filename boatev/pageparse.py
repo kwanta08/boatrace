@@ -27,7 +27,12 @@ import pyarrow.parquet as pq
 from boatev import parse
 from boatev.config import Config
 from boatev.pages import PAGE_KINDS
-from boatev.parse_pages import decode_page, parse_beforeinfo_page, parse_odds_page
+from boatev.parse_pages import (
+    BeforeInfoPage,
+    decode_page,
+    parse_beforeinfo_page,
+    parse_odds_page,
+)
 from boatev.textnorm import ParseError
 
 EXIT_OK = 0
@@ -271,7 +276,15 @@ def _parse_page(page: _Page, date: dt.date) -> tuple[str, list[dict[str, Any]]]:
             for b, v in sorted(op.odds.items())
         ]
     bp = parse_beforeinfo_page(text, date, page.jcd, page.rno)
-    return bp.race_id, [
+    return bp.race_id, beforeinfo_rows(bp)
+
+
+def beforeinfo_rows(bp: BeforeInfoPage) -> list[dict[str, Any]]:
+    """直前情報ページのパース結果を before_info の行（`source="page"`、艇の並びのまま）にする。
+
+    pageparse と today（締切前の直前情報）で同じ行を作るための共通部品。
+    """
+    return [
         {
             "race_id": bp.race_id,
             "boat": b.boat,

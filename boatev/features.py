@@ -631,6 +631,46 @@ def table_dates(
     ]
 
 
+def history_view(data_dir: Path, date: dt.date) -> tuple[HistoryView, list[dt.date]]:
+    """date の特徴量に使う履歴（窓 date − HISTORY_DAYS 〜 date − 1 の parse 済み K）。
+
+    run_features と同じ規則で、窓の K の日を古い順に `History(days=HISTORY_DAYS)` に足して
+    `snapshot(date)` を返す（today --prepare 用）。戻り値の 2 つ目は results の行が 1 行以上
+    あった日（古い順。B だけを parse した日は results が 0 行なので数えない）。
+    窓の日の results・races が片方だけ・読めない・履歴に足せないときは FeatureError。
+    """
+    try:
+        kdays = _KDays(Path(data_dir), before=date)
+    except OSError as e:
+        raise FeatureError(f"data/processed を走査できない: {e}") from e
+    history = History(days=HISTORY_DAYS)
+    with_results: list[dt.date] = []
+    for d in kdays.window(date):
+        try:
+            results_rows, races_rows = kdays.read(d)
+        except _WindowError as e:
+            raise FeatureError(str(e)) from e
+        try:
+            history.add_day(d, results_rows, races_rows)
+        except ValueError as e:
+            raise FeatureError(
+                f"窓の日 {d} の K を履歴に足せない: {e}。boatev parse をやり直す"
+            ) from e
+        if results_rows:
+            with_results.append(d)
+    return history.snapshot(date), with_results
+
+
+def day_inputs(data_dir: Path, date: dt.date) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """date の entries の行（全列）と races の行（build_day が使う列）。
+
+    run_features が build_day に渡すのと同じ読み方。ファイルが無ければ FileNotFoundError。
+    """
+    entries = _read_rows(Path(data_dir), "entries", date)
+    races = _read_rows(Path(data_dir), "races", date, _RACES_DAY_COLUMNS)
+    return entries, races
+
+
 STALE_REASON = "features が無いか古い。boatev features を実行する"
 
 

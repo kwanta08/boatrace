@@ -8,6 +8,7 @@ report_writer にはテスト内軽量スタブを渡し、W1（boatev/backtest.
 from __future__ import annotations
 
 import contextlib
+import csv
 import dataclasses
 import datetime as dt
 import io
@@ -48,6 +49,8 @@ SYNTH_TEST_DAYS: tuple[dt.date, ...] = (
     dt.date(2025, 7, 1),
     dt.date(2025, 7, 2),
 )
+# テスト期間の実行で必須の上限なし戦略（ゲート 1 判定用）の初期の仮想資金
+VIRTUAL_BANKROLL: int = 100_000
 
 # 25% 控除が厳密に成り立つ 1 小数位オッズ組: Σ (1 / o_i) = 2/3 + 1/5 + 1/6 + 3/10 = 4/3 = 1 / 0.75
 EXACT_25PCT_ODDS: tuple[float, ...] = (1.5, 5.0, 6.0, 10.0, 10.0, 10.0)
@@ -230,7 +233,7 @@ def test_public_constants_and_frozen_dataclasses(tmp_path: Path) -> None:
     assert backtest.FINAL_SNAPSHOT == "final"
     assert backtest.WIN_BET_TYPE == "win"
     assert backtest.GATE1_RECORD_FILE == "gate1_judgment.json"
-    assert backtest.GATE1_FORMAT == "boatev.gate1/1"
+    assert backtest.GATE1_FORMAT == "boatev.gate1/2"
     assert backtest.GATE1_MIN_RETURN_RATE == 1.05
     assert backtest.GATE1_MIN_BET_COUNT == 1_000
     assert backtest.GATE1_MIN_CI_LOWER == 0.95
@@ -249,11 +252,14 @@ def test_public_constants_and_frozen_dataclasses(tmp_path: Path) -> None:
         ("50.0+", 50.0, None),
     )
 
+    assert backtest.STRATEGY_MODEL_BLEND_UNCAPPED == "model_blend_uncapped"
+    assert backtest.STRATEGY_GATE1 == "model_blend_uncapped"
     assert backtest.STRATEGY_MODEL_BLEND == "model_blend"
     assert backtest.STRATEGY_FLAT_ALL == "flat_all"
     assert backtest.STRATEGY_BOAT1 == "boat1"
     assert backtest.STRATEGY_MARKET_Q == "market_q"
     assert backtest.STRATEGY_ORDER == (
+        "model_blend_uncapped",
         "model_blend",
         "flat_all",
         "boat1",
@@ -379,11 +385,13 @@ def test_public_constants_and_frozen_dataclasses(tmp_path: Path) -> None:
                 "monthly",
                 "odds_bands",
                 "bets",
+                "skip_counts",
+                "last_bet_date",
             ),
         ),
         (
             backtest.Gate1Result,
-            ("passed", "verdict", "checks", "thresholds", "actuals"),
+            ("strategy", "passed", "verdict", "checks", "thresholds", "actuals"),
         ),
         (
             backtest.BacktestResult,
@@ -393,6 +401,7 @@ def test_public_constants_and_frozen_dataclasses(tmp_path: Path) -> None:
                 "end_date",
                 "executed_at",
                 "initial_bankroll_yen",
+                "virtual_bankroll_yen",
                 "model_sha256",
                 "temperature",
                 "alpha",
@@ -1979,6 +1988,7 @@ def test_gate1_confirm_required_and_execute_once(
         cfg,
         period_name="test",
         confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
         out_dir=alt_out,
         bootstrap_seed=42,
         report_writer=lambda res, out: results_seen.append(res),
@@ -2011,6 +2021,7 @@ def test_gate1_confirm_required_and_execute_once(
         cfg,
         period_name="test",
         confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
         out_dir=tmp_path / "another_out",
         report_writer=lambda res, out: results_seen.append(res),
     )
@@ -2040,6 +2051,7 @@ def test_gate1_rejects_non_default_bootstrap_resamples(
             cfg,
             period_name="test",
             confirm_gate1=True,
+            virtual_bankroll_yen=VIRTUAL_BANKROLL,
             bootstrap_resamples=n,
             report_writer=writer,
         )
@@ -2066,7 +2078,11 @@ def test_gate1_record_failure_emits_no_result(
     with monkeypatch.context() as mp:
         mp.setattr(backtest, "write_gate1_record_once", deny)
         code = backtest.run_backtest(
-            cfg, period_name="test", confirm_gate1=True, report_writer=writer
+            cfg,
+            period_name="test",
+            confirm_gate1=True,
+            virtual_bankroll_yen=VIRTUAL_BANKROLL,
+            report_writer=writer,
         )
     captured = capsys.readouterr()
     assert code == backtest.EXIT_ERRORS
@@ -2076,7 +2092,13 @@ def test_gate1_record_failure_emits_no_result(
     assert "回収率" not in captured.out
 
     # パッチを外した次の実行は通常どおり記録できる
-    code2 = backtest.run_backtest(cfg, period_name="test", confirm_gate1=True, report_writer=writer)
+    code2 = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        report_writer=writer,
+    )
     capsys.readouterr()
     assert code2 == backtest.EXIT_OK
     assert len(calls) == 1
@@ -2094,13 +2116,23 @@ def test_gate1_writer_failure_keeps_record_and_blocks_rerun(
     def boom(res: Any, out: Path) -> None:
         raise RuntimeError("writer exploded")
 
-    code = backtest.run_backtest(cfg, period_name="test", confirm_gate1=True, report_writer=boom)
+    code = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        report_writer=boom,
+    )
     captured = capsys.readouterr()
     assert code == backtest.EXIT_ERRORS
     assert "判定記録は保存済み" in captured.err
     assert str(rec_path) in captured.err
     assert "writer exploded" in captured.err
-    assert "ゲート 1 判定:" not in captured.out
+    # 記録保存の行（「ゲート 1 判定記録を保存しました」）だけが出て、判定行・サマリ・指標は出ない
+    assert "ゲート 1 判定記録を保存しました" in captured.out
+    assert "ゲート 1 判定（" not in captured.out
+    assert "回収率" not in captured.out
+    assert "バックテスト完了" not in captured.out
     doc = backtest.load_gate1_record(cfg.reports_dir)
     assert doc is not None
     assert doc["judgment"]["verdict"]
@@ -2116,7 +2148,13 @@ def test_gate1_writer_failure_keeps_record_and_blocks_rerun(
         nonlocal called
         called = True
 
-    code2 = backtest.run_backtest(cfg, period_name="test", confirm_gate1=True, report_writer=writer)
+    code2 = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        report_writer=writer,
+    )
     capsys.readouterr()
     assert code2 == backtest.EXIT_ERRORS
     assert opened == []
@@ -2145,11 +2183,20 @@ def test_gate1_o_excl_race_loss_does_not_call_writer(
         called = True
 
     monkeypatch.setattr(backtest, "write_gate1_record_once", racing)
-    code = backtest.run_backtest(cfg, period_name="test", confirm_gate1=True, report_writer=writer)
+    code = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        report_writer=writer,
+    )
     captured = capsys.readouterr()
     assert code == backtest.EXIT_ERRORS
     assert called is False
-    assert "ゲート 1 判定:" not in captured.out
+    # 記録を作れなかったので、判定・サマリ・指標はどれも出ない（記録保存の行も出ない）
+    assert "ゲート 1 判定" not in captured.out
+    assert "回収率" not in captured.out
+    assert "バックテスト完了" not in captured.out
     assert json.loads(rec_path.read_text(encoding="utf-8")) == {"other": "process"}
 
 
@@ -2160,7 +2207,13 @@ def test_gate1_record_reports_match_default_writer_output(
 ) -> None:
     cfg, _ = bt_env
     out = tmp_path / "gate1_default_out"
-    code = backtest.run_backtest(cfg, period_name="test", confirm_gate1=True, out_dir=out)
+    code = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        out_dir=out,
+    )
     capsys.readouterr()
     assert code == backtest.EXIT_OK
     doc = backtest.load_gate1_record(cfg.reports_dir)
@@ -2206,6 +2259,7 @@ def test_gate1_corrupted_record_blocks_before_reading_test_data(
         cfg,
         period_name="test",
         confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
         report_writer=should_not_run,
     )
     capsys.readouterr()
@@ -2292,6 +2346,7 @@ def test_run_backtest_clean_failures(
         cfg,
         period_name="test",
         confirm_gate1=True,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
         report_writer=fail_writer,
     )
     capsys.readouterr()
@@ -2331,3 +2386,539 @@ def test_no_pickle_in_backtest() -> None:
     src = path.read_text(encoding="utf-8").lower()
     assert "pickle" not in src
     assert "joblib" not in src
+
+
+# -------------------------------- 15. ゲート 1 判定の上限外し（s11 W1）
+
+
+def _uncapped_race(
+    race_date: dt.date,
+    rno: int,
+    *,
+    win: bool,
+    hour: int | None = None,
+) -> Any:
+    """1 号艇 p*=0.50・オッズ 3.0（EV 1.5）で買い目が出るレース。win=False は 2 号艇が勝つ。"""
+    return make_race(
+        rid(race_date, rno),
+        race_date,
+        close_time=dt.time(8 + (rno if hour is None else hour) % 14, 0),
+        p_star=(0.50, 0.15, 0.125, 0.075, 0.075, 0.075),
+        odds=(3.0, 5.0, 6.0, 10.0, 10.0, 10.0),
+        winners=(1,) if win else (2,),
+        win_payouts_by_boat={1: 300} if win else {2: 500},
+    )
+
+
+def _sim(races: Sequence[Any], **kwargs: Any) -> Any:
+    params: dict[str, Any] = {
+        "rules": betting.BettingRules(),
+        "initial_bankroll_yen": 50_000,
+        "bootstrap_resamples": 200,
+        "bootstrap_seed": 42,
+    }
+    params.update(kwargs)
+    return backtest.simulate_backtest(races, **params)
+
+
+def test_uncapped_strategy_ignores_monthly_cap_and_daily_stop() -> None:
+    # 2024-07 の 20 日 × 10R = 200 レース。初日（7/1）は全敗（日次損切りに当たる連敗日）、他は全勝。
+    races = []
+    for day in range(20):
+        d = dt.date(2024, 7, 1) + dt.timedelta(days=day)
+        for rno in range(1, 11):
+            races.append(_uncapped_race(d, rno, win=(day != 0)))
+    res = _sim(races)
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+
+    # 上限ありは月 10,000 円で止まる（100 円以上の賭けなので件数 ≤ 100）。日次損切りも効く
+    assert mb.total_stake_yen <= 10_000
+    assert len(mb.bets) <= 100
+    assert mb.skip_counts[betting.SKIP_MONTHLY_BUDGET_EXHAUSTED] > 0
+    assert mb.skip_counts[betting.SKIP_DAILY_STOP_LOSS] == 9  # 初日 1 件目の負けで停止
+    assert sum(1 for b in mb.bets if b.race_date == dt.date(2024, 7, 1)) == 1
+
+    # 上限なしは全 200 件を買い、連敗日（7/1）も 10 件すべて買い続ける
+    assert len(unc.bets) == 200
+    assert unc.bet_count == 200
+    assert sum(1 for b in unc.bets if b.race_date == dt.date(2024, 7, 1)) == 10
+    assert all(b.stake_yen >= 100 for b in unc.bets)
+    assert unc.total_stake_yen > 10_000
+    assert dict(unc.skip_counts) == {
+        betting.SKIP_NO_VALID_RUNNERS: 0,
+        betting.SKIP_NO_QUALIFYING_CANDIDATE: 0,
+        betting.SKIP_BELOW_MIN_UNIT: 0,
+    }
+    # 同じ資金・同じ買い目選別・同じ賭け金計算なので、最初の 1 件は上限ありと同一
+    assert unc.bets[0].boat == mb.bets[0].boat == 1
+    assert unc.bets[0].stake_yen == mb.bets[0].stake_yen == 1_000
+    assert unc.bets[0].kelly_f == mb.bets[0].kelly_f
+    # 仮想資金は払戻で増減し、BetRecord に決済後残高が入る
+    bank = 50_000
+    for b in unc.bets:
+        bank = max(0, bank + b.payout_yen - b.stake_yen)
+        assert b.bankroll_after_yen == bank
+    # 最大ドローダウンは仮想資金ベース（0 でクランプ、率あり）。初日の連敗分が DD になる
+    exp_dd = backtest.compute_max_drawdown(
+        50_000, [b.net_profit_yen for b in unc.bets], clamp_zero=True
+    )
+    assert (unc.max_drawdown_yen, unc.max_drawdown_rate) == exp_dd
+    assert unc.max_drawdown_yen == 50_000 - unc.bets[9].bankroll_after_yen
+    assert unc.max_drawdown_rate is not None and unc.max_drawdown_rate > 0
+
+
+def test_gate1_judged_on_uncapped_strategy() -> None:
+    races = []
+    for day in range(20):
+        d = dt.date(2024, 7, 1) + dt.timedelta(days=day)
+        for rno in range(1, 11):
+            races.append(_uncapped_race(d, rno, win=(rno % 2 == 0)))
+    res = _sim(races, include_gate1=True)
+    assert res.gate1 is not None
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+    assert unc.bet_count != mb.bet_count  # 判定元を取り違えたら検出できる入力
+    assert res.gate1.strategy == "model_blend_uncapped"
+    assert dict(res.gate1.actuals) == {
+        "return_rate": unc.return_rate,
+        "bet_count": unc.bet_count,
+        "ci_lower": unc.bootstrap_ci.lower,
+    }
+    assert res.gate1 == backtest.evaluate_gate1(unc)
+    # valid（include_gate1 既定）は判定しない
+    assert _sim(races).gate1 is None
+
+
+def test_gate1_passes_when_only_capped_lacks_bets() -> None:
+    # 2024-07-01 から 100 日 × 12R = 1,200 レース、偶数 R だけ的中（回収率 1.5 倍前後）
+    races = []
+    for day in range(100):
+        d = dt.date(2024, 7, 1) + dt.timedelta(days=day)
+        for rno in range(1, 13):
+            races.append(_uncapped_race(d, rno, win=(rno % 2 == 0)))
+    res = _sim(races, include_gate1=True, period_name="test")
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+
+    assert mb.bet_count < backtest.GATE1_MIN_BET_COUNT
+    assert backtest.evaluate_gate1(mb).passed is False  # 上限ありで判定すると件数不足で FAIL
+    assert unc.bet_count >= backtest.GATE1_MIN_BET_COUNT
+    assert unc.return_rate is not None and unc.return_rate >= backtest.GATE1_MIN_RETURN_RATE
+    assert unc.bootstrap_ci.lower is not None
+    assert unc.bootstrap_ci.lower >= backtest.GATE1_MIN_CI_LOWER
+    assert res.gate1 is not None
+    assert res.gate1.strategy == "model_blend_uncapped"
+    assert res.gate1.passed is True
+    assert res.gate1.verdict == "PASS"
+
+
+def test_virtual_bankroll_sets_uncapped_initial_bankroll() -> None:
+    d = dt.date(2024, 7, 1)
+    races = [_uncapped_race(d, 1, win=True), _uncapped_race(d, 2, win=False)]
+
+    res = _sim(races, initial_bankroll_yen=10_000, virtual_bankroll_yen=100_000)
+    assert res.initial_bankroll_yen == 10_000
+    assert res.virtual_bankroll_yen == 100_000
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+    # 上限なし: 資金 100,000 円の 2% = 2,000 円、ケリー 6,250 円 → 1 点上限 1,000 円
+    assert unc.bets[0].stake_yen == 1_000
+    assert unc.bets[0].bankroll_after_yen == 100_000 - 1_000 + 3_000
+    # 上限あり: initial_bankroll_yen=10,000 円のまま（2% = 200 円）
+    assert mb.bets[0].stake_yen == 200
+    assert mb.bets[0].bankroll_after_yen == 10_000 - 200 + 600
+
+    # 省略時は initial_bankroll_yen と同じ
+    res_default = _sim(races, initial_bankroll_yen=10_000)
+    assert res_default.virtual_bankroll_yen == 10_000
+    assert res_default.strategies["model_blend_uncapped"].bets[0].stake_yen == 200
+
+    with pytest.raises(ValueError):
+        _sim(races, virtual_bankroll_yen=-1)
+
+
+def test_gate1_record_has_reference_capped_metrics(
+    bt_env: tuple[Config, dict[str, Any]],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    cfg, _ = bt_env
+    seen: list[Any] = []
+    code = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        initial_bankroll_yen=10_000,
+        virtual_bankroll_yen=VIRTUAL_BANKROLL,
+        report_writer=lambda res, out: seen.append(res),
+    )
+    out = capsys.readouterr().out
+    assert code == backtest.EXIT_OK
+    (result,) = seen
+    assert result.virtual_bankroll_yen == VIRTUAL_BANKROLL
+    assert result.initial_bankroll_yen == 10_000
+    assert "model_blend_uncapped" in out and "参考" in out
+
+    doc = backtest.load_gate1_record(cfg.reports_dir)
+    assert doc is not None
+    assert doc["format"] == "boatev.gate1/2"
+    assert doc["judgment"]["strategy"] == "model_blend_uncapped"
+    assert doc["budget_limits"] == {"monthly_cap": False, "daily_stop_loss": False}
+    assert doc["config"]["virtual_bankroll_yen"] == VIRTUAL_BANKROLL
+    assert doc["config"]["initial_bankroll_yen"] == 10_000
+    assert doc["config"]["bootstrap_resamples"] == backtest.DEFAULT_BOOTSTRAP_RESAMPLES
+
+    unc = result.strategies["model_blend_uncapped"]
+    mb = result.strategies["model_blend"]
+    for key, st in (("metrics", unc), ("reference_capped", mb)):
+        part = doc[key]
+        assert part["strategy"] == st.name
+        assert part["race_count"] == st.race_count
+        assert part["bet_count"] == st.bet_count
+        assert part["refund_count"] == st.refund_count
+        assert part["total_stake_yen"] == st.total_stake_yen
+        assert part["total_payout_yen"] == st.total_payout_yen
+        assert part["return_rate"] == st.return_rate
+        assert part["max_drawdown_yen"] == st.max_drawdown_yen
+        assert part["bootstrap_ci"] == dataclasses.asdict(st.bootstrap_ci)
+        assert part["skip_counts"] == dict(st.skip_counts)
+        expected_last = None if st.last_bet_date is None else st.last_bet_date.isoformat()
+        assert part["last_bet_date"] == expected_last
+    assert doc["reference_capped"]["used_for_judgment"] is False
+    assert doc["reference_capped"]["budget_limits"] == {
+        "monthly_cap": True,
+        "daily_stop_loss": True,
+    }
+    assert "log_loss" in doc["metrics"]
+    # 判定値は上限なし戦略の指標そのもの
+    assert doc["judgment"]["actuals"] == {
+        "return_rate": unc.return_rate,
+        "bet_count": unc.bet_count,
+        "ci_lower": unc.bootstrap_ci.lower,
+    }
+    assert "参考" in doc["note"] and "model_blend_uncapped" in doc["note"]
+
+
+def test_test_period_requires_virtual_bankroll(
+    bt_env: tuple[Config, dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cfg, _ = bt_env
+
+    def forbid(*a: Any, **k: Any) -> Any:
+        raise AssertionError("仮想資金なしの拒否時は記録・モデル・データを読んではいけない")
+
+    monkeypatch.setattr(backtest, "load_gate1_record", forbid)
+    monkeypatch.setattr(model, "load_fundamental", forbid)
+    monkeypatch.setattr(blend, "load_blend", forbid)
+    opened = _record_opened(monkeypatch)
+    called = False
+
+    def writer(res: Any, out: Path) -> None:
+        nonlocal called
+        called = True
+
+    with pytest.raises(ValueError, match="virtual_bankroll_yen"):
+        backtest.run_backtest(
+            cfg,
+            period_name="test",
+            confirm_gate1=True,
+            virtual_bankroll_yen=None,
+            report_writer=writer,
+        )
+    assert opened == []
+    assert called is False
+    assert not backtest.gate1_record_path(cfg.reports_dir).exists()
+
+    # 負数も記録・モデルを読む前に ValueError
+    with pytest.raises(ValueError, match="virtual_bankroll_yen"):
+        backtest.run_backtest(
+            cfg,
+            period_name="test",
+            confirm_gate1=True,
+            virtual_bankroll_yen=-1,
+            report_writer=writer,
+        )
+    assert opened == []
+    assert called is False
+    assert not backtest.gate1_record_path(cfg.reports_dir).exists()
+
+
+def test_skip_counts_and_last_bet_date_reported(tmp_path: Path) -> None:
+    from boatev import backtest_report
+
+    # 仮想資金 5,000 円: 2% = 100 円で 1 件目を賭けて外れ → 4,900 円（2% = 98 円）。
+    # 以後は 100 円未満で見送りが続き、件数が止まる
+    races = []
+    for day in range(5):
+        d = dt.date(2024, 7, 1) + dt.timedelta(days=day)
+        for rno in range(1, 4):
+            races.append(_uncapped_race(d, rno, win=False))
+    res = _sim(
+        races,
+        initial_bankroll_yen=50_000,
+        virtual_bankroll_yen=5_000,
+        include_gate1=True,
+        period_name="test",
+    )
+    unc = res.strategies["model_blend_uncapped"]
+    assert unc.bet_count == 1
+    assert unc.bets[0].stake_yen == 100
+    assert unc.skip_counts[betting.SKIP_BELOW_MIN_UNIT] == len(races) - 1
+    assert unc.last_bet_date == dt.date(2024, 7, 1)
+    assert set(unc.skip_counts) == {
+        betting.SKIP_NO_VALID_RUNNERS,
+        betting.SKIP_NO_QUALIFYING_CANDIDATE,
+        betting.SKIP_BELOW_MIN_UNIT,
+    }
+    # 上限ありは全理由を数える。定額戦略は買い目選別を通さないので空
+    mb = res.strategies["model_blend"]
+    assert set(mb.skip_counts) == set(betting.SKIP_REASONS)
+    assert sum(mb.skip_counts.values()) + len(mb.bets) == len(races)
+    assert res.strategies["flat_all"].skip_counts == {}
+    assert res.strategies["flat_all"].last_bet_date == dt.date(2024, 7, 5)
+
+    # summary.csv
+    paths = backtest_report.write_reports(res, tmp_path / "out")
+    with paths.summary_csv.open("r", encoding="utf-8", newline="") as f:
+        rows = {r["strategy"]: r for r in csv.DictReader(f)}
+    row = rows["model_blend_uncapped"]
+    assert row["skip_below_min_unit"] == str(len(races) - 1)
+    assert row["skip_no_qualifying_candidate"] == "0"
+    assert row["skip_daily_stop_loss"] == ""  # 上限なしでは起こらない理由は空欄
+    assert row["last_bet_date"] == "2024-07-01"
+    assert row["strategy_initial_bankroll_yen"] == "5000"
+    assert row["virtual_bankroll_yen"] == "5000"
+    assert rows["flat_all"]["skip_below_min_unit"] == ""
+    assert rows["model_blend"]["strategy_initial_bankroll_yen"] == "50000"
+
+    # ゲート 1 記録（判定戦略と参考の両方）
+    payload = backtest._build_gate1_payload(res, {"out_dir": str(tmp_path / "out")})
+    rec = backtest.write_gate1_record_once(tmp_path / "reports", payload)
+    doc = json.loads(rec.read_text(encoding="utf-8"))
+    assert doc["metrics"]["skip_counts"][betting.SKIP_BELOW_MIN_UNIT] == len(races) - 1
+    assert doc["metrics"]["last_bet_date"] == "2024-07-01"
+    assert doc["reference_capped"]["skip_counts"] == dict(mb.skip_counts)
+    assert doc["config"]["virtual_bankroll_yen"] == 5_000
+
+
+def test_uncapped_path_not_exposed_by_betting_or_config(tmp_path: Path) -> None:
+    import inspect
+
+    from boatev.config import ConfigError
+
+    # betting の月 1 万円上限は残る
+    with pytest.raises(ValueError):
+        betting.BettingRules(monthly_yen=10_001)
+    assert betting.MONTHLY_BUDGET_HARD_CAP_YEN == 10_000
+
+    # 設定の月 1 万円上限も残る
+    text = EXAMPLE_CONFIG.read_text(encoding="utf-8")
+    bad_text, n = re.subn(r"(?m)^(\s*monthly_yen:).*$", r"\1 10001", text)
+    assert n == 1
+    bad_cfg = tmp_path / "config.yaml"
+    bad_cfg.write_text(bad_text, encoding="utf-8")
+    with pytest.raises(ConfigError, match="monthly_yen"):
+        load_config(bad_cfg)
+
+    # betting に上限外しの引数・関数が無い（シグネチャは s09 のまま）
+    assert tuple(inspect.signature(betting.decide_bet).parameters) == (
+        "boats",
+        "p_star",
+        "odds",
+        "rules",
+        "state",
+        "race_date",
+        "mask",
+        "bankroll_yen",
+    )
+    assert tuple(inspect.signature(betting.apply_bet).parameters) == (
+        "state",
+        "race_date",
+        "decision",
+        "rules",
+    )
+    assert tuple(inspect.signature(betting.settle_bet).parameters) == (
+        "state",
+        "race_date",
+        "stake_yen",
+        "payout_yen",
+        "rules",
+    )
+    names = [n.lower() for n in dir(betting)]
+    assert not any("uncap" in n or "no_cap" in n or "nocap" in n for n in names)
+    src = (ROOT / "boatev" / "betting.py").read_text(encoding="utf-8").lower()
+    assert "uncapped" not in src
+    # 上限外しの戦略は backtest の中だけにある
+    assert backtest.STRATEGY_GATE1 == backtest.STRATEGY_MODEL_BLEND_UNCAPPED
+
+
+def _status_races() -> list[Any]:
+    """1 号艇が買い目になる 1 日 1 レースの列。返還（F・L・K）・外れ（S）・同着・通常の的中と外れ。
+
+    1 日 1 件・月 7 件で、上限ありでも月 10,000 円と日次損切りが効かない（1 件 1,000 円）。
+    """
+    p_bet = (0.50, 0.15, 0.125, 0.075, 0.075, 0.075)
+    o_bet = (3.0, 5.0, 6.0, 10.0, 10.0, 10.0)
+    specs: list[tuple[tuple[str | None, ...], tuple[int, ...], dict[int, int]]] = [
+        (("F", None, None, None, None, None), (2,), {2: 500}),  # 1 号艇 F → 返還
+        ((None, None, None, None, None, None), (1, 2), {1: 280, 2: 450}),  # 同着 → 的中
+        (("L", None, None, None, None, None), (3,), {3: 600}),  # 1 号艇 L → 返還
+        (("S", None, None, None, None, None), (2,), {2: 500}),  # 1 号艇 S → 外れ
+        (("K", None, None, None, None, None), (2,), {2: 500}),  # 1 号艇 K → 返還
+        ((None, None, None, None, None, None), (1,), {1: 300}),  # 通常の的中
+        ((None, None, None, None, None, None), (4,), {4: 1000}),  # 通常の外れ
+    ]
+    races = []
+    for i, (status, winners, pays) in enumerate(specs):
+        d = dt.date(2024, 7, 1) + dt.timedelta(days=i)
+        races.append(
+            make_race(
+                rid(d, 1),
+                d,
+                boat_status=status,
+                p_star=p_bet,
+                odds=o_bet,
+                winners=winners,
+                win_payouts_by_boat=pays,
+            )
+        )
+    return races
+
+
+def test_uncapped_matches_capped_refund_rules_when_caps_do_not_bind() -> None:
+    races = _status_races()
+    res = _sim(races, initial_bankroll_yen=50_000, virtual_bankroll_yen=50_000)
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+
+    # 上限が効かない入力であること（上限ありの見送りは 0 件）
+    assert sum(mb.skip_counts.values()) == 0
+    assert len(mb.bets) == len(races) == 7
+
+    fields = (
+        "race_id",
+        "boat",
+        "stake_yen",
+        "payout_yen",
+        "net_profit_yen",
+        "is_hit",
+        "is_refund",
+        "bankroll_after_yen",
+        "kelly_f",
+    )
+    assert [tuple(getattr(b, f) for f in fields) for b in unc.bets] == [
+        tuple(getattr(b, f) for f in fields) for b in mb.bets
+    ]
+    for key in ("bet_count", "refund_count", "hit_count", "total_stake_yen", "total_payout_yen"):
+        assert getattr(unc, key) == getattr(mb, key), key
+    assert unc.return_rate == mb.return_rate
+    assert (unc.max_drawdown_yen, unc.max_drawdown_rate) == (
+        mb.max_drawdown_yen,
+        mb.max_drawdown_rate,
+    )
+
+    # 返還規則の中身（F・L・K は返還、S は外れ、同着は 1 号艇の払戻で的中）
+    by_race = {b.race_id[:8]: b for b in unc.bets}
+    for day in ("20240701", "20240703", "20240705"):
+        assert by_race[day].is_refund is True
+        assert by_race[day].payout_yen == by_race[day].stake_yen
+    assert by_race["20240704"].is_refund is False and by_race["20240704"].is_hit is False
+    assert by_race["20240704"].payout_yen == 0
+    tie = by_race["20240702"]
+    assert tie.is_hit is True and tie.payout_yen == tie.stake_yen * 280 // 100
+    assert unc.refund_count == 3
+    assert unc.bet_count == 4
+    assert unc.hit_count == 2
+
+
+def test_uncapped_drawdown_uses_virtual_bankroll() -> None:
+    races = _status_races()
+    res = _sim(races, initial_bankroll_yen=10_000, virtual_bankroll_yen=50_000)
+    unc = res.strategies["model_blend_uncapped"]
+    mb = res.strategies["model_blend"]
+    assert unc.bets[0].stake_yen == 1_000  # 仮想資金 50,000 円の 2%
+    assert mb.bets[0].stake_yen == 200  # 初期資金 10,000 円の 2%
+
+    unc_pnls = [b.net_profit_yen for b in unc.bets]  # 1 日 1 レース 1 件なのでレース損益と同じ
+    expected = backtest.compute_max_drawdown(50_000, unc_pnls, clamp_zero=True)
+    wrong = backtest.compute_max_drawdown(10_000, unc_pnls, clamp_zero=True)
+    assert expected != wrong  # 初期資金を取り違えたら検出できる入力
+    assert unc.max_drawdown_yen > 0
+    assert (unc.max_drawdown_yen, unc.max_drawdown_rate) == expected
+    assert (mb.max_drawdown_yen, mb.max_drawdown_rate) == backtest.compute_max_drawdown(
+        10_000, [b.net_profit_yen for b in mb.bets], clamp_zero=True
+    )
+
+
+@pytest.mark.parametrize("virtual", [0, 4_900, 4_999])
+def test_test_period_rejects_unbettable_virtual_bankroll(
+    bt_env: tuple[Config, dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+    virtual: int,
+) -> None:
+    cfg, _ = bt_env
+
+    def forbid(*a: Any, **k: Any) -> Any:
+        raise AssertionError("賭けられない仮想資金の拒否時は記録・モデル・データを読んではいけない")
+
+    monkeypatch.setattr(backtest, "load_gate1_record", forbid)
+    monkeypatch.setattr(model, "load_fundamental", forbid)
+    monkeypatch.setattr(blend, "load_blend", forbid)
+    opened = _record_opened(monkeypatch)
+    called = False
+
+    def writer(res: Any, out: Path) -> None:
+        nonlocal called
+        called = True
+
+    with pytest.raises(ValueError, match="1 件も賭けられない仮想資金") as exc_info:
+        backtest.run_backtest(
+            cfg,
+            period_name="test",
+            confirm_gate1=True,
+            virtual_bankroll_yen=virtual,
+            report_writer=writer,
+        )
+    assert "5,000 円以上" in str(exc_info.value)  # 既定ルール（2%・100 円単位）の下限の目安
+    assert opened == []
+    assert called is False
+    assert not backtest.gate1_record_path(cfg.reports_dir).exists()
+
+
+def test_test_period_accepts_minimum_bettable_virtual_bankroll(
+    bt_env: tuple[Config, dict[str, Any]],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    cfg, _ = bt_env
+    rules = betting.BettingRules.from_config(cfg)
+    # 境界は betting.compute_stake_yen の 2% 上限と一致する
+    assert betting.compute_stake_yen(0.9, 3.0, 5_000, rules)[0] == 100
+    assert betting.compute_stake_yen(0.9, 3.0, 4_999, rules)[0] == 0
+
+    # valid では 0 を許したまま（記録は作らない）
+    assert (
+        backtest.run_backtest(
+            cfg,
+            period_name="valid",
+            virtual_bankroll_yen=0,
+            bootstrap_resamples=50,
+            report_writer=lambda res, out: None,
+        )
+        == backtest.EXIT_OK
+    )
+    assert not backtest.gate1_record_path(cfg.reports_dir).exists()
+
+    seen: list[Any] = []
+    code = backtest.run_backtest(
+        cfg,
+        period_name="test",
+        confirm_gate1=True,
+        virtual_bankroll_yen=5_000,
+        report_writer=lambda res, out: seen.append(res),
+    )
+    capsys.readouterr()
+    assert code == backtest.EXIT_OK
+    assert len(seen) == 1
+    assert seen[0].virtual_bankroll_yen == 5_000
+    assert backtest.gate1_record_path(cfg.reports_dir).is_file()

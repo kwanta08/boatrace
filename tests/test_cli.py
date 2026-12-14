@@ -44,12 +44,17 @@ IMPLEMENTED = (
     "features",
     "train",
     "backtest",
+    "today",
 )
 
 
-@pytest.mark.parametrize("name", [n for n in NAMES if n not in IMPLEMENTED])
-def test_stub_exit_code(name, capsys):
-    assert main([name]) == 2
+def test_all_commands_implemented(monkeypatch, capsys):
+    """全コマンドが実装済み。スタブの分岐（EXIT_NOT_IMPLEMENTED）は一覧に無いコマンドで残る。"""
+    from boatev import cli
+
+    assert set(cli.IMPLEMENTED_COMMANDS) == set(NAMES) == set(IMPLEMENTED)
+    monkeypatch.setitem(cli.COMMANDS, "stubcmd", "未実装のコマンド（テスト用）")
+    assert main(["stubcmd"]) == cli.EXIT_NOT_IMPLEMENTED == 2
     captured = capsys.readouterr()
     assert "未実装" in captured.err
     assert captured.out == ""
@@ -487,8 +492,8 @@ def recorded_backtest(monkeypatch):
     return calls
 
 
-def test_only_today_remains_stub():
-    assert [n for n in NAMES if n not in IMPLEMENTED] == ["today"]
+def test_no_stub_commands_remain():
+    assert [n for n in NAMES if n not in IMPLEMENTED] == []
 
 
 def test_backtest_help(capsys):
@@ -502,6 +507,7 @@ def test_backtest_help(capsys):
         "--to",
         "--confirm-gate1",
         "--bankroll",
+        "--virtual-bankroll",
         "--bootstrap-n",
         "--seed",
         "--out-dir",
@@ -568,6 +574,8 @@ def test_backtest_passes_all_options(backtest_config, recorded_backtest, tmp_pat
         "--period",
         "test",
         "--confirm-gate1",
+        "--virtual-bankroll",
+        "100000",
         "--seed",
         "99",
         "--config",
@@ -597,6 +605,7 @@ def test_backtest_passes_all_options(backtest_config, recorded_backtest, tmp_pat
     assert c_gate1["confirm_gate1"] is True
     assert c_gate1["bootstrap_resamples"] == 10000
     assert c_gate1["bootstrap_seed"] == 99
+    assert c_gate1["virtual_bankroll_yen"] == 100000
 
 
 @pytest.mark.parametrize("code", [0, 1, 2, 130])
@@ -694,7 +703,16 @@ def test_backtest_rejects_test_with_non_default_bootstrap_n_before_loading_confi
 
     monkeypatch.setattr("boatev.config.load_config", forbid_load_config)
     missing_cfg = tmp_path / "no-such-config.yaml"
-    argv = ["backtest", "--period", "test", "--confirm-gate1", "--bootstrap-n", n]
+    argv = [
+        "backtest",
+        "--period",
+        "test",
+        "--confirm-gate1",
+        "--virtual-bankroll",
+        "100000",
+        "--bootstrap-n",
+        n,
+    ]
     assert main([*argv, "--config", str(missing_cfg)]) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -982,3 +1000,274 @@ def test_backtest_e2e_valid_generates_reports_without_touching_repo_dirs(
 
     repo_after = {n: _tree_state(ROOT / n) for n in ("models", "reports")}
     assert repo_before == repo_after
+
+
+def test_backtest_test_period_requires_virtual_bankroll(
+    tmp_path, monkeypatch, recorded_backtest, no_network, capsys
+):
+    def forbid_load_config(*a, **kw):
+        raise AssertionError("仮想資金なしの拒否時は設定を読んではいけない")
+
+    monkeypatch.setattr("boatev.config.load_config", forbid_load_config)
+    missing_cfg = tmp_path / "no-such-config.yaml"
+    argv = ["backtest", "--period", "test", "--confirm-gate1", "--config", str(missing_cfg)]
+    assert main(argv) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "--virtual-bankroll" in captured.err
+    assert recorded_backtest == []
+
+
+def test_backtest_virtual_bankroll_option(backtest_config, recorded_backtest, no_network):
+    argv_valid = [
+        "backtest",
+        "--virtual-bankroll",
+        "200000",
+        "--config",
+        str(backtest_config),
+    ]
+    assert main(argv_valid) == 6
+    argv_omitted = ["backtest", "--bankroll", "30000", "--config", str(backtest_config)]
+    assert main(argv_omitted) == 6
+    c_valid, c_omitted = recorded_backtest
+    assert c_valid["period_name"] == "valid"
+    assert c_valid["virtual_bankroll_yen"] == 200000
+    # valid・custom で省略すると None を渡し、run_backtest 側で --bankroll と同じになる
+    assert c_omitted["virtual_bankroll_yen"] is None
+    assert c_omitted["initial_bankroll_yen"] == 30000
+
+    for bad in (
+        ["--virtual-bankroll", "-1"],
+        ["--virtual-bankroll=-100"],
+        ["--virtual-bankroll", "x"],
+    ):
+        with pytest.raises(SystemExit) as e:
+            main(["backtest", *bad, "--config", str(backtest_config)])
+        assert e.value.code == 2
+    assert len(recorded_backtest) == 2
+
+
+def test_backtest_test_period_rejects_unbettable_virtual_bankroll(
+    backtest_config, tmp_path, monkeypatch, no_network, capsys
+):
+    from boatev import backtest
+
+    def forbid(*a, **kw):
+        raise AssertionError("賭けられない仮想資金の拒否時は記録を読んではいけない")
+
+    monkeypatch.setattr(backtest, "load_gate1_record", forbid)
+    argv = [
+        "backtest",
+        "--period",
+        "test",
+        "--confirm-gate1",
+        "--virtual-bankroll",
+        "4900",
+        "--config",
+        str(backtest_config),
+    ]
+    assert main(argv) == 2
+    err = capsys.readouterr().err
+    assert "1 件も賭けられない仮想資金" in err
+    assert not (tmp_path / "reports" / "gate1_judgment.json").exists()
+
+
+# ---------------------------------------------------------------- today（s11 W6）
+
+
+@pytest.fixture
+def recorded_today(monkeypatch):
+    """today.run_* の呼び出しを記録する（取得・書き込みはしない）。
+
+    記録の前に本物の run_* のシグネチャに束縛する（today.py 側の引数名・数が変わったら、
+    CLI のテストが落ちる。何でも受ける偽関数だと CLI だけ TypeError になっても緑のまま）。
+    """
+    import inspect
+
+    from boatev import today
+
+    calls: list[tuple[str, tuple, dict]] = []
+
+    def fake(name: str, code: int):
+        sig = inspect.signature(getattr(today, name))
+
+        def f(*args, **kwargs):
+            sig.bind(*args, **kwargs)  # 合わなければ TypeError
+            calls.append((name, args, kwargs))
+            return code
+
+        return f
+
+    for name, code in (
+        ("run_prepare", 11),
+        ("run_race", 12),
+        ("run_record", 13),
+        ("run_status", 14),
+        ("run_settle", 15),
+    ):
+        monkeypatch.setattr(f"boatev.today.{name}", fake(name, code))
+    return calls
+
+
+def test_today_help_lists_modes(capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["today", "--help"])
+    assert e.value.code == 0
+    out = capsys.readouterr().out
+    for opt in ("--prepare", "--race", "--record", "--status", "--settle", "--date", "--config"):
+        assert opt in out
+    assert "JCD R YEN" in out
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        pytest.param([], id="none"),
+        pytest.param(["--prepare", "--status"], id="prepare-status"),
+        pytest.param(["--race", "1", "1", "--settle"], id="race-settle"),
+        pytest.param(["--record", "1", "1", "100", "--race", "1", "1"], id="record-race"),
+    ],
+)
+def test_today_requires_exactly_one_mode(argv, valid_config, recorded_today, no_network):
+    with pytest.raises(SystemExit) as e:
+        main(["today", *argv, "--config", str(valid_config)])
+    assert e.value.code == 2
+    assert recorded_today == []
+
+
+def test_today_prepare_dispatch(valid_config, recorded_today, tmp_path, no_network):
+    assert main(["today", "--prepare", "--config", str(valid_config)]) == 11
+    ((name, args, kwargs),) = recorded_today
+    assert name == "run_prepare"
+    assert args[0].data_dir == tmp_path / "data"
+    assert len(args) == 1 and kwargs == {}
+
+
+def test_today_race_dispatch_and_validation(
+    valid_config, recorded_today, tmp_path, no_network, capsys
+):
+    for jcd in ("1", "01"):
+        assert main(["today", "--race", jcd, "12", "--config", str(valid_config)]) == 12
+    assert [(n, a[1:], k) for n, a, k in recorded_today] == [
+        ("run_race", ("01", 12), {}),
+        ("run_race", ("01", 12), {}),
+    ]
+    assert recorded_today[0][1][0].data_dir == tmp_path / "data"
+    assert main(["today", "--race", "24", "1", "--config", str(valid_config)]) == 12
+    assert recorded_today[-1][1][1:] == ("24", 1)
+    recorded_today.clear()
+    capsys.readouterr()
+    for jcd, rno in (("0", "1"), ("25", "1"), ("x", "1"), ("001", "1"), ("1", "0"), ("1", "13")):
+        assert main(["today", "--race", jcd, rno, "--config", str(valid_config)]) == 2, (jcd, rno)
+        assert "boatev today --race" in capsys.readouterr().err
+    assert recorded_today == []
+    # 設定を読む前に止める（設定が無くても 2、run_race は呼ばれない）
+    assert main(["today", "--race", "25", "1", "--config", str(tmp_path / "none.yaml")]) == 2
+    assert recorded_today == []
+
+
+def test_today_record_and_status_dispatch(
+    valid_config, recorded_today, tmp_path, no_network, capsys
+):
+    cfg = ["--config", str(valid_config)]
+    assert main(["today", "--record", "3", "5", "300", *cfg]) == 13
+    assert main(["today", "--record", "03", "5", "0", "--date", "2026-12-08", *cfg]) == 13
+    assert main(["today", "--status", *cfg]) == 14
+    (n1, a1, k1), (n2, a2, k2), (n3, a3, k3) = recorded_today
+    assert (n1, a1[1:], k1) == ("run_record", ("03", 5, 300), {"date": None})
+    assert (n2, a2[1:], k2) == ("run_record", ("03", 5, 0), {"date": dt.date(2026, 12, 8)})
+    assert type(k2["date"]) is dt.date  # datetime でなく date で渡す
+    assert (n3, a3[1:], k3) == ("run_status", (), {})
+    assert a3[0].data_dir == tmp_path / "data"
+    recorded_today.clear()
+    capsys.readouterr()
+    for bad in (["3", "5", "-100"], ["3", "5", "1.5"], ["3", "5", "x"], ["0", "5", "100"]):
+        assert main(["today", "--record", *bad, *cfg]) == 2, bad
+        assert "boatev today --record" in capsys.readouterr().err
+    assert recorded_today == []
+
+
+def test_today_settle_dispatch(valid_config, recorded_today, no_network):
+    cfg = ["--config", str(valid_config)]
+    assert main(["today", "--settle", *cfg]) == 15
+    assert main(["today", "--settle", "--date", "2026-12-08", *cfg]) == 15
+    (n1, a1, k1), (n2, a2, k2) = recorded_today
+    # 既定（前日）は run_settle が日本時間で決める（CLI は None を渡す）
+    assert (n1, a1[1:], k1) == ("run_settle", (), {"date": None})
+    assert (n2, a2[1:], k2) == ("run_settle", (), {"date": dt.date(2026, 12, 8)})
+    assert type(k2["date"]) is dt.date
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        pytest.param(["--race", "1", "1"], id="race"),
+        pytest.param(["--prepare"], id="prepare"),
+        pytest.param(["--status"], id="status"),
+    ],
+)
+def test_today_date_only_with_record_or_settle(
+    mode, valid_config, recorded_today, no_network, capsys
+):
+    argv = ["today", *mode, "--date", "2026-12-08", "--config", str(valid_config)]
+    assert main(argv) == 2
+    assert "--date は --record・--settle だけ" in capsys.readouterr().err
+    assert recorded_today == []
+
+
+def test_today_config_error_exit_2(tmp_path, recorded_today, no_network, capsys):
+    missing = tmp_path / "none.yaml"
+    for mode in (["--prepare"], ["--race", "1", "1"], ["--record", "1", "1", "0"], ["--status"]):
+        assert main(["today", *mode, "--config", str(missing)]) == 2, mode
+        assert "設定エラー" in capsys.readouterr().err
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("machine: [\n", encoding="utf-8")
+    assert main(["today", "--settle", "--config", str(bad)]) == 2
+    assert "設定エラー" in capsys.readouterr().err
+    assert recorded_today == []
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        pytest.param(["--status", "--force"], id="unknown-option"),
+        pytest.param(["--race", "1", "1", "3"], id="extra-value"),
+        pytest.param(["--status", "extra"], id="positional"),
+        pytest.param(["--race", "1"], id="too-few-values"),
+        pytest.param(["--settle", "--date", "2026/12/08"], id="bad-date"),
+    ],
+)
+def test_today_unknown_args_rejected(argv, valid_config, recorded_today, no_network):
+    with pytest.raises(SystemExit) as e:
+        main(["today", *argv, "--config", str(valid_config)])
+    assert e.value.code == 2
+    assert recorded_today == []
+
+
+def test_today_ctrl_c_exits_130(valid_config, monkeypatch, no_network):
+    def interrupted(*a, **k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("boatev.today.run_status", interrupted)
+    assert main(["today", "--status", "--config", str(valid_config)]) == 130
+
+
+def test_cli_does_not_import_today_at_module_load():
+    """長期取得の beforeinfo の段が新しいプロセスで cli を読むとき、today 系を読み込まない。"""
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, boatev.cli\n"
+        "print(sorted(m for m in ('boatev.today', 'boatev.betslog', 'boatev.backtest', "
+        "'lightgbm') if m in sys.modules))\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=ROOT,
+        timeout=120,
+    ).stdout
+    assert out.strip() == "[]"

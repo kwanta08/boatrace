@@ -8,6 +8,11 @@
 - それ以外：LZH あり＋TXT が読める → 飛ばす / LZH あり＋TXT 無し・読めない → 解凍だけ /
   LZH 無し → 取得して解凍
 
+`pace_edges=True`（today 用）：lzh ロックを取った直後に `lzh_interval_sec` 待ってから始め、
+要求を 1 件でも出したら、どう終わっても（Ctrl-C を除く）最後の応答の後に `lzh_interval_sec`
+待ってからロックを放す。RateLimiter はプロセス内だけなので、両端で待つことで別の起動
+（長期の download など）の要求との間隔もロックをまたいで保つ。
+
 終了コード：0 全部成功 / 1 エラーあり・打ち切り・ロック中 / 2 7z 不在 / 130 Ctrl-C。
 """
 
@@ -22,7 +27,7 @@ from typing import Any
 
 import requests
 
-from boatev.config import Config
+from boatev.config import LZH_INTERVAL_MIN, Config
 from boatev.fetch import FetchBusy, Fetcher, fetch_lock
 from boatev.lzh import (
     KINDS,
@@ -78,8 +83,13 @@ def run_download(
     session: Any = None,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
+    pace_edges: bool = False,
 ) -> int:
-    """start〜end（両端含む、古い順）の B・K を取得・解凍し、終了コードを返す。"""
+    """start〜end（両端含む、古い順）の B・K を取得・解凍し、終了コードを返す。
+
+    pace_edges：ロックを取った直後と（要求を出したときは）放す前に lzh_interval_sec 待つ
+    （起動をまたいだ間隔の保証。モジュールの説明を参照）。既定 False は従来どおり。
+    """
     today = today if today is not None else dt.date.today()
     if start > end:
         raise ValueError(f"start が end より後: {start} > {end}")
@@ -92,10 +102,57 @@ def run_download(
 
     try:
         with fetch_lock(cfg.data_dir, "lzh"):
-            return _run_locked(cfg, start, end, force, today, session, clock, sleep)
+            if not pace_edges:
+                return _run_locked(cfg, start, end, force, today, session, clock, sleep)
+            return _run_paced(cfg, start, end, force, today, session, clock, sleep)
     except FetchBusy as e:
         print(f"取得を始められません: {e}")
         return EXIT_ERRORS
+
+
+class _CountingSession:
+    """session の get の呼び出し数を数える（要求を 1 件でも出したかの判定用）。"""
+
+    def __init__(self, session: Any) -> None:
+        self._session = session
+        self.requests = 0
+
+    def get(self, url: str, **kwargs: Any) -> Any:
+        self.requests += 1
+        return self._session.get(url, **kwargs)
+
+
+def _run_paced(
+    cfg: Config,
+    start: dt.date,
+    end: dt.date,
+    force: bool,
+    today: dt.date,
+    session: Any,
+    clock: Callable[[], float] | None,
+    sleep: Callable[[float], None] | None,
+) -> int:
+    """lzh ロックの中で、両端に lzh_interval_sec の待ちを入れて `_run_locked` を呼ぶ。"""
+    interval = max(cfg.lzh_interval_sec, LZH_INTERVAL_MIN)
+    do_sleep = sleep if sleep is not None else time.sleep
+    counting = _CountingSession(session if session is not None else requests.Session())
+    try:
+        do_sleep(interval)  # 前の保持者の最後の要求から間隔を空ける
+    except KeyboardInterrupt:
+        print("中断した。同じコマンドを再実行すると続きから再開できる（取得済みは飛ばす）")
+        return EXIT_INTERRUPTED
+    code: int | None = None
+    try:
+        code = _run_locked(cfg, start, end, force, today, counting, clock, sleep)
+    finally:
+        # 要求を出したなら、成功・失敗・打ち切り・例外のどれでも次の保持者との間隔を空ける
+        # （Ctrl-C のときだけは待たない）
+        if counting.requests > 0 and code != EXIT_INTERRUPTED:
+            try:
+                do_sleep(interval)
+            except KeyboardInterrupt:
+                code = EXIT_INTERRUPTED
+    return code
 
 
 def _run_locked(

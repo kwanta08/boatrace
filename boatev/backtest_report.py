@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from boatev import backtest
+from boatev import backtest, betting
 
 REPORT_HTML_FILE: str = "report.html"
 SUMMARY_CSV_FILE: str = "summary.csv"
@@ -61,7 +61,11 @@ _SUMMARY_COLUMNS: tuple[str, ...] = (
     "ci_n_resamples",
     "ci_seed",
     "ci_n_races_used",
+    *(f"skip_{reason}" for reason in betting.SKIP_REASONS),
+    "last_bet_date",
+    "strategy_initial_bankroll_yen",
     "initial_bankroll_yen",
+    "virtual_bankroll_yen",
     "ev_min",
     "p_min",
     "odds_max",
@@ -362,7 +366,39 @@ def _provenance_dict(result: backtest.BacktestResult) -> dict[str, Any]:
 # ---------------------------------------------------------------- HTML 生成
 
 
-def _render_gate1_section(gate1: backtest.Gate1Result) -> str:
+def _render_gate1_reference(result: backtest.BacktestResult) -> str:
+    """判定に使わない参考（月 1 万円上限ありの model_blend）の指標を表示する。"""
+    ref_name = backtest.STRATEGY_MODEL_BLEND
+    head = (
+        f"<p>月 1 万円上限ありの <code>{_esc(ref_name)}</code> は参考（判定に使わない）。"
+        "月予算上限・日次損切りで件数が頭打ちになるため、"
+        "判定は上限なしの仮想資金で行う。</p>"
+    )
+    ref = result.strategies.get(ref_name)
+    if ref is None:
+        return head
+    last = "-" if ref.last_bet_date is None else ref.last_bet_date.isoformat()
+    return (
+        head + '<div class="table-wrap"><table>'
+        "<thead><tr><th>参考の戦略</th>"
+        '<th class="num">確定ベット数</th><th class="num">回収率</th>'
+        '<th class="num">回収率 95%CI</th><th class="num">純利益</th>'
+        "<th>最後の賭け</th></tr></thead><tbody><tr>"
+        f"<td><code>{_esc(ref_name)}</code>（参考）</td>"
+        f'<td class="num">{ref.bet_count:,d}</td>'
+        f'<td class="num">{_esc(_fmt_pct(ref.return_rate))}</td>'
+        f'<td class="num">{_esc(_fmt_ci(ref.bootstrap_ci))}</td>'
+        f'<td class="{_pnl_class(ref.net_profit_yen)}">'
+        f"{_esc(_fmt_yen(ref.net_profit_yen, signed=True))}</td>"
+        f"<td>{_esc(last)}</td>"
+        "</tr></tbody></table></div>"
+    )
+
+
+def _render_gate1_section(
+    gate1: backtest.Gate1Result,
+    result: backtest.BacktestResult | None = None,
+) -> str:
     banner_cls = "gate-banner gate-pass" if gate1.passed else "gate-banner gate-fail"
     rows: list[str] = []
 
@@ -397,16 +433,25 @@ def _render_gate1_section(gate1: backtest.Gate1Result) -> str:
             "</tr>"
         )
 
+    judged_note = (
+        f"<p>判定した戦略: <code>{_esc(gate1.strategy)}</code>"
+        "（月予算上限・日次損切りなしの仮想資金"
+        + (f"、初期 {_esc(_fmt_yen(result.virtual_bankroll_yen))}" if result is not None else "")
+        + "）</p>"
+    )
+    reference_html = _render_gate1_reference(result) if result is not None else ""
     return (
         f'<section class="{banner_cls}">'
         '<div class="gate-title">'
         f"ゲート 1（テスト期間一度だけ実行）判定: {_esc(gate1.verdict)}"
         "</div>"
+        f"{judged_note}"
         '<div class="table-wrap"><table>'
         '<thead><tr><th>判定項目</th><th class="num">基準（閾値）</th>'
         '<th class="num">実績（判定値）</th><th>合否</th></tr></thead>'
         f"<tbody>{''.join(rows)}</tbody>"
         "</table></div>"
+        f"{reference_html}"
         "</section>"
     )
 
@@ -427,6 +472,10 @@ def _render_provenance_section(result: backtest.BacktestResult) -> str:
         (
             "初期資金 (initial_bankroll_yen)",
             f"{result.initial_bankroll_yen:,d} 円 ({result.initial_bankroll_yen})",
+        ),
+        (
+            "上限なし戦略の初期の仮想資金 (virtual_bankroll_yen)",
+            f"{result.virtual_bankroll_yen:,d} 円 ({result.virtual_bankroll_yen})",
         ),
         ("最小期待値 (ev_min)", f"{rules.ev_min:g}"),
         ("最小勝率 (p_min)", f"{rules.p_min:g}"),
@@ -464,11 +513,25 @@ def _render_summary_section(
 ) -> str:
     rows: list[str] = []
     for s_name, st in ordered:
-        budget_badge = (
-            '<span class="badge badge-on">あり（EV選別・ケリー・予算上限）</span>'
-            if st.uses_budget_rules
-            else '<span class="badge badge-off">なし（定額ベースライン）</span>'
-        )
+        if s_name == backtest.STRATEGY_MODEL_BLEND_UNCAPPED:
+            budget_badge = (
+                '<span class="badge badge-on">上限なし（EV選別・ケリー・仮想資金。'
+                "月予算上限・日次損切りなし。ゲート 1 判定用）</span>"
+            )
+        elif s_name == backtest.STRATEGY_MODEL_BLEND:
+            budget_badge = (
+                '<span class="badge badge-on">あり（EV選別・ケリー・予算上限）</span>'
+                "<br>参考：月 1 万円上限・日次損切りあり"
+            )
+        elif st.uses_budget_rules:
+            budget_badge = '<span class="badge badge-on">あり（EV選別・ケリー・予算上限）</span>'
+        else:
+            budget_badge = '<span class="badge badge-off">なし（定額ベースライン）</span>'
+        if st.skip_counts:
+            skip_str = " / ".join(f"{k}: {int(v):,d}" for k, v in st.skip_counts.items())
+        else:
+            skip_str = "-"
+        last_str = "-" if st.last_bet_date is None else st.last_bet_date.isoformat()
         ci = st.bootstrap_ci
         rows.append(
             "<tr>"
@@ -487,6 +550,8 @@ def _render_summary_section(
             f'<td class="num">{_esc(_fmt_pct(st.hit_rate))}</td>'
             f'<td class="num">{_esc(_fmt_yen(st.max_drawdown_yen))}</td>'
             f'<td class="num">{_esc(_fmt_pct(st.max_drawdown_rate))}</td>'
+            f"<td>{_esc(skip_str)}</td>"
+            f"<td>{_esc(last_str)}</td>"
             f"<td>{_esc(st.description)}</td>"
             "</tr>"
         )
@@ -509,19 +574,25 @@ def _render_summary_section(
         '<th class="num">総賭け金</th><th class="num">総払戻金</th><th class="num">純利益</th>'
         '<th class="num">回収率</th><th class="num">回収率 95%CI</th><th class="num">的中率</th>'
         '<th class="num">最大ドローダウン（円）</th><th class="num">最大ドローダウン率</th>'
+        "<th>見送り（理由: 件数）</th><th>最後の賭け</th>"
         "<th>定義・説明</th>"
         "</tr></thead>"
         f"<tbody>{''.join(rows)}</tbody>"
         "</table></div>"
         '<ul class="note-list">'
         "<li><strong>比較の公平性注記</strong>: "
-        "全 4 戦略は同一の評価対象レース集合・同一時系列順・同一の実払戻規則"
+        "全戦略は同一の評価対象レース集合・同一時系列順・同一の実払戻規則"
         "（同着 1 着払戻・欠場 K / フライング F / 出遅れ L 返還・スタート後失格 S 外れ）で"
         "算出しています。</li>"
+        "<li><strong>ゲート 1 の判定対象</strong>: "
+        "<code>model_blend_uncapped</code>（月予算上限・日次損切りなしの仮想資金）で判定します。"
+        "月 1 万円上限ありの <code>model_blend</code> は参考（判定に使わない）です。"
+        "両者の p*・買い目選別・分数ケリー・1 点上限は同じです。</li>"
         "<li><strong>資金管理とドローダウン表記</strong>: "
         "<code>model_blend</code> と <code>market_q</code> は"
         "同一の買い目選別・分数ケリー・月間購入上限・日次損切りを適用し、"
-        "最大ドローダウン率（ピーク残高比）を表示します。"
+        "<code>model_blend_uncapped</code> は月間購入上限・日次損切りを外した仮想資金で、"
+        "いずれも最大ドローダウン率（ピーク残高比）を表示します。"
         "<code>flat_all</code> と <code>boat1</code> は資金管理なしの定額購入基準のため"
         "非クランプ累積損益から円額のみ算出し、"
         "最大ドローダウン率およびベットが 0 件の指標は <code>-</code> と表記します。</li>"
@@ -736,7 +807,7 @@ def render_html(result: backtest.BacktestResult) -> str:
         f"単勝バックテスト回収率レポート — {result.period_name} "
         f"({result.start_date.isoformat()}〜{result.end_date.isoformat()})"
     )
-    gate1_html = _render_gate1_section(result.gate1) if result.gate1 is not None else ""
+    gate1_html = _render_gate1_section(result.gate1, result) if result.gate1 is not None else ""
 
     parts = [
         "<!doctype html>",
@@ -810,9 +881,20 @@ def _build_summary_rows(
     ll = result.log_loss
     g1 = result.gate1
     rows: list[dict[str, Any]] = []
+    judged_name = g1.strategy if g1 is not None else backtest.STRATEGY_GATE1
     for s_name, st in ordered:
         ci = st.bootstrap_ci
-        is_primary = s_name == backtest.STRATEGY_MODEL_BLEND
+        is_primary = s_name == judged_name
+        uses_skips = bool(st.skip_counts)
+        skip_cols = {
+            f"skip_{reason}": (st.skip_counts.get(reason) if uses_skips else None)
+            for reason in betting.SKIP_REASONS
+        }
+        strategy_bankroll = (
+            result.virtual_bankroll_yen
+            if s_name == backtest.STRATEGY_MODEL_BLEND_UNCAPPED
+            else result.initial_bankroll_yen
+        )
         rows.append(
             {
                 **prov,
@@ -836,7 +918,11 @@ def _build_summary_rows(
                 "ci_n_resamples": ci.n_resamples,
                 "ci_seed": ci.seed,
                 "ci_n_races_used": ci.n_races_used,
+                **skip_cols,
+                "last_bet_date": st.last_bet_date,
+                "strategy_initial_bankroll_yen": strategy_bankroll,
                 "initial_bankroll_yen": result.initial_bankroll_yen,
+                "virtual_bankroll_yen": result.virtual_bankroll_yen,
                 "ev_min": rules.ev_min,
                 "p_min": rules.p_min,
                 "odds_max": rules.odds_max,

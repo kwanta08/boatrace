@@ -243,6 +243,7 @@ def test_render_html_escapes_xss_and_handles_gate1_variants() -> None:
 
     # Gate 1 バナー: PASS と FAIL の両方を描画確認
     g_pass = backtest.Gate1Result(
+        strategy=backtest.STRATEGY_GATE1,
         passed=True,
         verdict="PASS",
         checks={"return_rate": True, "bet_count": True, "ci_lower": True},
@@ -255,6 +256,7 @@ def test_render_html_escapes_xss_and_handles_gate1_variants() -> None:
     assert "1,000" in html_pass or "1000" in html_pass
 
     g_fail = backtest.Gate1Result(
+        strategy=backtest.STRATEGY_GATE1,
         passed=False,
         verdict="FAIL",
         checks={"return_rate": False, "bet_count": False, "ci_lower": False},
@@ -376,7 +378,7 @@ def test_write_reports_csv_schemas_values_provenance_and_utf8_lf(tmp_path: Path)
         "monthly_yen",
         "daily_stop_fraction",
     } <= set(sum_cols)
-    assert len(sum_rows) == 4
+    assert len(sum_rows) == 5
     assert [r["strategy"] for r in sum_rows] == list(backtest.STRATEGY_ORDER)
 
     for row in sum_rows:
@@ -424,7 +426,7 @@ def test_write_reports_csv_schemas_values_provenance_and_utf8_lf(tmp_path: Path)
         "hit_rate",
     } <= set(mon_cols)
     expected_monthly_count = sum(len(res.strategies[s].monthly) for s in backtest.STRATEGY_ORDER)
-    assert len(mon_rows) == expected_monthly_count == 8  # 4 戦略 × 2 か月 (2024-07, 2024-08)
+    assert len(mon_rows) == expected_monthly_count == 10  # 5 戦略 × 2 か月 (2024-07, 2024-08)
     aug_mb_row = next(
         r for r in mon_rows if r["strategy"] == "model_blend" and r["month"] == "2024-08"
     )
@@ -449,7 +451,7 @@ def test_write_reports_csv_schemas_values_provenance_and_utf8_lf(tmp_path: Path)
         "return_rate",
         "hit_rate",
     } <= set(ob_cols)
-    assert len(ob_rows) == 4 * len(backtest.DEFAULT_ODDS_BANDS) == 24
+    assert len(ob_rows) == 5 * len(backtest.DEFAULT_ODDS_BANDS) == 30
     plus_row = next(r for r in ob_rows if r["strategy"] == "flat_all" and r["band"] == "50.0+")
     assert float(plus_row["lower"]) == pytest.approx(50.0)
     assert plus_row["upper"] == ""
@@ -681,6 +683,7 @@ def test_run_backtest_e2e_generates_html_and_csv_reports(tmp_path: Path) -> None
             cfg,
             period_name="test",
             confirm_gate1=True,
+            virtual_bankroll_yen=100_000,
             out_dir=test_out,
             bootstrap_seed=42,
         )
@@ -724,3 +727,42 @@ def test_render_html_odds_band_intervals_consistent_with_boundary() -> None:
     )
     for band, interval in expected_rows:
         assert f"<td><code>{band}</code></td><td>{interval}</td>" in html_text
+
+
+def test_report_marks_judged_and_reference_strategies(tmp_path: Path) -> None:
+    base = _sample_backtest_result(gate1=None)
+    judged = base.strategies["model_blend_uncapped"]
+    g1 = backtest.evaluate_gate1(judged)
+    assert g1.strategy == "model_blend_uncapped"
+    res = dataclasses.replace(base, gate1=g1, period_name="test")
+
+    html_text = backtest_report.render_html(res)
+    # ゲート 1 節（バナー）に判定戦略名と「参考」の文言・参考の指標がある
+    m = re.search(r'<section class="gate-banner[^"]*">(.*?)</section>', html_text, flags=re.S)
+    assert m is not None
+    gate_html = m.group(1)
+    assert "判定した戦略" in gate_html
+    assert "<code>model_blend_uncapped</code>" in gate_html
+    assert "<code>model_blend</code> は参考（判定に使わない）" in gate_html
+    assert "月 1 万円上限あり" in gate_html
+    mb = res.strategies["model_blend"]
+    assert f'<td class="num">{mb.bet_count:,d}</td>' in gate_html
+    assert backtest_report._fmt_pct(mb.return_rate) in gate_html
+    # 戦略の表で上限なしと分かる
+    assert "上限なし（EV選別・ケリー・仮想資金" in html_text
+    assert "参考：月 1 万円上限・日次損切りあり" in html_text
+    # 明細プレビューは判定戦略
+    assert "投票明細（" in html_text and "<code>model_blend_uncapped</code>）</h2>" in html_text
+
+    paths = backtest_report.write_reports(res, tmp_path / "out")
+    with paths.summary_csv.open("r", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert [r["strategy"] for r in rows] == list(backtest.STRATEGY_ORDER)
+    verdict_rows = [r["strategy"] for r in rows if r["gate1_verdict"] != ""]
+    passed_rows = [r["strategy"] for r in rows if r["gate1_passed"] != ""]
+    assert verdict_rows == passed_rows == ["model_blend_uncapped"]
+    row = rows[0]
+    assert row["gate1_verdict"] == g1.verdict
+    assert _as_bool(row["gate1_passed"]) is g1.passed
+    assert _as_bool(row["uses_budget_rules"]) is False
+    assert _as_bool(rows[1]["uses_budget_rules"]) is True  # model_blend（参考、上限あり）

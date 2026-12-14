@@ -1475,3 +1475,70 @@ def test_stale_days_does_not_open_later_k_days(tmp_path, capsys, monkeypatch):
     kdays = features._KDays(cfg.data_dir, before=R3)
     assert kdays.dates == [R1, R2]
     assert {p.name for p in opened} == {f"{d:%Y%m%d}.parquet" for d in (R1, R2)}
+
+
+# ------------------------------------------------ history_view・day_inputs（today 用）
+
+
+def test_history_view_matches_run_features_history(tmp_path, capsys):
+    """history_view(D) は run_features が D で使う履歴と同じ値を返す（窓の日・値）。"""
+    cfg = make_cfg(tmp_path)
+    world = three_days(cfg)
+    view, k_days = features.history_view(cfg.data_dir, R3)
+    assert view.asof == R3
+    assert k_days == [R1, R2]
+    h = History(days=features.HISTORY_DAYS)
+    for d in (R1, R2):
+        h.add_day(d, world[d]["results"], world[d]["races"])
+    ref = h.snapshot(R3)
+    for e in world[R3]["entries"]:
+        assert view.racer(e["racer_id"], e["boat"]) == ref.racer(e["racer_id"], e["boat"])
+    for b in range(1, 7):
+        for w in (*WINDS, None):
+            assert view.venue(JCD, b, w) == ref.venue(JCD, b, w)
+    # D 自身と D 以降の K は入らない
+    assert features.history_view(cfg.data_dir, R1)[1] == []
+
+
+def test_history_view_excludes_b_only_days_from_k_days(tmp_path):
+    cfg = make_cfg(tmp_path)
+    world = three_days(cfg)
+    b_only = {**world[R2], "results": [], "payouts": []}
+    place_day(cfg, R2, b_only)
+    view, k_days = features.history_view(cfg.data_dir, R3)
+    assert k_days == [R1]
+    assert view.asof == R3
+
+
+def test_history_view_one_sided_or_unreadable_day_is_feature_error(tmp_path):
+    cfg = make_cfg(tmp_path)
+    three_days(cfg)
+    parse._dest(cfg.data_dir, "races", R1).unlink()
+    with pytest.raises(FeatureError, match="片方"):
+        features.history_view(cfg.data_dir, R3)
+    cfg2 = make_cfg(tmp_path / "b")
+    three_days(cfg2)
+    parse._dest(cfg2.data_dir, "results", R2).write_bytes(b"not a parquet file")
+    with pytest.raises(FeatureError, match="読めない"):
+        features.history_view(cfg2.data_dir, R3)
+
+
+def test_history_view_window_limits(tmp_path):
+    cfg = make_cfg(tmp_path)
+    old = R3 - dt.timedelta(days=features.HISTORY_DAYS + 1)
+    edge = R3 - dt.timedelta(days=features.HISTORY_DAYS)
+    for d in (old, edge):
+        place_day(cfg, d, synth_day(d))
+    assert features.history_view(cfg.data_dir, R3)[1] == [edge]
+
+
+def test_day_inputs_reads_entries_and_race_columns(tmp_path):
+    cfg = make_cfg(tmp_path)
+    world = three_days(cfg)
+    entries, races = features.day_inputs(cfg.data_dir, R2)
+    assert entries == read_processed(cfg.data_dir, "entries", start=R2, end=R2).to_pylist()
+    assert len(entries) == len(world[R2]["entries"])
+    assert set(races[0]) == set(features._RACES_DAY_COLUMNS)
+    assert len(races) == len(world[R2]["races"])
+    with pytest.raises(FileNotFoundError):
+        features.day_inputs(cfg.data_dir, R3 + dt.timedelta(days=1))

@@ -1,13 +1,14 @@
 """boatev コマンド。
 
-実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest、
-ほかはスタブ。
+実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest・
+today（IMPLEMENTED_COMMANDS）。
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,18 @@ COMMANDS: dict[str, str] = {
 }
 
 PAGE_COMMANDS = ("odds", "beforeinfo")
+# 実装済みのコマンド（ここに無いコマンドは「未実装」で終了 2）
+IMPLEMENTED_COMMANDS = (
+    "precheck",
+    "download",
+    "parse",
+    "pageparse",
+    "features",
+    "train",
+    "backtest",
+    "today",
+    *PAGE_COMMANDS,
+)
 EXIT_NOT_IMPLEMENTED = 2
 EXIT_USAGE = 2
 DEFAULT_CONFIG = Path("config.yaml")  # 既定はカレントディレクトリの config.yaml
@@ -235,6 +248,16 @@ def _add_backtest_args(p: argparse.ArgumentParser) -> None:
         help="初期資金（円、0 以上。省略時は月間購入上限）",
     )
     p.add_argument(
+        "--virtual-bankroll",
+        type=_non_negative_int,
+        default=None,
+        metavar="INT",
+        help=(
+            "上限なし戦略（ゲート 1 判定用）の初期の仮想資金（円、0 以上）。"
+            "--period test では必須。それ以外で省略時は --bankroll と同じ"
+        ),
+    )
+    p.add_argument(
         "--bootstrap-n",
         type=_positive,
         default=10000,
@@ -285,6 +308,134 @@ def _add_page_args(p: argparse.ArgumentParser) -> None:
     )
 
 
+TODAY_MODES = ("prepare", "race", "record", "status", "settle")
+_TODAY_DATE_MODES = ("record", "settle")  # --date を受けるモード（--prepare・--race は常に当日）
+_TWO_DIGITS = re.compile(r"[0-9]{1,2}")
+
+
+def _add_today_args(p: argparse.ArgumentParser) -> None:
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--prepare",
+        action="store_true",
+        help="朝の準備：当日の番組表を取得し、直前情報以外の特徴量と履歴を用意する",
+    )
+    mode.add_argument(
+        "--race",
+        nargs=2,
+        metavar=("JCD", "R"),
+        help="締切前：直前情報とオッズを 1 回ずつ取得し、p*・EV・賭け金を表示して記録する"
+        "（JCD は 1〜24、R は 1〜12。当日のみ、role=exec のみ）",
+    )
+    mode.add_argument(
+        "--record",
+        nargs=3,
+        metavar=("JCD", "R", "YEN"),
+        help="投票したかと実際の購入額（円、買わなかったら 0）を記録する（自動投票はしない）",
+    )
+    mode.add_argument(
+        "--status", action="store_true", help="当月の予算の消化状況と当日の判定一覧を表示する"
+    )
+    mode.add_argument(
+        "--settle",
+        action="store_true",
+        help="成績で精算し、日次収支と「締切 5 分前オッズ - 確定オッズ」を集計する（既定は前日）",
+    )
+    p.add_argument(
+        "--date",
+        type=_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="--record・--settle の対象日（--record の既定は当日、--settle の既定は前日）",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
+def _today_jcd(s: str) -> str | None:
+    """JCD の "1" も "01" も "01" にする。1〜24 でなければ None。"""
+    if not _TWO_DIGITS.fullmatch(s):
+        return None
+    v = int(s)
+    return f"{v:02d}" if 1 <= v <= 24 else None
+
+
+def _today_rno(s: str) -> int | None:
+    if not _TWO_DIGITS.fullmatch(s):
+        return None
+    v = int(s)
+    return v if 1 <= v <= 12 else None
+
+
+def _today_yen(s: str) -> int | None:
+    if not re.fullmatch(r"[0-9]+", s):
+        return None
+    return int(s)
+
+
+def _today_race_args(values: list[str], mode: str) -> tuple[str, int] | str:
+    """--race・--record の JCD と R を検査する。不正なら利用者向けの文を返す。"""
+    jcd, rno = _today_jcd(values[0]), _today_rno(values[1])
+    if jcd is None:
+        return f"--{mode} の JCD は 1〜24 の整数（1 も 01 も可）: {values[0]!r}"
+    if rno is None:
+        return f"--{mode} の R は 1〜12 の整数: {values[1]!r}"
+    return jcd, rno
+
+
+def _run_today(args: argparse.Namespace) -> int:
+    # 遅延 import：today は lightgbm・backtest などを読む。cli の読み込み（長期取得の
+    # beforeinfo の段など）で読み込まない（plan §9-4）
+    from boatev.config import ConfigError, load_config
+
+    mode = next(m for m in TODAY_MODES if getattr(args, m) not in (None, False))
+    name = f"boatev today --{mode}"
+    if args.date is not None and mode not in _TODAY_DATE_MODES:
+        print(
+            f"{name}: --date は --record・--settle だけで使える（--prepare・--race は常に当日）",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    race: tuple[str, int] | None = None
+    yen: int | None = None
+    if mode in ("race", "record"):
+        values = args.race if mode == "race" else args.record
+        checked = _today_race_args(values, mode)
+        if isinstance(checked, str):
+            print(f"{name}: {checked}", file=sys.stderr)
+            return EXIT_USAGE
+        race = checked
+        if mode == "record":
+            yen = _today_yen(values[2])
+            if yen is None:
+                print(f"{name}: YEN は 0 以上の整数（円）: {values[2]!r}", file=sys.stderr)
+                return EXIT_USAGE
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"{name}: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+
+    from boatev import today
+
+    try:
+        if mode == "prepare":
+            return today.run_prepare(cfg)
+        if mode == "race":
+            assert race is not None
+            return today.run_race(cfg, race[0], race[1])
+        if mode == "record":
+            assert race is not None and yen is not None
+            return today.run_record(cfg, race[0], race[1], yen, date=args.date)
+        if mode == "status":
+            return today.run_status(cfg)
+        return today.run_settle(cfg, date=args.date)
+    except KeyboardInterrupt:
+        print(f"{name}: 中断した", file=sys.stderr)
+        return today.EXIT_INTERRUPTED
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boatev", description="ボートレース単勝の期待値予測")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
@@ -306,6 +457,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_train_args(p)
         elif name == "backtest":
             _add_backtest_args(p)
+        elif name == "today":
+            _add_today_args(p)
     return parser
 
 
@@ -461,6 +614,14 @@ def _run_backtest(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return EXIT_USAGE
+    if period_name == "test" and args.virtual_bankroll is None:
+        print(
+            "boatev backtest: テスト期間（ゲート 1）では --virtual-bankroll"
+            "（上限なし戦略の初期の仮想資金、円）の指定が必須。"
+            "値は検証期間の結果を見て決める",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
 
     try:
         cfg = load_config(args.config)
@@ -481,6 +642,7 @@ def _run_backtest(args: argparse.Namespace) -> int:
             bootstrap_resamples=args.bootstrap_n,
             bootstrap_seed=args.seed,
             out_dir=args.out_dir,
+            virtual_bankroll_yen=args.virtual_bankroll,
         )
     except (backtest.TestPeriodOverlapError, ValueError) as e:
         print(f"boatev backtest: {e}", file=sys.stderr)
@@ -532,17 +694,7 @@ def main(argv: list[str] | None = None) -> int:
     _make_output_lossless()
     parser = build_parser()
     args, unknown = parser.parse_known_args(argv)
-    implemented = (
-        "precheck",
-        "download",
-        "parse",
-        "pageparse",
-        "features",
-        "train",
-        "backtest",
-        *PAGE_COMMANDS,
-    )
-    if args.command in implemented:
+    if args.command in IMPLEMENTED_COMMANDS:
         if unknown:  # 実装済みのコマンドは未知の引数を黙って捨てない
             parser.error(f"unrecognized arguments: {' '.join(unknown)}")
         if args.command == "precheck":
@@ -559,6 +711,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_train(args)
         if args.command == "backtest":
             return _run_backtest(args)
+        if args.command == "today":
+            return _run_today(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

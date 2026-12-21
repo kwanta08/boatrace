@@ -161,6 +161,62 @@ def test_absent_boat_has_no_odds_row(tmp_path, capsys):
     assert absent_boats(read_processed(cfg.data_dir, "odds_win")) == {rid(D1, 3): [4]}
 
 
+def _zero_text(*values: str) -> str:
+    text = ODDS
+    for v in values:
+        text = text.replace(f'<td class="oddsPoint ">{v}</td>', '<td class="oddsPoint ">0.0</td>')
+    assert text != ODDS
+    return text
+
+
+def test_zero_votes_boat_has_no_odds_row(tmp_path, capsys):
+    base = make_cfg(tmp_path / "base")
+    place_page(base, "odds", D1, 3)
+    place_page(base, "beforeinfo", D1, 3)
+    assert run(base, capsys)[0] == 0
+    cfg = make_cfg(tmp_path / "zero")
+    place_page(cfg, "odds", D1, 3, _zero_text("7.7"))
+    place_page(cfg, "beforeinfo", D1, 3)
+    code, out = run(cfg, capsys)
+    assert code == 0
+    got = rows(cfg, "odds_win")
+    assert [r["boat"] for r in got] == [1, 2, 3, 5, 6]
+    assert {r["boat"]: r["odds"] for r in got} == {b: v for b, v in FIX_ODDS.items() if b != 4}
+    assert rows(cfg, "before_info") == rows(base, "before_info")
+    assert rows(cfg, "before_info")
+
+
+def test_zero_votes_count_printed(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_page(cfg, "odds", D1, 3, _zero_text("7.7", "99.9"))
+    place_page(cfg, "odds", D2, 3)
+    code, out = run(cfg, capsys)
+    assert code == 0
+    day1 = next(ln for ln in out.splitlines() if ln.startswith("2026-01-15 書き出し"))
+    day2 = next(ln for ln in out.splitlines() if ln.startswith("2026-01-16 書き出し"))
+    assert day1.endswith(" 単勝 0.0（票数 0、行を作らない） 2 艇")
+    assert day2.endswith("before_info 0（page 0 / k_proxy 0）")
+    assert "/ 単勝 0.0 の艇 2" in out
+
+
+def test_zero_votes_only_page_is_day_error(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_page(cfg, "odds", D1, 3, _zero_text("2.5", "3.4", "10.0", "7.7", "25.3", "99.9"))
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert "数値のオッズが 1 艇も無い" in out
+    assert not out_file(cfg, "odds_win", D1).exists()
+
+
+def test_pageparse_version_is_2(tmp_path, capsys):
+    assert pageparse.PAGEPARSE_VERSION == "2"
+    cfg = make_cfg(tmp_path)
+    place_page(cfg, "odds", D1, 3)
+    assert run(cfg, capsys)[0] == 0
+    assert meta(cfg, "odds_win", D1)[b"boatev.pageparse_version"] == b"2"
+    assert meta(cfg, "before_info", D1)[b"boatev.pageparse_version"] == b"2"
+
+
 def test_odds_not_final_is_error(tmp_path, capsys):
     cfg = make_cfg(tmp_path)
     place_page(cfg, "odds", D1, 3, ODDS.replace("締切時オッズ", "オッズ締切前"))
@@ -384,6 +440,75 @@ def test_canceled_race_good_page_is_kept(tmp_path, capsys):
     place_page(cfg, "odds", D1, 3)
     assert run(cfg, capsys)[0] == 0
     assert len(rows(cfg, "odds_win")) == 6
+
+
+def tabbed(text: str, label: str) -> str:
+    tab = (
+        '<ul class="tab2_tabs"><li class="is-active2"><span class="tab2_inner">'
+        f"1月15日<span>{label}</span></span></li></ul>"
+    )
+    return text.replace("<body>", "<body>" + tab, 1)
+
+
+UNREADABLE_ODDS = ODDS.replace('<p class="tab4_time">締切時オッズ</p>', "")
+UNREADABLE_BEFORE = "<html><title>直前情報</title><body></body></html>"
+
+
+def test_k_unpublished_canceled_day_pages_are_skipped(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_k(
+        cfg,
+        D1,
+        [race(D1, 3), race(D1, 5, canceled=None)],
+        [result(D1, r, b) for r in (3, 5) for b in range(1, 7)],
+    )
+    place_page(cfg, "odds", D1, 3)
+    place_page(cfg, "beforeinfo", D1, 3)
+    place_page(cfg, "odds", D1, 5, tabbed(UNREADABLE_ODDS, "中止"))
+    place_page(cfg, "beforeinfo", D1, 5, tabbed(UNREADABLE_BEFORE, "中止"))
+    code, out = run(cfg, capsys)
+    assert code == 0
+    assert "K 未登録・日付タブが中止のレースのページを飛ばした: odds/20260115/04_05.html" in out
+    assert (
+        "K 未登録・日付タブが中止のレースのページを飛ばした: beforeinfo/20260115/04_05.html" in out
+    )
+    assert "中止レースのページ 2 件" in out
+    assert {r["race_id"] for r in rows(cfg, "odds_win")} == {rid(D1, 3)}
+    assert {r["race_id"] for r in rows(cfg, "before_info")} == {
+        rid(D1, 3)
+    }  # 05 は k_proxy も作らない
+
+
+def test_k_unpublished_not_canceled_tab_is_error(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_k(cfg, D1, [race(D1, 5, canceled=None)], [])
+    place_page(cfg, "odds", D1, 5, tabbed(UNREADABLE_ODDS, "２日目"))
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert "2026-01-15 エラー 1 件" in out
+    assert not out_file(cfg, "odds_win", D1).exists()
+
+
+def test_k_false_canceled_tab_is_error(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_k(cfg, D1, [race(D1, 5, canceled=False)], [])
+    place_page(cfg, "odds", D1, 5, tabbed(UNREADABLE_ODDS, "中止"))
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert "2026-01-15 エラー 1 件" in out
+    assert not out_file(cfg, "odds_win", D1).exists()
+
+
+def test_k_unpublished_undecodable_page_is_day_error(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_k(cfg, D1, [race(D1, 3, canceled=None)], [])
+    p = place_page(cfg, "odds", D1, 3)
+    p.write_bytes(tabbed(ODDS, "中止").encode("cp932", errors="replace"))
+    code, out = run(cfg, capsys)
+    assert code == 1
+    assert "UTF-8 として読めない" in out
+    assert "Traceback" not in out
+    assert not out_file(cfg, "odds_win", D1).exists()
 
 
 # ---------------------------------------------------------------- 走査

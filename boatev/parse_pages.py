@@ -21,9 +21,10 @@ _VOID = frozenset(
     "area base br col embed hr img input link meta param source track wbr".split()
 )  # 閉じタグを持たない要素
 
-WEATHERS = frozenset({"晴", "曇り", "雨", "雪", "霧"})
+WEATHERS = frozenset({"晴", "曇り", "雨", "雪", "霧", "その他", "台風"})
 _DIRS8 = ("北", "北東", "東", "南東", "南", "南西", "西", "北西")
 _ODDS = re.compile(r"^(\d+)\.(\d)$")
+_ODDS_INT = re.compile(r"^[1-9][0-9]{3,}$")  # 1000 倍以上の整数表示（小数点なし）
 _EXH_TIME = re.compile(r"^\d\.\d\d$")
 _TILT = re.compile(r"^-?\d\.\d$")
 _AS_OF = re.compile(r"^(?:\d{1,2}:\d{2}現在|\d{1,2}R時点)$")
@@ -136,6 +137,23 @@ def decode_page(raw: bytes) -> str:
         raise ParseError(f"UTF-8 として読めない: {e}") from e
 
 
+def day_canceled(raw: bytes) -> bool:
+    """日付タブ（ul.tab2_tabs の li.is-active2）がちょうど 1 つで「中止」で終わるとき True。
+
+    UTF-8 で読めない・タブが無い・2 つ以上・DOM を組めない場合は False（例外を出さない）。
+    """
+    try:
+        root = _parse_dom(raw.decode("utf-8"))
+        active = [
+            li for ul in _find(root, "ul", "tab2_tabs") for li in _find(ul, "li", "is-active2")
+        ]
+        if len(active) != 1:
+            return False
+        return re.sub(r"\s+", "", _text(active[0])).endswith("中止")
+    except Exception:
+        return False
+
+
 # ---------------------------------------------------------------- 共通の検査
 
 
@@ -191,9 +209,12 @@ class OddsPage:
     final: bool
     odds: dict[int, float]  # 欠場艇を含まない
     absent: tuple[int, ...]
+    zero_votes: tuple[int, ...] = ()  # 単勝の表示が 0.0（票数 0）の艇。odds・absent には入れない
 
 
-def parse_odds_page(page: str, date: dt.date, jcd: str, rno: int) -> OddsPage:
+def parse_odds_page(
+    page: str, date: dt.date, jcd: str, rno: int, *, accept_zero_votes: bool = False
+) -> OddsPage:
     root = _parse_dom(page)
     _check_title(root, "オッズ(単勝・複勝)")
     race_id = _check_race(root, date, jcd, rno)
@@ -217,6 +238,7 @@ def parse_odds_page(page: str, date: dt.date, jcd: str, rno: int) -> OddsPage:
 
     odds: dict[int, float] = {}
     absent: list[int] = []
+    zero: list[int] = []
     seen: list[int] = []
     for tr in _find(table, "tr"):
         tds = _find(tr, "td")
@@ -234,8 +256,18 @@ def parse_odds_page(page: str, date: dt.date, jcd: str, rno: int) -> OddsPage:
             v = float(val)
             if not math.isfinite(v):  # 桁が多すぎて inf になる
                 raise ParseError(f"{boat} 号艇のオッズが未知の値: {val[:20]!r}…（{len(val)} 文字）")
-            if v < 1.0:
+            if val == "0.0":
+                if not accept_zero_votes:
+                    raise ParseError(f"{boat} 号艇のオッズが 0.0（票数 0 の表示）")
+                zero.append(boat)
+            elif v < 1.0:
                 raise ParseError(f"{boat} 号艇のオッズが 1.0 未満: {val!r}")
+            else:
+                odds[boat] = v
+        elif _ODDS_INT.match(val):
+            v = float(val)
+            if not math.isfinite(v):
+                raise ParseError(f"{boat} 号艇のオッズが未知の値: {val[:20]!r}…（{len(val)} 文字）")
             odds[boat] = v
         elif val == "欠場":
             absent.append(boat)
@@ -243,7 +275,9 @@ def parse_odds_page(page: str, date: dt.date, jcd: str, rno: int) -> OddsPage:
             raise ParseError(f"{boat} 号艇のオッズが未知の値: {val!r}")
     if sorted(seen) != [1, 2, 3, 4, 5, 6]:
         raise ParseError(f"単勝の表の艇番が 1〜6 を 1 行ずつではない: {seen}")
-    return OddsPage(race_id, final, odds, tuple(sorted(absent)))
+    if zero and not odds:
+        raise ParseError(f"単勝の数値のオッズが 1 艇も無い（0.0 の艇 {sorted(zero)}）")
+    return OddsPage(race_id, final, odds, tuple(sorted(absent)), tuple(sorted(zero)))
 
 
 # ---------------------------------------------------------------- 直前情報
@@ -310,7 +344,7 @@ def _label(unit: _Node, cls: str) -> str:
 
 def _parse_weather(
     root: _Node,
-) -> tuple[str | None, str, int | None, int | None, str]:
+) -> tuple[str | None, str | None, int | None, int | None, str]:
     titles = _find(root, "p", "weather1_title")
     if len(titles) != 1:
         raise ParseError(f"weather1_title が {len(titles)} 個（1 個のはず）")
@@ -341,8 +375,20 @@ def _parse_weather(
     speed = _measure("is-wind", "m")
     wave = _measure("is-wave", "cm")
 
-    w_imgs = [p for p in _find(_unit(root, "is-windDirection"), "p") if _class_number(p, _WIND_IMG)]
-    d_imgs = [p for p in _find(_unit(root, "is-direction"), "p") if _class_number(p, _DIR_IMG)]
+    wind_ps = _find(_unit(root, "is-windDirection"), "p")
+    w_imgs = [p for p in wind_ps if _class_number(p, _WIND_IMG) is not None]
+    d_imgs = [
+        p for p in _find(_unit(root, "is-direction"), "p") if _class_number(p, _DIR_IMG) is not None
+    ]
+    # is-wind で始まるクラスが 1 つも無い = 風向の画像が空。形の合わない is-windN は空とみなさない
+    w_blank = not any(c.startswith("is-wind") for p in wind_ps for c in p.classes)
+    if w_blank and speed is None:
+        if len(d_imgs) != 1:
+            raise ParseError("風向の画像（is-windN / is-directionN）が 1 つずつではない")
+        d_blank = _class_number(d_imgs[0], _DIR_IMG)
+        if d_blank is None or not 1 <= d_blank <= 16:
+            raise ParseError(f"会場の向きが範囲外: is-direction{d_blank}")
+        return weather_v, None, speed, wave, as_of  # 風向の画像が空（風速も空）
     if len(w_imgs) != 1 or len(d_imgs) != 1:
         raise ParseError("風向の画像（is-windN / is-directionN）が 1 つずつではない")
     w = _class_number(w_imgs[0], _WIND_IMG)
@@ -395,14 +441,26 @@ def parse_beforeinfo_page(page: str, date: dt.date, jcd: str, rno: int) -> Befor
     if len(heads) != 1:
         raise ParseError(f"スタート展示の見出しが {len(heads)} 個（1 個のはず）")
     order: list[int] = []
-    for s in _find(root, "span", "table1_boatImage1Number"):
-        t = _text(s)
+    slots = [
+        (_text(s), any(c.startswith("is-type") for c in s.classes))
+        for s in _find(root, "span", "table1_boatImage1Number")
+    ]
+    # 空きの行（is-typeN が無く文字が空）は、後ろに艇番入りの行が無く、艇番入りが 1 つ以上あり、
+    # 行の総数が 6 以下のときだけ読み飛ばす
+    last_filled = max((i for i, (t, _) in enumerate(slots) if t), default=-1)
+    can_skip = last_filled >= 0 and len(slots) <= 6
+    for i, (t, typed) in enumerate(slots):
+        if can_skip and not t and not typed and i > last_filled:
+            continue
         if not re.fullmatch(r"[1-6]", t):
             raise ParseError(f"スタート展示の艇番が未知の値: {t!r}")
         order.append(int(t))
-    if not order or len(order) > 6 or len(set(order)) != len(order):
+    if not order and any(r[0] is not None for r in rows.values()):
+        course: dict[int, int] = {}  # スタート展示が丸ごと空（展示タイムはある）
+    elif not order or len(order) > 6 or len(set(order)) != len(order):
         raise ParseError(f"スタート展示の並びが不正: {order}")
-    course = {b: i for i, b in enumerate(order, start=1)}
+    else:
+        course = {b: i for i, b in enumerate(order, start=1)}
 
     weather, wind_dir, speed, wave, as_of = _parse_weather(root)
     boats = tuple(

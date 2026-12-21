@@ -488,7 +488,7 @@ def format_check(pc: PageCheck) -> list[str]:
         f"  K なのに odds_win に行あり（数値が残る場合） {d.k_with_row} 艇",
     ]
     lines += [f"    例 {e}" for e in d.k_with_row_examples]
-    lines.append(f"  K でないのに odds_win に行なし {d.notk_no_row} 艇")
+    lines.append(f"  K でないのに odds_win に行なし（単勝 0.0＝票数 0 を含む） {d.notk_no_row} 艇")
     lines += [f"    例 {e}" for e in d.notk_no_row_examples]
     return lines
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-21（s12-parse-k-fix 完了）
+updated: 2026-12-22（s13-pageparse-odds-zero 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -28,7 +28,7 @@ branch: feature/boatev
 | 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 完了（2026-12-09、`s02-download-pagefetch`） |
 | 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`。2026-12-21 `s12-parse-k-fix` で長期データの未対応表記を修正し、全 2,535 日エラー 0・`PARSE_VERSION` "3"） |
-| 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
+| 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定。2026-12-22 `s13-pageparse-odds-zero` で単勝 0.0（票数 0）などの未対応表記を直し、全期間 2,535 日エラー 0・`PAGEPARSE_VERSION` "2"） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
@@ -87,10 +87,10 @@ s04 はフェーズ 5 を実施した。作業記録は `.claude/loop/s04-pagepa
 - 済み：`boatev pageparse [--from] [--to] [--force]`（`boatev/pageparse.py`、パーサーは `boatev/parse_pages.py`）。保存ページ `data/raw/pages/{odds,beforeinfo}/<日>/<jcd>_<rno 2 桁>.html` と parse の出力（results・races）→ `data/processed/odds_win/`・`before_info/<YYYYMMDD>.parquet`（1 日 1 ファイル、ページが無い日の odds_win は 0 行）。読み出しは `boatev.parse.read_processed(data_dir, "odds_win" | "before_info")`。スキーマは `boatev.pageparse.SCHEMAS`（`parse.SCHEMAS` とは別）。手順は `boatev parse` → `boatev pageparse`（逆でも、後で parse すると K の指紋が変わって pageparse がその日をやり直す）。照合レポートは `boatev pageparse --check [--from] [--to]`（`boatev/pagecheck.py`、書き出さない）
 - 飛ばす条件：その日の全ページの中身の sha256・parse の K の指紋（K の sha256 と PARSE_VERSION）・`PAGEPARSE_VERSION` が一致する日。パーサーの出力を変えたら `PAGEPARSE_VERSION` を上げる。終了コード 0 / 1 エラーあり / 2 使い方・設定 / 130。`--check` は表を読めれば 0（不一致があっても 0）、読めなければ 1
 - 列：odds_win = race_id, boat, snapshot（いまは常に `final`。「締切時オッズ」でないページはその日のエラー）, odds, fetched_at（ページファイルの mtime を秒に切り捨て、`timestamp[ms, tz=+09:00]`）。before_info = race_id, boat, exhibition_time, exhibition_course（スタート展示の並び順）, tilt, parts_changed（部品交換のラベルを `,` でつないだ文字列、交換なしは `""`、k_proxy は null）, weather, wind_dir（K と同じ 8 方位＋無風）, wind_speed, wave, source（`page` / `k_proxy`）, weather_as_of（spec に無い列。ページの「水面気象情報」の後ろ：`16:03現在`・`11R時点`、k_proxy は null）。出典はレースごとに 1 つ：直前情報ページがあれば page、無くて results があれば k_proxy（展示タイムは results、気象は races、他は null）
-- 未知の形はその日のエラー（title 違い、レースの食い違い、表の欠け、6 艇そろわない、未知の値、オッズ 1.0 未満）。例外：K で中止（races.canceled=True）のレースのページは飛ばして数える。実データ（44 ページ）に無かった形：オッズの欠場表記（「欠場」と仮定）、票数 0 の艇、中止・存在しないレースのページ、1000 倍以上のオッズ、雪・霧の表示、2R〜11R のページ。長期取得の全期間を pageparse すると止まる日が出うる → そのページを見て parse_pages.py に足し、`PAGEPARSE_VERSION` を上げて再実行
+- 未知の形はその日のエラー（title 違い、レースの食い違い、表の欠け、6 艇そろわない、未知の値、オッズ 1.0 未満）。例外：K で中止（races.canceled=True）のレースのページは飛ばして数える。実データ（44 ページ）に無かった形：オッズの欠場表記（「欠場」と仮定）、票数 0 の艇、中止・存在しないレースのページ、1000 倍以上のオッズ、雪・霧の表示、2R〜11R のページ。長期取得の全期間を pageparse すると止まる日が出うる → そのページを見て parse_pages.py に足し、`PAGEPARSE_VERSION` を上げて再実行 → **2026-12-22 `s13-pageparse-odds-zero` で長期取得の全期間に対応**（単勝 0.0＝票数 0 は行を作らない、1000 倍以上の整数表示、風向の画像が空、スタート展示が丸ごと空・最後の空きの行、天候「その他」「台風」、K 未登録で日付タブが「中止」の場日。s13 節）
 - **ページの気象は同じレースの K ではなく「時点の合う K のレース」の値**：N レースのページ（「(N−1)R時点」）は K の N−1 レース、1R のページ（「HH:MM現在」）は K の最終レース（締切より後）と 4 項目とも 22/22 で一致。風向は `is-wind<W>` と会場の図の向き `is-direction<D>` から 方位 = ((W−D)×22.5°+180°) mod 360（W=17 は無風）で、この比較で 22/22。長期取得後に `--check` の (c1) で確かめ直す
 - フェーズ 6 `features`：(1) 1R の page の気象は締切より後の値（使わない、または K の値に置き換えるなどを決める）(2) k_proxy の気象は「そのレースの時点」の K の値で、締切前に公開される page の値（前のレースの時点）より後の観測。同じレースの k_proxy と page の 4 項目一致は 5/22（`--check` の (c2)）なので、page と k_proxy を混ぜる期間の扱いを決める (3) 展示タイムは page と K が 132/132 で一致（時点ルール 4 の確認）(4) 展示進入・チルト・部品交換は page の期間だけ（k_proxy は null、時点ルール 3）
-- フェーズ 6・8・10：欠場の確実な判別は results.status=K。odds_win の行の有無（`pageparse.absent_boats`、行のあるレースで行の無い艇）は spec の注記どおりの補助で、欠場の実ページが無く未検証。`--check` の (d) が「K なのに odds_win に行がある」艇を数える。単勝オッズ×100 と単勝払戻は 22 中 21 一致、残り 1 件は F の返還で払戻が再計算された（ページ注記「レース開始後の返還欠場等によるオッズの変動は反映されません」）
+- フェーズ 6・8・10：欠場の確実な判別は results.status=K。odds_win の行の有無（`pageparse.absent_boats`、行のあるレースで行の無い艇）は spec の注記どおりの補助で、欠場の実ページが無く未検証。`--check` の (d) が「K なのに odds_win に行がある」艇を数える。単勝オッズ×100 と単勝払戻は 22 中 21 一致、残り 1 件は F の返還で払戻が再計算された（ページ注記「レース開始後の返還欠場等によるオッズの変動は反映されません」）（s13 注記：odds_win の行が無いのは欠場艇だけでなく単勝 0.0（票数 0）の出走艇も。全期間で 0.0 は 8,373 艇・すべて出走、欠場は全件「欠場」表記）
 - フェーズ 11 `today`：`parse_pages.parse_odds_page` は final かどうかを返すだけなので締切前のページにも使える（T-5 の snapshot は today で扱う）。当日取ったページの「現在」は取得時点の気象で、過去ページの「現在」（最終レース）と意味が違う → `--check` の (c1) はその日を合わない扱いにする
 - pyarrow のタイムゾーン：tz="UTC" はこの Windows（tzdata なし）で読み戻せない（ArrowInvalid）。固定オフセット `+09:00` を使う。timestamp の単位 s は Parquet を往復すると ms になる
 - 実データ（2026-12-09）：pageparse 1 回目 10 日書き出し・エラー 0・0.5 秒、2 回目 10 日飛ばし・0.1 秒。odds_win 132 行（22 レース）、before_info 8,778 行（＝ results の行数。内訳は page 132・k_proxy 8,646）
@@ -240,7 +240,7 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
   6. 確定オッズとの差を集計するには、長期取得と同じ手順で `boatev odds --from D --to D` → `boatev pageparse --from D --to D` → `boatev today --settle --date D` を再実行する（settle はページを取りに行かない）
   7. `data/today/`（bets_log・odds_t5・prepared・pages）は取り直せない記録なので消さず、バックアップする
 - **実行PCで最初に確かめること（実データでしか確かめられない点）**：
-  - 締切前のオッズページの形（`tab4_time` の表記、発売直後の 0.0 表示、欠場の出方）と、直前情報の気象の時点表記（「(N−1)R 時点」）
+  - 締切前のオッズページの形（`tab4_time` の表記、発売直後の 0.0 表示、欠場の出方）と、直前情報の気象の時点表記（「(N−1)R 時点」）（s13 注記：確定オッズの 0.0 は票数 0 の表示と判明。today の T-5 の 0.0 は今も「読めない」で終了 1・記録しない。扱いは s13 要判断 2）
   - B(D)・K(D−1) の公開時刻（朝の `--prepare` の時刻を決める）。K(D−1) が朝に未公開で、その日の bets_log も無いと、その K は翌日以降も自動では入らない（`--prepare` の窓の警告と取り込みコマンドで気付ける）
   - 実データの K の特払・不成立・返還の表記（未対応の表記は parse がその日ごとエラーにし、その日の買いは `no_results` のまま精算できない）→ **2026-12-21 `s12-parse-k-fix` で全期間の表記に対応済み**（レース不成立は中止と同じ返還、単勝特払いの扱いは要判断。s12 節）
   - 特徴量の分布の差：当日の気象は K の N−1 レースの値で学習期間の k_prev と意味は揃うが、展示進入・チルト・部品交換は学習期間の大半が null で当日は値が入る（spec 時点ルール 3 の設計上の性質）。実データ学習後に確かめる
@@ -285,7 +285,7 @@ s12 は長期取得（2026-12-21 06:47 完了、B/K 各 2,535 日）の後の全
   2. **特払いの backtest・today での扱い**：特払いはその勝式の的中者がいないときの払戻（2024-07-10 丸亀 1R は 1 着 6 号艇で 2連単・2連複が特払い、複勝の行に 6 号艇が無い）。一般的な規則ではその勝式の購入者全員に 70 円。今の `backtest.resolve_win_payout_yen` と today の精算は payouts の win 行の艇だけを当たりとするので、単勝特払いの 282 レースでは 1 着艇への単勝が 70 円、他の艇は 0 円（実際は 70 円）になる。1 着艇を買っていた反実仮想では的中者がいることになり特払いは起きない（払戻は不明で大きい）。選択肢：(a) 今のまま (b) 単勝特払いのレースは全艇 70 円として精算（`payout_yen == 70` の win 行で判別できる。通常の単勝の最低は 100 円）(c) 評価から除外する
 - **後続への申し送り**：
   - **次に実行するもの（利用者）**：`PARSE_VERSION` を上げたので、既存の before_info・features（10 日分）は次の `boatev pageparse`・`boatev features` で作り直しになる。長期取得の全期間について `boatev pageparse` → `boatev features` → `boatev train` → valid のバックテスト（s10・s11 節の手順）
-  - pageparse：単勝特払いのレース（2024-07-01〜2026-12-09 で 68 件）では、1 着艇の単勝の票数が 0 の可能性がある。オッズページの票数 0・オッズ表示の形は未確認（s04 の「票数 0 の艇」）。`pagecheck._check_odds` は単勝特払い（70 円）のレースを払戻とオッズの不一致に数えうる（診断用）
+  - pageparse：単勝特払いのレース（2024-07-01〜2026-12-09 で 68 件）では、1 着艇の単勝の票数が 0 の可能性がある。オッズページの票数 0・オッズ表示の形は未確認（s04 の「票数 0 の艇」）。`pagecheck._check_odds` は単勝特払い（70 円）のレースを払戻とオッズの不一致に数えうる（診断用）（s13 で確認：68 レースすべて 1 着艇の単勝が 0.0＝票数 0。0.0 は行を作らないので pagecheck (a) では「説明なし」になる）
   - history：レース不成立のレースは「6 走・1 着 0」として入り、場×艇番の 1 着率の分母だけが増える（全期間 56 レース、影響はごく小さい）
   - `boatev/betslog.py:628-631` のコメント「不成立の返還の表記は実データで未確認なので推測で精算しない」は古い（レース不成立は中止と同じ返還の経路に乗る。挙動は正しい）。次に betslog を触るときに直す
   - `schedule.races_from_b_text` は未登録の場を `{"17": []}`（レース 0 件）で返す。当日の B に未登録の場があるときの `today --race`・`odds`・`beforeinfo` の挙動は未確認（取得は完了済み）
@@ -293,6 +293,32 @@ s12 は長期取得（2026-12-21 06:47 完了、B/K 各 2,535 日）の後の全
   - 退避：修正前の parse の出力（4 テーブル × 1,656 日、parse_version "2"、123 MB）を `data/backup/s12-before/processed/` に、全期間 parse のログを `data/backup/s12-parse.log`、差分を `data/backup/s12-diff.txt` に置いた（git 管理外）。不要になったら利用者が消す
   - 全スイートで `tests/test_lzh.py::test_extract_overwrites_same_name_and_returns_it` が `os.replace` の WinError 5 でまれに落ちる（s11 に続き 2 回目。単体では通る、lzh.py は無変更）
   - ブリーフの数の訂正：前回のログの最終行は「対象 2535 日 / 書き出し 1646 / 飛ばし 10 / エラー 879」（ブリーフの 889 は飛ばし 10 を含む）
+
+## s13-pageparse-odds-zero で済んだこと・後続への申し送り（2026-12-22、実行PC）
+
+s13 は s12 の後の全期間 `boatev pageparse` がページ期間（2024-07-01 以降）でほぼ毎日エラーになった件（単勝オッズの表示「0.0」を「1.0 未満」で ParseError）を、利用者が 2026-12-21 に承認した方針で直した。作業記録は `.claude/loop/s13-pageparse-odds-zero/`（`brief.md`・`plan.md`（revision 8）・`review-plan-1〜8.md`・`review-code-W1-1`・`W1-2`・`W2-1`・`W3-1`・`all-1`・`W5-1`・`W5-2`・`all-2`・`W6-1`・`all-3`・`report.md`・`state.md`・`vault-notes.md`）。
+
+- **結果**：全期間 `boatev pageparse`（4 範囲並行、2026-12-21 22:03〜12-22 05:39）→ エラー 3 日（下の W6 の 3 表記）→ W6 の後にその 3 日を再実行 → **2,535 日すべて書き出し・エラー 0**。`data/processed/odds_win/`・`before_info/` とも 2,535 ファイルで全部 `boatev.pageparse_version` "2"。ログは `data/backup/s13-pageparse-r1〜r4.log`・`rerun-<日>.log`（テスト期間のオッズのエラー文の数字は伏せ字）
+- **単勝「0.0」は欠場ではなく票数 0**（承認時の前提の訂正）：全期間の突き合わせで 0.0 の 8,373 艇はすべて出走（status なし 8,267・S 84・F 21・L 1、K 0）、欠場 1,576 艇はすべて「欠場」表記、単勝特払い 68 レースはすべて 1 着艇が 0.0。0.0 のあるレースはオッズページの約 5.5%（最大 5 艇、数値が 1 艇も無いレースは 0）
+- **済み（`boatev/parse_pages.py`・`pageparse.py`・`pagecheck.py`）**：
+  - `parse_odds_page(..., *, accept_zero_votes=False)`・`OddsPage.zero_votes`。pageparse は True で呼び、0.0 の艇の odds_win の行を作らない。日の行に `単勝 0.0（票数 0、行を作らない） N 艇`、集計に合計。today（T-5）は既定の False で従来どおり ParseError（「読めない」で終了 1）。0.0 以外の 1.0 未満・全艇 0.0（0.0 と欠場だけ）はエラー
+  - 単勝の 1000 倍以上は小数なしの整数（`<span class= is-fColor1>1035</span>`、全期間 15 件）→ `^[1-9][0-9]{3,}$` を float（today でも受ける）
+  - 直前情報：風向の画像に `is-wind` クラスが無く風速も空 → `wind_dir=None`（119 レース、すべて `0:00現在` の 1R の形）。スタート展示が丸ごと空で展示タイムあり → 全艇 `exhibition_course=None`（132 レース、大村 2024-11-25〜30・12-07〜11）。展示タイムも空（中止レースの形）は従来どおりエラー → 飛ばし。スタート展示の最後の空きの行（`is-type` 無し・空白だけ、艇番入りの後ろ・6 行以下）は読み飛ばす（1 件）。天候「その他」（`is-weather7`）「台風」（`is-weather5`）は文字列のまま（各 1 件）
+  - `day_canceled(raw)`：日付タブ（`ul.tab2_tabs` の `li.is-active2`）が「中止」で終わるか。pageparse は races の `canceled` が null（K 未登録）のレースのページの ParseError を、タブが中止なら中止レースと同じく飛ばす（2026-05-16 尼崎の 24 ページ。s12 の「K だけ未登録」の場日は開催ごとの中止だった）
+  - `PAGEPARSE_VERSION = "2"`。`absent_boats` の docstring と pagecheck (d) の文言に「単勝 0.0＝票数 0 を含む」
+- **決定（ADR の代わり。理由と却下した案は vault-notes の ADR 0031・0032）**：0.0 は承認済みの表現どおり「行を作らない」（odds=0.0・null の行は `train.align_valid_odds` が TrainDataError、`absent` に入れると today が出走艇を正規化から外す）。未観測の空欄は実物で見た形だけを狭く受ける（評価で 2 回、広く受ける実装が MAJOR になった）。W6 の変更は成功した日の出力を変えない（ログの中止の飛ばしの行で照合）ので版は "2" のまま、エラーの 3 日だけ再実行
+- **要判断（利用者）**：
+  1. **0.0（票数 0）の艇の下流での扱い**：今は行が無いので、そのレースは段階 2 の推定と backtest から `incomplete_odds` で除外（約 5.5%、本命の強いレースに偏る）。spec:84「欠場艇は odds_win が無いことで判別する」は成り立たない。選択肢：(a) 今のまま（推奨）(b) q=0 として含める (c) 0.0 の艇を除いて正規化して含める（(b)(c) は odds_win の表現・train・backtest の変更と版の引き上げ＝全期間の再実行が要る）
+  2. **today（T-5）で 0.0 の艇があったとき**：今は「読めない」で記録しない。選択肢：(a) 今のまま (b) 0.0 の艇を候補から外して判定（推奨、ペーパートレード前の別タスク）
+  3. **Defender の除外設定**（管理者権限・ループ外）：全期間 pageparse は見込み 1〜2 時間に対して 7 時間 35 分。版を上げるたびに同じだけかかる
+- **後続への申し送り**：
+  - **次に実行するもの（利用者）**：`boatev features`（版が変わった before_info を読むので全日が作り直しになる）→ `boatev train` → valid のバックテスト。その前に特払いの精算修正（ループ外の決定）を別タスクで
+  - 全期間 pageparse の所要は Defender 次第（冷えたページの読み込みが毎秒約 10〜12 ファイル、判定のキャッシュは約 3 時間）。重い読み込みと pytest を同時に走らせない。Git Bash の find・ls -l も止まるので、進捗は PowerShell の `[IO.Directory]::EnumerateFiles` で数える
+  - pagecheck (a)：単勝特払いの 68 レースと 1000 倍以上の 1 着艇（小数切り捨て）が「説明なし」に数えられうる。(d) の「K でないのに行なし」には 0.0 の艇が入る（診断用）
+  - 「欠場」表記なのに results が L1 の艇が 2（例 2024-11-08 びわこ 7R の 1 号艇）。行は作られず、train では L は対象艇なのでそのレースは `incomplete_odds` で除外される
+  - 展示タイムがあるのにスタート展示に載っていない艇が 7（スタート展示が 5 行、例 2024-11-10 徳山 12R の 5 号艇は本番 5 コース）。s04 からの既存の挙動で `exhibition_course=None`
+  - 実サンプル：`tests/fixtures/real/pages/` に 10 ファイル（odds 6・beforeinfo 4、すべてテスト期間外）を追加。`tests/test_parse_pages_real.py::test_real_s13_*` 16 件
+  - 退避：書き直し前の page 期間 10 日分（version "1"）を `data/backup/s13-before/processed/` に。不要になったら利用者が消す
 
 ## ループ外（利用者が実行・決定する）
 
@@ -303,6 +329,9 @@ s12 は長期取得（2026-12-21 06:47 完了、B/K 各 2,535 日）の後の全
 - ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
 - ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
-- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）。次は全期間の `boatev pageparse` → `boatev features` → `boatev train` → valid のバックテスト
+- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。次は `boatev features` → `boatev train` → valid のバックテスト（その前に特払いの精算修正）
 - データ未登録の場の当日運用での扱い（s12 要判断 1）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 1
-- 特払いの backtest・today での扱い（s12 要判断 2）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 2
+- 特払いの backtest・today での扱い（s12 要判断 2）：**決定済み（2026-12-21 利用者）**。単勝特払いのレースは全艇 70 円として精算する（s12 の選択肢 (b)）。実装は valid のバックテストの前の別タスク（未実施）
+- 単勝 0.0（票数 0）の艇の下流での扱い（s13 要判断 1）：**未決**。選択肢は「s13-pageparse-odds-zero で済んだこと」の要判断 1
+- today（T-5）で 0.0 の艇があったときの扱い（s13 要判断 2）：**未決**。同 要判断 2
+- Windows Defender の除外設定（s13 要判断 3）：**未決**。同 要判断 3

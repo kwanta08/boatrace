@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from boatev.parse_pages import (
+    day_canceled,
     decode_page,
     parse_beforeinfo_page,
     parse_odds_page,
@@ -234,6 +235,33 @@ def test_rejects_unknown_value():
         before(sub(BEFORE, 'is-type3">3</span>', 'is-type3">1</span>'))
 
 
+def test_beforeinfo_weather_other():
+    assert before(sub(BEFORE, ">曇り<", ">その他<")).weather == "その他"
+    assert before(sub(BEFORE, ">曇り<", ">台風<")).weather == "台風"
+    with pytest.raises(ParseError, match="天候"):
+        before(sub(BEFORE, ">曇り<", ">竜巻<"))
+
+
+def _tabbed(inner: str) -> bytes:
+    tabs = f'<ul class="tab2_tabs">{inner}</ul>'
+    return sub(ODDS, "<body>", "<body>" + tabs).encode("utf-8")
+
+
+def test_day_canceled():
+    active = '<li class="is-active2"><span class="tab2_inner">5月16日<span>{}</span></span></li>'
+    other = '<li class=""><span class="tab2_inner">5月17日<span>中止</span></span></li>'
+    assert day_canceled(_tabbed(active.format("中止") + other)) is True
+    assert day_canceled(_tabbed(active.format("中 止"))) is True
+    assert day_canceled(_tabbed(active.format("２日目") + other)) is False
+    assert day_canceled(_tabbed(other)) is False
+    assert day_canceled(_tabbed(active.format("中止") + active.format("中止"))) is False
+    assert day_canceled(ODDS.encode("utf-8")) is False  # タブ無し
+    assert day_canceled(ODDS.encode("cp932", errors="replace")) is False
+    assert day_canceled(b"\xff\xfe\x00") is False
+    # is-active2 が ul.tab2_tabs の外にあるときは数えない
+    assert day_canceled(sub(ODDS, "<body>", "<body>" + active.format("中止")).encode()) is False
+
+
 def test_weather_blank_is_null_and_nr_as_of():
     page = sub(sub(BEFORE, ">3m<", "><"), "10:45現在", "11R時点")
     p = before(page)
@@ -289,3 +317,185 @@ def test_hostile_input_is_parse_error():
                 f'<td class="oddsPoint ">{"9" * 400}.0</td>',
             )
         )
+
+
+def _odds_with(**cells: str) -> str:
+    page = ODDS
+    base = {
+        1: "2.5",
+        2: "3.4",
+        3: "10.0",
+        4: "7.7",
+        5: "25.3",
+        6: "99.9",
+    }
+    for k, v in cells.items():
+        old = f'<td class="oddsPoint ">{base[int(k[1:])]}</td>'
+        page = sub(page, old, f'<td class="oddsPoint ">{v}</td>')
+    return page
+
+
+def test_odds_zero_votes_accepted():
+    p = parse_odds_page(_odds_with(b4="0.0"), DATE, "04", 3, accept_zero_votes=True)
+    assert p.zero_votes == (4,)
+    assert sorted(p.odds) == [1, 2, 3, 5, 6]
+    assert p.absent == ()
+    p = parse_odds_page(_odds_with(b2="0.0", b5="0.0"), DATE, "04", 3, accept_zero_votes=True)
+    assert p.zero_votes == (2, 5)
+    assert sorted(p.odds) == [1, 3, 4, 6]
+    p = parse_odds_page(_odds_with(b3="欠場", b6="0.0"), DATE, "04", 3, accept_zero_votes=True)
+    assert p.zero_votes == (6,)
+    assert p.absent == (3,)
+    assert sorted(p.odds) == [1, 2, 4, 5]
+    assert odds().zero_votes == ()
+
+
+def test_odds_zero_votes_rejected_by_default():
+    page = _odds_with(b4="0.0")
+    with pytest.raises(ParseError, match="0.0（票数 0 の表示）"):
+        odds(page)
+    with pytest.raises(ParseError, match="0.0（票数 0 の表示）"):
+        parse_odds_page(page, DATE, "04", 3, accept_zero_votes=False)
+
+
+@pytest.mark.parametrize("bad", ["0.5", "0.9", "00.0", "0.00", "-", "", "1.2-1.7", "0.0x"])
+def test_odds_zero_votes_only_exact_0_0(bad):
+    with pytest.raises(ParseError):
+        parse_odds_page(_odds_with(b4=bad), DATE, "04", 3, accept_zero_votes=True)
+
+
+def test_odds_all_zero_is_error():
+    page = _odds_with(b1="0.0", b2="0.0", b3="0.0", b4="0.0", b5="0.0", b6="0.0")
+    with pytest.raises(ParseError, match="1 艇も無い"):
+        parse_odds_page(page, DATE, "04", 3, accept_zero_votes=True)
+    page = _odds_with(b1="0.0", b2="欠場", b3="欠場", b4="0.0", b5="欠場", b6="欠場")
+    with pytest.raises(ParseError, match="1 艇も無い"):
+        parse_odds_page(page, DATE, "04", 3, accept_zero_votes=True)
+    # 欠場だけのレースは従来どおり通す
+    page = _odds_with(b1="欠場", b2="欠場", b3="欠場", b4="欠場", b5="欠場", b6="欠場")
+    p = odds(page)
+    assert p.odds == {} and p.zero_votes == () and len(p.absent) == 6
+
+
+def test_beforeinfo_wind_image_blank():
+    blank = sub(
+        sub(BEFORE, ">3m<", "><"),
+        '<p class="weather1_bodyUnitImage is-wind8"></p>',
+        '<p class="weather1_bodyUnitImage "></p>',
+    )
+    p = before(blank)
+    assert p.wind_dir is None and p.wind_speed is None
+    assert p.weather == "曇り"
+    # 風速があるのに風向の画像が無い
+    with pytest.raises(ParseError, match="風向の画像"):
+        before(sub(BEFORE, "is-wind8", ""))
+    # 風向の画像が 2 個
+    two = sub(
+        BEFORE,
+        '<p class="weather1_bodyUnitImage is-wind8"></p>',
+        '<p class="weather1_bodyUnitImage is-wind8"></p>'
+        '<p class="weather1_bodyUnitImage is-wind7"></p>',
+    )
+    with pytest.raises(ParseError, match="風向の画像"):
+        before(two)
+    # 風速が空でも is-directionN が無ければエラー
+    with pytest.raises(ParseError, match="風向の画像"):
+        before(sub(blank, "is-direction4", ""))
+    # 風速が空でも、形の合わない・範囲外の is-windN は空とみなさない
+    no_speed = sub(BEFORE, ">3m<", "><")
+    for bad in ("is-wind0", "is-wind9999", "is-wind99"):
+        with pytest.raises(ParseError):
+            before(sub(no_speed, "is-wind8", bad))
+    # 風向の画像が空でも会場の向きが範囲外ならエラー
+    for bad_d in ("is-direction99", "is-direction0"):
+        with pytest.raises(ParseError):
+            before(sub(blank, "is-direction4", bad_d))
+
+
+def test_beforeinfo_start_exhibition_blank():
+    page = BEFORE
+    for n in (2, 1, 3, 5, 4, 6):
+        page = sub(
+            page,
+            f'<span class="table1_boatImage1Number is-type{n}">{n}</span>',
+            "",
+        )
+    p = before(page)
+    assert [b.exhibition_course for b in p.boats] == [None] * 6
+    assert [b.exhibition_time for b in p.boats] == [6.70, 6.81, 6.75, 6.77, 6.90, 6.66]
+    assert [b.tilt for b in p.boats] == [-0.5, 0.0, 0.5, 1.0, 1.5, 3.0]
+    assert p.wind_dir == "西"
+    # 展示タイムが 1 艇だけあっても受ける
+    one = page
+    for t in ("6.70", "6.81", "6.75", "6.77", "6.90"):
+        one = sub(one, f'<td rowspan="4">{t}</td>', '<td rowspan="4">&nbsp;</td>')
+    assert [b.exhibition_time for b in before(one).boats] == [None] * 5 + [6.66]
+    # 展示タイムも全艇空（中止レース）なら従来どおりエラー
+    none = one
+    none = sub(none, '<td rowspan="4">6.66</td>', '<td rowspan="4">&nbsp;</td>')
+    with pytest.raises(ParseError, match="スタート展示の並びが不正"):
+        before(none)
+
+
+def test_odds_four_digit_integer():
+    p = odds(_odds_with(b6="1035"))
+    assert p.odds[6] == 1035.0 and isinstance(p.odds[6], float)
+    assert p.odds[1] == 2.5 and p.zero_votes == () and p.absent == ()
+    p = odds(_odds_with(b6="<span class= is-fColor1>1035</span>"))
+    assert p.odds[6] == 1035.0
+    assert odds(_odds_with(b6="12345")).odds[6] == 12345.0
+    # accept_zero_votes に関係なく受ける
+    p = parse_odds_page(_odds_with(b6="1035"), DATE, "04", 3, accept_zero_votes=True)
+    assert p.odds[6] == 1035.0
+    for bad in ("35", "0123", "1,035", "1035.", "1035.25", "9" * 400):
+        with pytest.raises(ParseError):
+            odds(_odds_with(b6=bad))
+    # 既存の値の読み方は不変
+    assert odds(_odds_with(b6="103.5")).odds[6] == 103.5
+    assert odds(_odds_with(b6="欠場")).absent == (6,)
+
+
+def test_beforeinfo_start_exhibition_empty_slot():
+    last = '<span class="table1_boatImage1Number is-type6">6</span>'
+    empty = '<span class="table1_boatImage1Number"> </span>'
+    # 最後の行が空き：読み飛ばして 5 艇に進入 1〜5、並びに無い艇は None
+    p = before(sub(BEFORE, last, empty))
+    assert {b.boat: b.exhibition_course for b in p.boats} == {2: 1, 1: 2, 3: 3, 5: 4, 4: 5, 6: None}
+    # 空きが複数でも後ろに艇番入りが無ければ読み飛ばす
+    two = sub(
+        sub(BEFORE, last, empty),
+        '<span class="table1_boatImage1Number is-type4">4</span>',
+        empty,
+    )
+    assert {b.boat: b.exhibition_course for b in before(two).boats} == {
+        2: 1,
+        1: 2,
+        3: 3,
+        5: 4,
+        4: None,
+        6: None,
+    }
+    # 全行が空き（6 個とも空の span）はエラー
+    allempty = BEFORE
+    for n in (2, 1, 3, 5, 4, 6):
+        allempty = sub(
+            allempty,
+            f'<span class="table1_boatImage1Number is-type{n}">{n}</span>',
+            empty,
+        )
+    with pytest.raises(ParseError, match="スタート展示の艇番"):
+        before(allempty)
+    # 艇番入り 6 個の後ろに空きを足した 7 個はエラー
+    with pytest.raises(ParseError, match="スタート展示の艇番"):
+        before(sub(BEFORE, last, last + empty))
+    # 途中の行が空き（後ろに艇番入りがある）
+    mid = sub(BEFORE, '<span class="table1_boatImage1Number is-type3">3</span>', empty)
+    with pytest.raises(ParseError, match="スタート展示の艇番"):
+        before(mid)
+    # is-typeN があるのに文字が空
+    typed = sub(BEFORE, last, '<span class="table1_boatImage1Number is-type6"> </span>')
+    with pytest.raises(ParseError, match="スタート展示の艇番"):
+        before(typed)
+    # 文字が 1〜6 でない
+    with pytest.raises(ParseError, match="スタート展示の艇番"):
+        before(sub(BEFORE, last, '<span class="table1_boatImage1Number is-type6">7</span>'))

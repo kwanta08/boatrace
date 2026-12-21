@@ -1571,7 +1571,20 @@ def _bad_odds(url, kind, n):
     return None
 
 
-@pytest.mark.parametrize(("handler", "n_calls"), [(_bad_beforeinfo, 1), (_bad_odds, 2)])
+def _zero_odds(url, kind, n):
+    if kind == "odds":
+        from today_helpers import odds_page
+
+        body = odds_page().replace(
+            b'<td class="oddsPoint ">2.5</td>', b'<td class="oddsPoint ">0.0</td>'
+        )
+        return FakeResponse(url, content=body)
+    return None
+
+
+@pytest.mark.parametrize(
+    ("handler", "n_calls"), [(_bad_beforeinfo, 1), (_bad_odds, 2), (_zero_odds, 2)]
+)
 def test_race_parse_error(rw, capsys, lock_spy, handler, n_calls):
     clock = FakeClock()
     events = lock_spy(clock)

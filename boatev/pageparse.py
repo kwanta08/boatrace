@@ -29,6 +29,7 @@ from boatev.config import Config
 from boatev.pages import PAGE_KINDS
 from boatev.parse_pages import (
     BeforeInfoPage,
+    day_canceled,
     decode_page,
     parse_beforeinfo_page,
     parse_odds_page,
@@ -40,7 +41,7 @@ EXIT_ERRORS = 1
 EXIT_INTERRUPTED = 130
 
 # パーサー・組み立ての出力（列・値）を変えたら上げる。指紋に入るので、上げると全日がやり直し
-PAGEPARSE_VERSION = "1"
+PAGEPARSE_VERSION = "2"
 
 JST = dt.timezone(dt.timedelta(hours=9))
 # tz="UTC" はこの Windows（tzdata なし）で読み戻せない。単位 s は Parquet で ms に変わる
@@ -150,8 +151,9 @@ def k_proxy_rows(
 
 
 def absent_boats(odds_win: pa.Table) -> dict[str, list[int]]:
-    """odds_win に行のあるレースごとに、行の無い艇（欠場艇）を返す。欠場の無いレースは含めない。
+    """odds_win に行のあるレースごとに、行の無い艇を返す。行の無い艇の無いレースは含めない。
 
+    行が無いのは欠場艇と単勝 0.0（票数 0）の艇。欠場の確実な判別は results.status=K。
     行が 1 つも無いレースはオッズ自体が無いので含めない。
     """
     boats: dict[str, set[int]] = {}
@@ -257,26 +259,33 @@ def _fetched_at(mtime: float) -> dt.datetime:
     return dt.datetime.fromtimestamp(int(mtime), tz=JST)
 
 
-def _parse_page(page: _Page, date: dt.date) -> tuple[str, list[dict[str, Any]]]:
-    """1 ページを (race_id, 行) にする。形違いは ParseError。"""
+def _parse_page(page: _Page, date: dt.date) -> tuple[str, list[dict[str, Any]], int]:
+    """1 ページを (race_id, 行, 単勝 0.0 の艇数) にする。形違いは ParseError。
+
+    単勝 0.0（票数 0）の艇は行を作らず、艇数だけ返す（直前情報ページは 0）。
+    """
     text = decode_page(page.raw)
     if page.kind == "odds":
-        op = parse_odds_page(text, date, page.jcd, page.rno)
+        op = parse_odds_page(text, date, page.jcd, page.rno, accept_zero_votes=True)
         if not op.final:
             raise ParseError("締切時オッズではない（final 以外の snapshot は扱わない）")
         at = _fetched_at(page.mtime)
-        return op.race_id, [
-            {
-                "race_id": op.race_id,
-                "boat": b,
-                "snapshot": "final",
-                "odds": v,
-                "fetched_at": at,
-            }
-            for b, v in sorted(op.odds.items())
-        ]
+        return (
+            op.race_id,
+            [
+                {
+                    "race_id": op.race_id,
+                    "boat": b,
+                    "snapshot": "final",
+                    "odds": v,
+                    "fetched_at": at,
+                }
+                for b, v in sorted(op.odds.items())
+            ],
+            len(op.zero_votes),
+        )
     bp = parse_beforeinfo_page(text, date, page.jcd, page.rno)
-    return bp.race_id, beforeinfo_rows(bp)
+    return bp.race_id, beforeinfo_rows(bp), 0
 
 
 def beforeinfo_rows(bp: BeforeInfoPage) -> list[dict[str, Any]]:
@@ -319,20 +328,28 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
     results = _read_rows(cfg.data_dir, "results", date)
     races_by_id = {r["race_id"]: r for r in races}
     canceled = {rid for rid, r in races_by_id.items() if r.get("canceled")}
+    unknown = {rid for rid, r in races_by_id.items() if r.get("canceled") is None}
 
     odds_rows: list[dict[str, Any]] = []
     page_rows: list[dict[str, Any]] = []
     page_races: set[str] = set()
     skipped_before: set[str] = set()  # 中止で飛ばした直前情報ページのレース（k_proxy も作らない）
     odds_pages = 0
+    zero_votes = 0
     canceled_skips: list[str] = []
     for page in pages:
         rid = f"{date:%Y%m%d}{page.jcd}{page.rno:02d}"
         try:
-            got_rid, rows = _parse_page(page, date)
+            got_rid, rows, zero_n = _parse_page(page, date)
         except ParseError as e:
             if rid in canceled:
                 canceled_skips.append(f"{page.label}: {e}")
+                if page.kind == "beforeinfo":
+                    skipped_before.add(rid)
+            elif rid in unknown and day_canceled(page.raw):
+                canceled_skips.append(
+                    f"K 未登録・日付タブが中止のレースのページを飛ばした: {page.label}: {e}"
+                )
                 if page.kind == "beforeinfo":
                     skipped_before.add(rid)
             else:
@@ -340,6 +357,7 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
             continue
         if page.kind == "odds":
             odds_pages += 1
+            zero_votes += zero_n
             odds_rows.extend(rows)
         else:
             page_races.add(got_rid)
@@ -370,6 +388,7 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
             "before_info": len(before),
             "page": len(page_rows),
             "k_proxy": len(proxy),
+            "zero_votes": zero_votes,
         },
         canceled_skips,
     )
@@ -395,7 +414,7 @@ def run_pageparse(
         print(f"data/raw/pages・data/processed/results を走査できない: {e}")
         return EXIT_ERRORS
     t0 = time.monotonic()
-    written = skipped = error_days = canceled_total = 0
+    written = skipped = error_days = canceled_total = zero_total = 0
     errors: list[str] = []
     interrupted = False
     try:
@@ -417,12 +436,20 @@ def run_pageparse(
                 continue
             written += 1
             c = res.counts
+            zero_note = (
+                f" 単勝 0.0（票数 0、行を作らない） {c['zero_votes']} 艇" if c["zero_votes"] else ""
+            )
+            zero_total += c["zero_votes"]
             print(
                 f"{day} 書き出し odds_win {c['odds_win']}（ページ {c['odds_pages']}）"
                 f" before_info {c['before_info']}（page {c['page']} / k_proxy {c['k_proxy']}）"
+                f"{zero_note}"
             )
             for line in res.canceled_skips:
-                print(f"  中止レースのページを飛ばした: {line}")
+                if line.startswith("K 未登録"):
+                    print(f"  {line}")
+                else:
+                    print(f"  中止レースのページを飛ばした: {line}")
             canceled_total += len(res.canceled_skips)
     except KeyboardInterrupt:
         interrupted = True
@@ -430,6 +457,7 @@ def run_pageparse(
         f"対象 {len(dates)} 日 / 書き出し {written} / 飛ばし {skipped} / "
         f"エラー {error_days} 日"
         f" / 中止レースのページ {canceled_total} 件"
+        f" / 単勝 0.0 の艇 {zero_total}"
         f"　経過 {time.monotonic() - t0:.1f} 秒"
     )
     if errors:

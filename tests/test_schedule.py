@@ -85,5 +85,8 @@ def test_real_b_races_consecutive_from_1(tmp_path, sevenzip_exe):
         races = races_from_b_text(text)
         assert set(races) == set(venues_from_b_text(text)), lzh
         for jcd, nums in races.items():
+            if not nums:  # 「データ未登録」の場（s12 の b200803）。レースの行が無い
+                assert "いましばらくお待ちください" in text, (lzh, jcd)
+                continue
             assert nums == list(range(1, len(nums) + 1)), (lzh, jcd)
             assert 1 <= len(nums) <= 12, (lzh, jcd)

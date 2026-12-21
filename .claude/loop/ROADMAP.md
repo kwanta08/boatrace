@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14（s11-today 完了）
+updated: 2026-12-21（s12-parse-k-fix 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -27,7 +27,7 @@ branch: feature/boatev
 | 1 | `scaffold`（→ `s01-scaffold-precheck` で実施） | 実装順序 1、前提と制約、システム構成 | ① `py -3.14 -m venv` → requirements-dev.txt で入り、空でないスモークテストと lint が緑 ② `config.yaml` を読む設定ローダ（パス・間隔・閾値・予算。7z パスはハードコードしない）と `boatev <cmd> --help` の CLI 骨格 ③ `.gitignore` が data/ models/ reports/ config.yaml tests/fixtures/real/ .env .venv を除外し、`config.example.yaml` をコミット | low | — | なし | 完了（2026-10-24） |
 | 2 | `download` | 実装順序 2・3、データソース（B/K の LZH） | ① 日付範囲の B/K LZH を 2 秒間隔・直列で取得し data/raw/ に保存、取得済みは飛ばし中断後に再開できる（当日・前日分は再取得） ② 7-Zip を config のパスで subprocess 呼び出しして解凍（7z 不在時は明示エラー） ③ 2 秒間隔の強制をテストで確かめる（HTTP はモック）。合成した小さな B/K をフィクスチャにする。実サイトでの動作確認は数週間分まで | mid | 1 | ネット（LZH 数日〜数週間分） | 完了（2026-12-09、`s02-download-pagefetch`） |
 | 3 | `pagefetch` | 実装順序 2・4、データソース（オッズ・直前情報） | ① 場・日付・R を指定して単勝オッズ・直前情報ページを 3 秒間隔で取得し生 HTML を保存、中断後に続きから再開（HTTP はモックでテスト、3 秒間隔の強制もテスト）② 事前確認スクリプト（過去日付のページを数件取得して保存）を用意し、実行は利用者が実行PCで行う ③ 取得時間の実測は実行PC | mid | 1 | なし（実サイトは実行PCのみ） | 完了（2026-12-09、`s02-download-pagefetch`。取得時間の実測は 1 日 2 場 × 2R の小規模のみ） |
-| 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`） |
+| 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`。2026-12-21 `s12-parse-k-fix` で長期データの未対応表記を修正し、全 2,535 日エラー 0・`PARSE_VERSION` "3"） |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変） |
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
@@ -70,11 +70,11 @@ s03 はフェーズ 4 を実施した。作業記録は `.claude/loop/s03-parse/
 
 - 済み：`boatev parse [--from] [--to] [--force]`（`boatev/parse.py`）。B・K の TXT（無い・読めない日は LZH を lzh ロックを取って 7-Zip で解凍）→ `data/processed/<table>/<YYYYMMDD>.parquet`（races / entries / results / payouts、1 日 1 ファイル）。読み出しは `boatev.parse.read_processed(data_dir, table)` を正とする（`*.parquet` だけ読む。pyarrow のディレクトリ読みでも可）。2026-12-10（s05-features-fix）からキーワード専用の `start`・`end`（ファイル名 `YYYYMMDD.parquet` の日付で両端含む。両端ありは走査せずパスを組む、片方だけは日付名のファイルだけ）と `columns`（スキーマに無い列名は ValueError）で絞れる。引数なしは従来どおり。パーサーは `boatev/textnorm.py`（cp932＋NFKC、`ParseError`）・`boatev/parse_b.py`・`boatev/parse_k.py`。依存に pyarrow==26.0.1（numpy 不要）
 - 飛ばす条件：4 ファイルのメタデータの指紋（B・K の TXT の sha256 と `PARSE_VERSION`）が今の入力と一致する日。パーサーの出力を変えたら `PARSE_VERSION` を上げる（全日やり直し）。終了コード 0 全部成功 / 1 エラーあり / 2 使い方・設定 / 130 Ctrl-C
-- 未知の形はその日のエラー（何も書かず既存の出力を残し、次の日へ）。10 日分の実データには特払・不成立・返還の表記が無かったので、長期取得の全期間を parse すると止まる日が出うる → その日の TXT を見てパーサーに足し、`PARSE_VERSION` を上げて再実行
+- 未知の形はその日のエラー（何も書かず既存の出力を残し、次の日へ）。10 日分の実データには特払・不成立・返還の表記が無かったので、長期取得の全期間を parse すると止まる日が出うる → その日の TXT を見てパーサーに足し、`PARSE_VERSION` を上げて再実行（**2026-12-21 `s12-parse-k-fix` で対応済み**。下の列の決めのうち欠場・中止・L の扱いは s12 節で更新）
 - 列の決め（spec に無いもの）：races に event_name（開催名の全文）・entry_fixed（進入固定）・canceled（K の要約表で中止なら True、K が無ければ null）、results に racer_id・status_code（`F`・`L0`・`K1`・`S2` など）。grade は常に null（B・K に出典が無い → 要判断）。close_time は time32[ms]。st は F なら負（`F0.02` → -0.02）、L で時間があれば正、`L .`・`K .` は null。race_time は秒。finish は 1〜6、F/L/K/S は null（status に 1 文字目）、同着は同じ着順が 2 艇。payouts.bet_type は win / place / exacta / quinella / wide / trifecta / trio、combo は元の表記、同着は同じ券種に複数行
-- フェーズ 5 `pageparse`：before_info の k_proxy は results.exhibition_time と races の気象（weather・wind_dir・wind_speed・wave）から作れる。K の欠場（K0/K1）は results に行があり status=K・展示と進入は null
+- フェーズ 5 `pageparse`：before_info の k_proxy は results.exhibition_time と races の気象（weather・wind_dir・wind_speed・wave）から作れる。K の欠場（K0/K1）は results に行があり status=K・展示と進入は null（s12 で更新：欠場でも K に展示タイムがあれば results には残す。k_proxy は従来どおり status=K なら null）
 - フェーズ 6 `features`：results・payouts・races の気象は K（結果）なので、時点ルール 1・2 に従い前日までの分だけを使う（展示タイムと気象だけは直前情報の代用に使える）。K にだけあるレース（B が無い日など）は races にあり close_time・event_name が null、entries が無い。レースの集合を B 基準にするか決める
-- フェーズ 10 `backtest`：欠場艇への単勝は返還（payouts には出ない、results.status=K で判別）。中止レースは races.canceled=True で results・payouts が無い
+- フェーズ 10 `backtest`：欠場艇への単勝は返還（payouts には出ない、results.status=K で判別）。中止レースは races.canceled=True で results・payouts が無い（s12 で追加：レース不成立も canceled=True で、こちらは results が残り payouts が無い）
 - テストの実サンプル：実行PC の `tests/fixtures/real/lzh/` に k231209（同着・F 2 艇・K0）、b261202・k261202（びわこ全 R 中止）、b261206・k261206（福岡 12R 中止）を追加した（git 管理外）。開発PC に手で持っていけば `tests/test_parse_real.py` が skip されずに走る
 - 合成フィクスチャ `tests/fixtures/parse/*.TXT` は cp932・CRLF のバイト列のまま `.gitattributes`（`-text`）でコミットする（core.autocrlf=true の環境で LF に変わるとテストが落ちる）
 - 並行して pytest を走らせるときは `--basetemp` をプロセスごとに分ける（同じだと消去が衝突して PermissionError）
@@ -242,7 +242,7 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
 - **実行PCで最初に確かめること（実データでしか確かめられない点）**：
   - 締切前のオッズページの形（`tab4_time` の表記、発売直後の 0.0 表示、欠場の出方）と、直前情報の気象の時点表記（「(N−1)R 時点」）
   - B(D)・K(D−1) の公開時刻（朝の `--prepare` の時刻を決める）。K(D−1) が朝に未公開で、その日の bets_log も無いと、その K は翌日以降も自動では入らない（`--prepare` の窓の警告と取り込みコマンドで気付ける）
-  - 実データの K の特払・不成立・返還の表記（未対応の表記は parse がその日ごとエラーにし、その日の買いは `no_results` のまま精算できない）
+  - 実データの K の特払・不成立・返還の表記（未対応の表記は parse がその日ごとエラーにし、その日の買いは `no_results` のまま精算できない）→ **2026-12-21 `s12-parse-k-fix` で全期間の表記に対応済み**（レース不成立は中止と同じ返還、単勝特払いの扱いは要判断。s12 節）
   - 特徴量の分布の差：当日の気象は K の N−1 レースの値で学習期間の k_prev と意味は揃うが、展示進入・チルト・部品交換は学習期間の大半が null で当日は値が入る（spec 時点ルール 3 の設計上の性質）。実データ学習後に確かめる
   - 365 日の窓に開催の無い暦日が元からあれば、毎朝同じ「K 欠け」の警告が出続ける。表示する取り込みコマンドは欠けの最初〜最後の 1 本で、履歴の短い環境では約 1 年分になる（開発PCでは LZH は数週間分まで）
 - **要判断（利用者。ゲート 1・ペーパートレードの評価の前に）**：
@@ -260,6 +260,40 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
   - odds_t5 → bets_log の 2 ファイル書き込みは 1 つの取引ではない（まれに odds_t5 だけ新しい版になる。settle は買い目の艇の T-5 に `bets_log.odds_at_bet` を使うので集計には効かない）
   - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量の追加、ウォークフォワード（いずれも範囲外のまま）
 
+## s12-parse-k-fix で済んだこと・後続への申し送り（2026-12-21、実行PC）
+
+s12 は長期取得（2026-12-21 06:47 完了、B/K 各 2,535 日）の後の全期間 `boatev parse` が 879 日エラー（exit 1）になった件を、利用者が 2026-12-21 に承認した方針で直した。作業記録は `.claude/loop/s12-parse-k-fix/`（`brief.md`・`plan.md`・`review-plan-1〜3.md`・`review-code-W1-1.md`・`W1-2`・`W2-1`・`W3-1`・`review-code-all-1.md`・`diff_processed.py`・`report.md`・`state.md`・`vault-notes.md`）。
+
+- **結果**：全期間 `boatev parse --config config.yaml` → **対象 2,535 日 / 書き出し 2,535 / エラー 0、exit 0**（155 秒）。修正前に出力のあった 1,656 日は races・entries・results・payouts の 4 テーブルとも（メタデータを除き）修正前と完全一致。新しく書き出された 879 日の新しい表記の行数は全 K・B の棚卸しと全項目で一致（`diff_processed.py` の出力は `report.md`）。全日の `boatev.parse_version` は "3"
+- **済み（`boatev/parse_k.py`・`parse_b.py`・`parse.py`）**：
+  - **券種の不成立**（`<券種> 不成立`、要約表の `不成立`）：その券種の payouts と summary_payouts の行を作らない。単勝の不成立は ParseError のまま（全期間 0 件。受けると backtest が外れと読むため）。全期間：複勝 108・2連単 4・2連複 110・拡連複 493・3連単 167・3連複 544 レース
+  - **特払い**（`<券種> 特払い 70`、要約表の `特払い`）：組番を着順から導いて payouts に 1 行（単勝＝1 着艇、複勝＝1・2 着艇の 2 行、2連複＝1・2 着の組（小さい艇番が先）、2連単＝1着-2着）、`payout_yen` は行の金額（全件 70）、`popularity` null。拡連複・3連単・3連複の特払い、1 着（または 2 着）が 1 艇に決まらない特払いは ParseError。全期間：単勝 282・複勝 10（20 行）・2連複 16・2連単 2
+  - **要約表の券種の帯は表示幅で決める**：`不成立`・`特払い` は全角 3 文字（表示 6 桁）なので、NFKC 後の文字位置では後ろのトークンが 1 つにつき 3 文字ずれて別の券種の帯に入る（60 トークン）。表示幅（East Asian Width が W・F なら 2）で数え、既存の境界 24/41/57 で決める（数値だけの行は従来と同じ位置）。要約表の `不成立`・`特払い` と詳細の同じ券種の表記が食い違えば ParseError（全期間で食い違い 0）。同じ券種の不成立・特払い・通常の行の重複も ParseError
+  - **単勝の 1 着同着が 1 行に 2 艇**（`単勝 1 110 2 100`）：1 着の艇の集合と一致するときだけ受けて単勝 2 行（全期間 3 レース）
+  - **着 L0/L1 で進入が空**：`course` null（ST は `L .` 必須 → null、展示タイムは保持）。全期間 114 行
+  - **着 K0/K1 で展示タイムあり**：`exhibition_time` に値を残す（進入空・ST `K .` は必須のまま）。全期間 4 行。k_proxy（`pageparse.k_proxy_rows`）は従来どおり status=K なら null にするので before_info は変わらない
+  - **レース不成立**（詳細の `レース不成立` の行、要約表は 4 券種とも `不成立`）：`races.canceled=True`（見出しの気象・レース名・距離は残す）、results（F・00・S）は残し、payouts は作らない。全期間 56 レース。払戻の行がある・着 01〜06 がある・2 回出る、は ParseError
+  - **着 00**（レース不成立のレースで着順の付かなかった艇）：`finish=None`・`status=None`・`status_code="00"`、`course`・`st` は値、`race_time` null。レース不成立でないレースの 00 は ParseError。全期間 41 行（すべてレース不成立のレース）
+  - **データ未登録の場**（B「この場のデータ更新は、いましばらくお待ちください。」、K「データは、この場の全レース終了後に登録されます。」だけのブロック）：その場の行を作らず `BResult`・`KResult.unpublished_venues` に入れる（`parse_b.is_unpublished_block`。空でない行がちょうど 2 行で場名と文言が完全一致のときだけ。それ以外は従来どおり ParseError）。`run_parse` は書き出した日の行の次に `  警告：データ未登録の場（その場の行は作らない） B: 17 宮島 / K: 17 宮島`、集計の後に `データ未登録の場 N 場日` を出す。全期間：B・K とも未登録 63 場日（2020-08 宮島・住之江、2024-10〜11 江戸川 14 日、2026-07〜08 津など）、K だけ未登録 1 場日（2026-05-16 尼崎：races 12 行は B の値で K の列は null・`canceled=None`、entries あり、results・payouts なし）
+  - `PARSE_VERSION = "3"`。スキーマ（列・型）は変えていない
+- **決定（ADR の代わり。理由と却下した案）**：
+  - **レース不成立は `races.canceled=True` を流用する**（2026-12-21 利用者承認）。理由：全券返還・学習から除外という下流の扱い（`train.label_rows` の `canceled`、`backtest.resolve_win_payout_yen` と `betslog` の返還）が中止と同じで、コードを変えずに正しく扱える。却下した案：(a) races に新しい列（不成立フラグ）を足す（スキーマ変更と下流の全モジュールの対応が要る）(b) canceled を False のまま results だけ残す（1 着が無く、train は `no_winner`、today の精算は `no_winner` の未精算になり、返還として扱われない）。中止との違い：レース不成立は results（F・00 など）が残る。history はそれを走として数える（F は F 回数にも入る、00 は着順 6）。覆す条件：中止とレース不成立を下流で区別する必要が出たとき（区別は results の有無でできる）
+  - **着 00 は status の許容集合（None/K/F/L/S）を広げず、`status_code="00"`・finish null・status null で表す**。理由：status を足すと下流の status の検査（`backtest._ALLOWED_STATUSES` など）と history の分類に手が入る。00 は「着順が付かなかった」ので finish null、実際にスタートしているので ST は平均 ST に入る。却下した案：status="S" に寄せる（失格ではない）、status_code も null（元の表記が消える）
+  - **データ未登録の場は「その場の行を作らない」**（仮決め。利用者の確認待ち＝下の要判断）。理由：文言そのものが「この場のデータは無い」と言っており作れる値が無い。過去日の LZH は取り直しても変わらない（全 LZH は 2026-12-09〜10 の取得で、4 か月以上前の 2026-07-30 津も未登録のまま）ので、エラーのままでは 64 日分の全場のデータが永久に書き出されない
+- **要判断（利用者）**：
+  1. **データ未登録の場の当日運用での扱い**（現挙動は `tests/test_today.py::test_prepare_with_unpublished_venues_pins_current_behavior` で固定）：`today --prepare` は B(D) に未登録の場があってもその場を除いて終了 0。K(D−1) に未登録の場があると、その場が欠けた K(D−1) が履歴に入り「前日の K がまだ無い」の警告も `missing_ranges` の警告も出ない（前日の K の全場が未登録なら results が 0 行なので従来の警告が出る）。警告の行は、その日を parse して書き出した実行でだけ出る（同じ raw での再実行・翌日以降は「飛ばし」で出ない）。選択肢：(1) 今のまま (2) prepare が未登録の場を見たら終了 1・強い警告 (3) 未登録の場を parquet のメタデータに残し、飛ばしたときも警告・K の部分欠けを `missing_ranges` 相当で警告し続ける。過去データの「その場の行を作らない」も覆すならここで
+  2. **特払いの backtest・today での扱い**：特払いはその勝式の的中者がいないときの払戻（2024-07-10 丸亀 1R は 1 着 6 号艇で 2連単・2連複が特払い、複勝の行に 6 号艇が無い）。一般的な規則ではその勝式の購入者全員に 70 円。今の `backtest.resolve_win_payout_yen` と today の精算は payouts の win 行の艇だけを当たりとするので、単勝特払いの 282 レースでは 1 着艇への単勝が 70 円、他の艇は 0 円（実際は 70 円）になる。1 着艇を買っていた反実仮想では的中者がいることになり特払いは起きない（払戻は不明で大きい）。選択肢：(a) 今のまま (b) 単勝特払いのレースは全艇 70 円として精算（`payout_yen == 70` の win 行で判別できる。通常の単勝の最低は 100 円）(c) 評価から除外する
+- **後続への申し送り**：
+  - **次に実行するもの（利用者）**：`PARSE_VERSION` を上げたので、既存の before_info・features（10 日分）は次の `boatev pageparse`・`boatev features` で作り直しになる。長期取得の全期間について `boatev pageparse` → `boatev features` → `boatev train` → valid のバックテスト（s10・s11 節の手順）
+  - pageparse：単勝特払いのレース（2024-07-01〜2026-12-09 で 68 件）では、1 着艇の単勝の票数が 0 の可能性がある。オッズページの票数 0・オッズ表示の形は未確認（s04 の「票数 0 の艇」）。`pagecheck._check_odds` は単勝特払い（70 円）のレースを払戻とオッズの不一致に数えうる（診断用）
+  - history：レース不成立のレースは「6 走・1 着 0」として入り、場×艇番の 1 着率の分母だけが増える（全期間 56 レース、影響はごく小さい）
+  - `boatev/betslog.py:628-631` のコメント「不成立の返還の表記は実データで未確認なので推測で精算しない」は古い（レース不成立は中止と同じ返還の経路に乗る。挙動は正しい）。次に betslog を触るときに直す
+  - `schedule.races_from_b_text` は未登録の場を `{"17": []}`（レース 0 件）で返す。当日の B に未登録の場があるときの `today --race`・`odds`・`beforeinfo` の挙動は未確認（取得は完了済み）
+  - 実サンプル：`tests/fixtures/real/lzh/` に 14 日分の B・K（2020-01-05/06/21/22、2020-02-22/29、2020-03-03、2020-04-10、2020-08-03、2020-12-05、2021-02-23、2023-11-18、2024-07-10、2026-05-16）を追加した（計 36 本、git 管理外）。`tests/test_parse_real.py::test_real_s12_*` 14 本が走る。`tests/test_schedule.py::test_real_b_races_consecutive_from_1` は未登録の場（レース 0 件）を文言で確かめて通す形に直した（`parse_b(...).unpublished_venues` で確かめる方が厳密、任意）
+  - 退避：修正前の parse の出力（4 テーブル × 1,656 日、parse_version "2"、123 MB）を `data/backup/s12-before/processed/` に、全期間 parse のログを `data/backup/s12-parse.log`、差分を `data/backup/s12-diff.txt` に置いた（git 管理外）。不要になったら利用者が消す
+  - 全スイートで `tests/test_lzh.py::test_extract_overwrites_same_name_and_returns_it` が `os.replace` の WinError 5 でまれに落ちる（s11 に続き 2 回目。単体では通る、lzh.py は無変更）
+  - ブリーフの数の訂正：前回のログの最終行は「対象 2535 日 / 書き出し 1646 / 飛ばし 10 / エラー 879」（ブリーフの 889 は飛ばし 10 を含む）
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
@@ -269,3 +303,6 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
 - ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
 - ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
+- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）。次は全期間の `boatev pageparse` → `boatev features` → `boatev train` → valid のバックテスト
+- データ未登録の場の当日運用での扱い（s12 要判断 1）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 1
+- 特払いの backtest・today での扱い（s12 要判断 2）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 2

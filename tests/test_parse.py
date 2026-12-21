@@ -13,6 +13,7 @@ from boatev.config import load_config
 from boatev.fetch import fetch_lock
 from boatev.lzh import ExtractError, extracted_txt, lzh_path
 from boatev.parse import SCHEMAS, list_dates, read_processed, run_parse
+from boatev.parse_b import VENUES
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "parse"
@@ -527,18 +528,18 @@ def test_force(tmp_path, capsys):
 
 
 def test_fingerprint_in_metadata(tmp_path, capsys):
-    assert parse.PARSE_VERSION == "2"
+    assert parse.PARSE_VERSION == "3"
     cfg = make_cfg(tmp_path)
     place_txt(cfg, "B", D1)
     assert run(cfg, capsys)[0] == 0
     md = pq.read_schema(cfg.data_dir / "processed" / "entries" / "20260115.parquet").metadata
     assert md[b"boatev.b_sha256"] == parse._sha(B_BYTES).encode()
     assert md[b"boatev.k_sha256"] == b"none"
-    assert md[b"boatev.parse_version"] == b"2"
+    assert md[b"boatev.parse_version"] == b"3"
 
 
 def test_run_parse_writes_inferred_grade_and_k_only_null(tmp_path, capsys):
-    assert parse.PARSE_VERSION == "2"
+    assert parse.PARSE_VERSION == "3"
     cfg = make_cfg(tmp_path)
     src_04 = "架空杯争奪戦".encode("cp932")
     src_20 = "テスト記念　特別選抜競走".encode("cp932")
@@ -612,6 +613,86 @@ def test_k_only_day(tmp_path, capsys):
     assert len(rows(cfg, "entries")) == 0
     assert len(rows(cfg, "results")) == 66
     assert len(rows(cfg, "payouts")) == 114
+
+
+def _unpublished_block(kind: str, jcd: str) -> str:
+    """「データ未登録」の表示だけの場ブロック（実データの形。場名の字間は全角スペース）。"""
+    name = VENUES[jcd]
+    notice = (
+        "この場のデータ更新は、いましばらくお待ちください。"
+        if kind == "B"
+        else "データは、この場の全レース終了後に登録されます。"
+    )
+    lines = [f"{jcd}{kind}BGN", "", "", f"ボートレース{name[0]}　{name[1:]}", notice, "", ""]
+    return "\r\n".join([*lines, f"{jcd}{kind}END", ""])
+
+
+def unpublished_bytes(kind: str, date: dt.date, *, add=(), replace=()) -> bytes:
+    """合成フィクスチャに未登録の場ブロックを足す（add）、既存の場ブロックと入れ替える（replace）。"""
+    text = fixture_bytes(kind, date).decode("cp932")
+    for jcd in replace:
+        text, n = re.subn(
+            rf"{jcd}{kind}BGN\r\n.*?{jcd}{kind}END\r\n",
+            lambda _m, jcd=jcd: _unpublished_block(kind, jcd),
+            text,
+            flags=re.DOTALL,
+        )
+        assert n == 1
+    final = f"FINAL{kind}"
+    assert text.count(final) == 1
+    head, tail = text.split(final)
+    text = head + "".join(_unpublished_block(kind, j) for j in add) + final + tail
+    return text.encode("cp932")
+
+
+def test_run_parse_reports_unpublished_venues(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    # D1：B だけ 17 宮島、K だけ 13 尼崎が未登録（別々の場）
+    place_txt(cfg, "B", D1, unpublished_bytes("B", D1, add=["17"]))
+    place_txt(cfg, "K", D1, unpublished_bytes("K", D1, add=["13"]))
+    # D2：B・K とも 17 が未登録、K だけ 20 若松（B には番組表がある）も未登録
+    place_txt(cfg, "B", D2, unpublished_bytes("B", D2, add=["17"]))
+    place_txt(cfg, "K", D2, unpublished_bytes("K", D2, add=["17"], replace=["20"]))
+    # D3：未登録なし（警告の行が出ない）
+    place_day(cfg, D3)
+    code, out = run(cfg, capsys)
+    assert code == 0
+    lines = out.splitlines()
+    warn1 = "  警告：データ未登録の場（その場の行は作らない） B: 17 宮島 / K: 13 尼崎"
+    warn2 = "  警告：データ未登録の場（その場の行は作らない） B: 17 宮島 / K: 17 宮島 20 若松"
+    i1 = next(i for i, ln in enumerate(lines) if ln.startswith("2026-01-15"))
+    assert "書き出し" in lines[i1] and lines[i1 + 1] == warn1
+    i2 = next(i for i, ln in enumerate(lines) if ln.startswith("2026-01-16"))
+    assert lines[i2 + 1] == warn2
+    i3 = next(i for i, ln in enumerate(lines) if ln.startswith("2026-01-17"))
+    assert not lines[i3 + 1].startswith("  警告")
+    assert sum("警告：データ未登録の場" in ln for ln in lines) == 2
+    # 最後の集計行の次に場日の数（D1 で 17・13 の 2 場日、D2 で 17・20 の 2 場日）
+    k = next(i for i, ln in enumerate(lines) if ln.startswith("対象 3 日"))
+    assert lines[k + 1] == "データ未登録の場 4 場日（上の警告。その場の行は作っていない）"
+    # D1：B の 17・K の 13 はどちらの表にも行が無い。他の場は通常どおり
+    for table, n in (("races", 24), ("entries", 144), ("results", 66), ("payouts", 114)):
+        got = [r for r in rows(cfg, table) if r["race_id"][:8] == "20260115"]
+        assert len(got) == n
+        assert not [r for r in got if r["race_id"][8:10] in ("17",)]
+    # D2：B にある 20 は K だけ未登録。races・entries は B の値で K の列は null、結果と払戻は無い
+    races20 = [r for r in rows(cfg, "races") if r["race_id"][:10] == "2026011620"]
+    assert len(races20) == 12
+    assert all(r["canceled"] is None and r["weather"] is None for r in races20)
+    assert all(r["close_time"] is not None and r["event_name"] for r in races20)
+    assert len([e for e in rows(cfg, "entries") if e["race_id"][:10] == "2026011620"]) == 72
+    assert not [r for r in rows(cfg, "results") if r["race_id"][:10] == "2026011620"]
+    assert not [r for r in rows(cfg, "payouts") if r["race_id"][:10] == "2026011620"]
+    assert not [r for r in rows(cfg, "races") if r["race_id"][:10] == "2026011617"]
+    # 同じ raw での 2 回目は飛ばしで、警告も場日の行も出ない（書き出した実行でだけ出る）
+    code, out = run(cfg, capsys)
+    assert code == 0
+    assert "書き出し 0 / 飛ばし 3" in out
+    assert "データ未登録" not in out
+
+
+def test_parse_version_is_3():
+    assert parse.PARSE_VERSION == "3"
 
 
 # ---- エラーの単位 ---------------------------------------------------------------------

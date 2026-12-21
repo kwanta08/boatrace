@@ -22,6 +22,7 @@ import pytest
 import requests
 from test_features import page6, place_day, synth_day
 from today_helpers import (
+    FIX_B,
     JCDS,
     D,
     FakeClock,
@@ -2377,3 +2378,67 @@ def test_race_rows_settled_by_settle_synthetic_chain(tmp_path, monkeypatch, no_d
     assert st.monthly_spent_yen == sum(r["stake"] for r in settled_bets)
     assert st.daily_pnl_yen == 0 and not betting.is_daily_stopped(st, rules)
     assert {r["race_id"] for r in betslog.read_day(cfg.data_dir, "odds_t5", D)} == set(after)
+
+
+# ---------------------------------------------------------------- データ未登録の場（s12）
+
+
+def _with_unpublished_block(raw: bytes, kind: str, jcd: str) -> bytes:
+    """合成の B・K の末尾（FINAL の前）に、公式の「データ未登録」の表示だけの場ブロックを足す。"""
+    notice = (
+        "この場のデータ更新は、いましばらくお待ちください。"
+        if kind == "B"
+        else "データは、この場の全レース終了後に登録されます。"
+    )
+    name = {"17": "宮島", "13": "尼崎"}[jcd]
+    block = "\r\n".join(
+        [
+            f"{jcd}{kind}BGN",
+            "",
+            "",
+            f"ボートレース{name[0]}　{name[1:]}",
+            notice,
+            "",
+            "",
+            f"{jcd}{kind}END",
+            "",
+        ]
+    ).encode("cp932")
+    final = f"FINAL{kind}".encode("ascii")
+    assert raw.count(final) == 1
+    head, tail = raw.split(final)
+    return head + block + final + tail
+
+
+def test_prepare_with_unpublished_venues_pins_current_behavior(
+    tmp_path, no_download, no_page_fetch, capsys
+):
+    """今の挙動の固定（変えるかは要判断、s12 plan 仮決め 1）。未登録の場はその場を除いて終了 0、
+    警告の行は最初に書き出した回だけ、2 回目の prepare は飛ばしで警告が出ない。"""
+    cfg = prepared_world(tmp_path, days_before=(2, 3, 5, 10))
+    place_b(cfg).write_bytes(_with_unpublished_block(FIX_B.read_bytes(), "B", "17"))
+    k_raw = FIX_K.read_bytes().replace(b"2026/ 1/15", b"2026/ 1/14")
+    assert k_raw != FIX_K.read_bytes()
+    k_path = cfg.data_dir / "raw" / "K" / f"{YESTERDAY:%Y%m}" / f"K{YESTERDAY:%y%m%d}.TXT"
+    k_path.parent.mkdir(parents=True, exist_ok=True)
+    k_path.write_bytes(_with_unpublished_block(k_raw, "K", "13"))
+
+    code, out = prepare(cfg, capsys)
+    assert code == 0, out
+    assert "警告：データ未登録の場（その場の行は作らない） B: 17 宮島" in out
+    assert "警告：データ未登録の場（その場の行は作らない） K: 13 尼崎" in out
+    assert "データ未登録の場 2 場日" in out
+    # 前日の K は履歴に入る（「前日の成績 K がまだ無い」の警告は出ない）
+    assert "まだ無い" not in out
+    assert read_json(cfg)["history"]["last"] == YESTERDAY.isoformat()
+    # 未登録の場のレースは当日の特徴量に入らない（他の場は通常どおり）
+    got = pq.read_table(features_base_path(cfg.data_dir, D)).to_pylist()
+    assert len(got) == 144
+    assert {r["race_id"][8:10] for r in got} == set(JCDS)
+
+    # 同じ raw・同じ now での 2 回目は parse が両日とも飛ばしで、警告は出ない
+    code, out = prepare(cfg, capsys)
+    assert code == 0, out
+    assert out.count("飛ばし") >= 2
+    assert "2026-01-14 B:なし K:TXT 飛ばし" in out and "2026-01-15 B:TXT K:なし 飛ばし" in out
+    assert "データ未登録" not in out

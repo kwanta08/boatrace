@@ -1,9 +1,11 @@
 import datetime as dt
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
+from boatev.parse_b import VENUES
 from boatev.parse_k import parse_k
 from boatev.textnorm import ParseError, decode_official
 
@@ -475,3 +477,577 @@ def test_empty_file_and_structure_errors(text):
 def test_date_mismatch_raises(text):
     with pytest.raises(ParseError):
         parse_k(text, dt.date(2026, 1, 16))
+
+
+# --- 不成立・特払い・単勝の同着 1 行（合成テキストを組み立てて確かめる）---
+
+_PAY_DEFAULT = {
+    "win": ["        単勝     4          110"],
+    "place": ["        複勝     4          120  2          130"],
+    "exacta": ["        2連単   4-2       1100  人気    11"],
+    "quinella": ["        2連複   2-4        600  人気     6"],
+    "wide": ["        拡連複   2-4        210  人気     3"],
+    "trifecta": ["        3連単   4-2-3     6000  人気    21"],
+    "trio": ["        3連複   2-3-4     2100  人気     4"],
+}
+_SUM_DEFAULT = ["4-2-3    6000", "2-3-4    2100", "4-2    1100", "2-4     600"]
+_FINS = ["01", "02", "03", "04", "05", "06"]
+_BOATS = [4, 2, 3, 5, 6, 1]
+
+
+def _width(s: str) -> int:
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
+
+
+def _sum_row(rno: int, toks: list[str]) -> str:
+    s = " " * 10 + f"{rno}R"
+    for tok, col in zip(toks, (14, 30, 46, 61), strict=True):
+        if tok:
+            s += " " * (col - _width(s)) + tok
+    return s
+
+
+def _rline(fin, b, exh=None, course=None, st=None, time=None) -> str:
+    exh = f"6.9{b}" if exh is None else exh
+    course = str(b) if course is None else course
+    st = f"0.0{b}" if st is None else st
+    time = f"1.49.{b}" if time is None else time
+    head = f"  {fin}  {b} {3000 + b} 架空 一郎  東京 {20 + b} {100 + b}"
+    return f"{head}  {exh}   {course}    {st}     {time}"
+
+
+def _race_text(rno, fins, boats, pays, rows=None) -> str:
+    out = [
+        f"   {rno}R       一般戦    H1800m  晴   風  南  2m  波   1cm",
+        "  着 艇 登番  選手名  ﾓｰﾀｰ ﾎﾞｰﾄ 展示 進入 ｽﾀｰﾄ ﾚｰｽﾀｲﾑ",
+        "-" * 79,
+    ]
+    if rows is not None:  # 結果行をそのまま使う（_rline で作る）
+        out.extend(rows)
+    else:
+        for fin, b in zip(fins, boats, strict=True):
+            out.append(_rline(fin, b))
+    out.append("")
+    for lines in pays:
+        out.extend(lines)
+    out.append("")
+    return "\n".join(out)
+
+
+def _k_text(races) -> str:
+    """races: dict(rno, sums, pays, fins, boats)。場は 04 の 1 つ。"""
+    head = ["STARTK", "04KBGN", "", "   [払戻金]       3連単  3連複  2連単  2連複"]
+    body = []
+    for r in races:
+        head.append(_sum_row(r["rno"], r.get("sums", _SUM_DEFAULT)))
+        pays = {**_PAY_DEFAULT, **r.get("pays", {})}
+        body.append(
+            _race_text(
+                r["rno"],
+                r.get("fins", _FINS),
+                r.get("boats", _BOATS),
+                [pays[b] for b in _PAY_DEFAULT if pays[b] is not None],
+                r.get("rows"),
+            )
+        )
+    return "\n".join([*head, "", *body, "04KEND", "FINALK", ""])
+
+
+def _one(**kw) -> str:
+    return _k_text([{"rno": 1, **kw}])
+
+
+def _race_pays(res, rno=1):
+    return _pays(res, f"2026011504{rno:02d}")
+
+
+def test_summary_special_tokens():
+    text = _k_text(
+        [
+            {
+                "rno": 1,
+                "sums": ["不成立", "不成立", "6-5    170", "不成立"],
+                "boats": [6, 5, 3, 4, 2, 1],
+                "pays": {
+                    "win": ["        単勝     6          180"],
+                    "place": ["        複勝     6          120  5          130"],
+                    "exacta": ["        2連単   6-5        170  人気     2"],
+                    "quinella": ["        2連複   不成立"],
+                    "trifecta": ["        3連単   不成立"],
+                    "trio": ["        3連複   不成立"],
+                },
+            },
+            {
+                "rno": 2,
+                "sums": ["3-1-2    7000", "1-2-3    2200", "3-1    1200", "特払い"],
+                "boats": [3, 1, 2, 4, 5, 6],
+                "pays": {"quinella": ["        2連複   特払い   70"]},
+            },
+        ]
+    )
+    res = parse_k(text, DATE)
+    by = {}
+    for s in res.summary_payouts:
+        by.setdefault(s["race_id"], []).append((s["bet_type"], s["combo"], s["payout_yen"]))
+    # 不成立・特払いは行にならず、同じ行の組番は今までどおり行になる
+    assert by["202601150401"] == [("exacta", "6-5", 170)]
+    assert by["202601150402"] == [
+        ("trifecta", "3-1-2", 7000),
+        ("trio", "1-2-3", 2200),
+        ("exacta", "3-1", 1200),
+    ]
+
+
+def test_summary_band_uses_display_width():
+    # 不成立は全角 3 文字（表示 6 桁）。文字数で数えると 4 つ目が 2連単の帯に入ってしまう
+    text = _k_text(
+        [
+            {
+                "rno": 1,
+                "sums": ["不成立"] * 4,
+                "pays": {
+                    "exacta": ["        2連単   不成立"],
+                    "quinella": ["        2連複   不成立"],
+                    "trifecta": ["        3連単   不成立"],
+                    "trio": ["        3連複   不成立"],
+                },
+            },
+            {
+                "rno": 2,
+                "sums": ["不成立", "不成立", "6-5    170", "不成立"],
+                "boats": [6, 5, 3, 4, 2, 1],
+                "pays": {
+                    "exacta": ["        2連単   6-5        170  人気     2"],
+                    "quinella": ["        2連複   不成立"],
+                    "trifecta": ["        3連単   不成立"],
+                    "trio": ["        3連複   不成立"],
+                },
+            },
+        ]
+    )
+    res = parse_k(text, DATE)
+    assert [(s["race_id"][-2:], s["bet_type"], s["combo"]) for s in res.summary_payouts] == [
+        ("02", "exacta", "6-5")
+    ]
+    assert {p["bet_type"] for p in res.payouts if p["race_id"].endswith("01")} == {
+        "win",
+        "place",
+        "wide",
+    }
+
+
+def test_detail_fuseiritsu_makes_no_rows():
+    text = _one(
+        sums=["4-2-3    6000", "2-3-4    2100", "4-2    1100", "不成立"],
+        pays={"place": ["        複勝     不成立"], "quinella": ["        2連複   不成立"]},
+    )
+    res = parse_k(text, DATE)
+    bets = [p[0] for p in _race_pays(res)]
+    assert "place" not in bets and "quinella" not in bets
+    assert ("win", "4", 110, None) in _race_pays(res)
+    assert ("exacta", "4-2", 1100, 11) in _race_pays(res)
+
+
+def test_tokubarai_derived_combos():
+    text = _one(
+        sums=["4-2-3    6000", "2-3-4    2100", "特払い", "特払い"],
+        pays={
+            "win": ["        単勝     特払い   70"],
+            "place": ["        複勝     特払い   70"],
+            "exacta": ["        2連単   特払い   70"],
+            "quinella": ["        2連複   特払い   70"],
+        },
+    )
+    got = _race_pays(parse_k(text, DATE))
+    assert ("win", "4", 70, None) in got
+    assert ("place", "4", 70, None) in got and ("place", "2", 70, None) in got
+    assert ("exacta", "4-2", 70, None) in got
+    assert ("quinella", "2-4", 70, None) in got
+    assert len([p for p in got if p[2] == 70]) == 5
+
+
+def test_win_dead_heat_on_one_line():
+    text = _one(
+        fins=["01", "01", "03", "04", "05", "06"],
+        boats=[1, 2, 3, 4, 5, 6],
+        pays={"win": ["        単勝     1          110  2          100"]},
+    )
+    got = _race_pays(parse_k(text, DATE))
+    assert [p for p in got if p[0] == "win"] == [("win", "1", 110, None), ("win", "2", 100, None)]
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"pays": {"win": ["        単勝     不成立"]}},
+        {"pays": {"trifecta": ["        3連単   特払い   70"]}},
+        {"pays": {"wide": ["        拡連複   特払い   70"]}},
+        {"pays": {"trio": ["        3連複   特払い   70"]}},
+        # 特払いで 1 着が 1 艇でない
+        {
+            "fins": ["01", "01", "03", "04", "05", "06"],
+            "pays": {"win": ["        単勝     特払い   70"]},
+        },
+        # 複勝・2連単・2連複の特払いで 2 着が 1 艇でない
+        {
+            "fins": ["01", "02", "02", "04", "05", "06"],
+            "pays": {"place": ["        複勝     特払い   70"]},
+        },
+        {
+            "fins": ["01", "02", "02", "04", "05", "06"],
+            "sums": ["4-2-3    6000", "2-3-4    2100", "特払い", "2-4     600"],
+            "pays": {"exacta": ["        2連単   特払い   70"]},
+        },
+        {
+            "fins": ["01", "02", "02", "04", "05", "06"],
+            "sums": ["4-2-3    6000", "2-3-4    2100", "4-2    1100", "特払い"],
+            "pays": {"quinella": ["        2連複   特払い   70"]},
+        },
+        # 不成立・特払いの行の直後の継続行
+        {"pays": {"place": ["        複勝     不成立", "                 2          130"]}},
+        {"pays": {"place": ["        複勝     特払い   70", "                 2          130"]}},
+        # 不成立・特払いの行の後に同じ券種のラベル付き払戻行
+        {"pays": {"win": ["        単勝     特払い   70", "        単勝     2          110"]}},
+        {"pays": {"place": ["        複勝     不成立", "        複勝     4          120"]}},
+        {
+            "pays": {
+                "wide": ["        拡連複   不成立", "        拡連複   2-4        210  人気     3"]
+            }
+        },
+        {
+            "sums": ["4-2-3    6000", "2-3-4    2100", "4-2    1100", "不成立"],
+            "pays": {
+                "quinella": [
+                    "        2連複   不成立",
+                    "        2連複   2-4        600  人気     6",
+                ]
+            },
+        },
+        # 1 着が 1 艇なのに単勝の行に 2 艇
+        {"pays": {"win": ["        単勝     4          110  2          100"]}},
+        # 単勝の行の艇が 1 着の艇と違う
+        {
+            "fins": ["01", "01", "03", "04", "05", "06"],
+            "boats": [1, 2, 3, 4, 5, 6],
+            "pays": {"win": ["        単勝     1          110  3          100"]},
+        },
+        # 要約表の特払いが 3連単・3連複の帯
+        {"sums": ["特払い", "2-3-4    2100", "4-2    1100", "2-4     600"]},
+        {"sums": ["4-2-3    6000", "特払い", "4-2    1100", "2-4     600"]},
+        # 要約表と詳細で不成立・特払いが食い違う
+        {"sums": ["4-2-3    6000", "2-3-4    2100", "4-2    1100", "不成立"]},
+        {"pays": {"quinella": ["        2連複   不成立"]}},
+        {"pays": {"quinella": ["        2連複   特払い   70"]}},
+        {"sums": ["4-2-3    6000", "2-3-4    2100", "4-2    1100", "特払い"]},
+    ],
+)
+def test_special_payout_violations_raise(kw):
+    with pytest.raises(ParseError):
+        parse_k(_one(**kw), DATE)
+
+
+# --- 結果行（着 L・K・00）とレース不成立 ---
+
+_NR_LINE = "  レース不成立"
+_NO_PAYS = {b: None for b in _PAY_DEFAULT}
+
+
+def _frow(b, fin="F"):
+    return _rline(fin, b, st=f"F0.0{b}", time=".  .")
+
+
+def _nr_race(rno, fins, boats=(1, 2, 3, 4, 5, 6), pays=None):
+    rows = []
+    for fin, b in zip(fins, boats, strict=True):
+        if fin == "F":
+            rows.append(_frow(b))
+        elif fin == "00":
+            rows.append(_rline("00", b, st="0.12", time=".  ."))
+        else:
+            rows.append(_rline(fin, b))
+    return {
+        "rno": rno,
+        "sums": ["不成立"] * 4,
+        "boats": list(boats),
+        "fins": list(fins),
+        "rows": rows,
+        "pays": pays or {**_NO_PAYS, "win": [_NR_LINE]},
+    }
+
+
+def _res(res, rno, boat):
+    return next(
+        r for r in res.results if r["race_id"].endswith(f"04{rno:02d}") and r["boat"] == boat
+    )
+
+
+def test_late_start_without_course():
+    text = _one(
+        fins=["01", "02", "03", "04", "L0", "L1"],
+        boats=[4, 2, 3, 5, 6, 1],
+        rows=[
+            _rline("01", 4),
+            _rline("02", 2),
+            _rline("03", 3),
+            _rline("04", 5),
+            _rline("L0", 6, exh="6.88", course="", st="L .", time=".  ."),
+            _rline("L1", 1, exh="6.74", course="", st="L .", time=".  ."),
+        ],
+    )
+    res = parse_k(text, DATE)
+    for boat, exh, code in ((6, 6.88, "L0"), (1, 6.74, "L1")):
+        r = _res(res, 1, boat)
+        assert (r["course"], r["st"], r["exhibition_time"]) == (None, None, exh)
+        assert (r["status"], r["status_code"], r["finish"]) == ("L", code, None)
+    # 進入のある L は従来どおり
+    assert _res(parse_k(_one(fins=["L1", *_FINS[1:]]), DATE), 1, 4)["course"] == 4
+
+
+def test_absent_with_exhibition_time():
+    text = _one(
+        fins=["01", "02", "03", "04", "K0", "K1"],
+        boats=[4, 2, 3, 5, 6, 1],
+        rows=[
+            _rline("01", 4),
+            _rline("02", 2),
+            _rline("03", 3),
+            _rline("04", 5),
+            _rline("K0", 6, exh="6.94", course="", st="K .", time=".  ."),
+            _rline("K1", 1, exh="K .", course="", st="K .", time=".  ."),
+        ],
+    )
+    res = parse_k(text, DATE)
+    r6, r1 = _res(res, 1, 6), _res(res, 1, 1)
+    assert (r6["status"], r6["exhibition_time"], r6["course"], r6["st"]) == ("K", 6.94, None, None)
+    assert (r1["status"], r1["exhibition_time"], r1["course"], r1["st"]) == ("K", None, None, None)
+
+
+def test_race_not_established():
+    text = _k_text(
+        [
+            _nr_race(1, ["F", "F", "F", "F", "F", "00"]),
+            _nr_race(2, ["F"] * 6),
+            {"rno": 3},
+        ]
+    )
+    res = parse_k(text, DATE)
+    races = {r["rno"]: r for r in res.races}
+    assert races[1] == {
+        "jcd": "04",
+        "rno": 1,
+        "race_id": "202601150401",
+        "weather": "晴",
+        "wind_dir": "南",
+        "wind_speed": 2,
+        "wave": 1,
+        "canceled": True,
+        "race_name": "一般戦",
+        "distance": 1800,
+        "entry_fixed": False,
+    }
+    assert races[2]["canceled"] is True and races[2]["weather"] == "晴"
+    assert races[3]["canceled"] is False
+    for rno in (1, 2):
+        assert len(_results(res, f"2026011504{rno:02d}")) == 6
+        assert not _race_pays(res, rno)
+    r1 = [
+        (r["boat"], r["finish"], r["status"], r["status_code"])
+        for r in _results(res, "202601150401")
+    ]
+    assert r1 == [(b, None, "F", "F") for b in range(1, 6)] + [(6, None, None, "00")]
+    r00 = _res(res, 1, 6)
+    assert (r00["course"], r00["st"], r00["race_time"]) == (6, 0.12, None)
+    assert all(r["status"] == "F" and r["st"] < 0 for r in _results(res, "202601150402"))
+    assert _race_pays(res, 3)  # 通常のレースは払戻あり
+
+
+@pytest.mark.parametrize(
+    ("make", "match"),
+    [
+        # 着 00 がレース不成立でないレースにある
+        (lambda: _one(fins=["01", "02", "03", "04", "05", "00"]), "着 00"),
+        # レース不成立のレースに払戻の行がある（後・前）
+        (
+            lambda: _k_text(
+                [
+                    _nr_race(
+                        1,
+                        ["F"] * 6,
+                        pays={**_NO_PAYS, "win": [_NR_LINE], "place": _PAY_DEFAULT["place"]},
+                    )
+                ]
+            ),
+            "結果行以外の行",
+        ),
+        (
+            lambda: _k_text(
+                [
+                    _nr_race(
+                        1,
+                        ["F"] * 6,
+                        pays={**_NO_PAYS, "win": _PAY_DEFAULT["win"], "place": [_NR_LINE]},
+                    )
+                ]
+            ),
+            "払戻の行",
+        ),
+        # 「不成立」「特払い」の行の後にレース不成立
+        (
+            lambda: _k_text(
+                [
+                    _nr_race(
+                        1,
+                        ["F"] * 6,
+                        pays={**_NO_PAYS, "place": ["        複勝   不成立"], "trio": [_NR_LINE]},
+                    )
+                ]
+            ),
+            "払戻の行がある",
+        ),
+        (
+            lambda: _k_text(
+                [
+                    _nr_race(
+                        1,
+                        ["F"] * 6,
+                        pays={
+                            **_NO_PAYS,
+                            "win": ["        単勝   特払い   70"],
+                            "place": [_NR_LINE],
+                        },
+                    )
+                ]
+            ),
+            "払戻の行がある",
+        ),
+        # レース不成立のレースに着 01〜06 がある
+        (lambda: _k_text([_nr_race(1, ["01", "F", "F", "F", "F", "00"])]), "着 01〜06"),
+        # レース不成立が 1 レースに 2 回
+        (
+            lambda: _k_text(
+                [_nr_race(1, ["F"] * 6, pays={**_NO_PAYS, "win": [_NR_LINE, _NR_LINE]})]
+            ),
+            "2 回",
+        ),
+        # レース見出しの前のレース不成立
+        (lambda: _one().replace("\n   1R ", f"\n{_NR_LINE}\n   1R ", 1), "要約表の行の形"),
+        # L で進入が空なのに ST が数値
+        (
+            lambda: _one(
+                fins=["01", "02", "03", "04", "05", "L0"],
+                rows=[_rline(f, b) for f, b in zip(_FINS[:5], _BOATS[:5], strict=True)]
+                + [_rline("L0", 1, course="", st="0.10", time=".  .")],
+            ),
+            "進入の欄",
+        ),
+        # K で進入がある
+        (
+            lambda: _one(
+                fins=["01", "02", "03", "04", "05", "K0"],
+                rows=[_rline(f, b) for f, b in zip(_FINS[:5], _BOATS[:5], strict=True)]
+                + [_rline("K0", 1, exh="6.94", course="1", st="K .", time=".  .")],
+            ),
+            "進入の欄",
+        ),
+        # 完走・F・S・00 で進入が空
+        (
+            lambda: _one(
+                rows=[
+                    _rline("01", 4, course=""),
+                    *[_rline(f, b) for f, b in zip(_FINS[1:], _BOATS[1:], strict=True)],
+                ]
+            ),
+            "進入の欄",
+        ),
+        (
+            lambda: _k_text(
+                [
+                    {
+                        **_nr_race(1, ["F"] * 6),
+                        "rows": [_rline("F", 1, course="", st="F0.01", time=".  .")]
+                        + [_frow(b) for b in range(2, 7)],
+                    }
+                ]
+            ),
+            "進入の欄",
+        ),
+        (
+            lambda: _one(
+                fins=["01", "02", "03", "04", "05", "S0"],
+                rows=[_rline(f, b) for f, b in zip(_FINS[:5], _BOATS[:5], strict=True)]
+                + [_rline("S0", 1, course="")],
+            ),
+            "進入の欄",
+        ),
+        (
+            lambda: _k_text(
+                [
+                    {
+                        **_nr_race(1, ["F", "F", "F", "F", "F", "00"]),
+                        "rows": [_frow(b) for b in range(1, 6)]
+                        + [_rline("00", 6, course="", st="0.12", time=".  .")],
+                    }
+                ]
+            ),
+            "進入の欄",
+        ),
+        # K 以外で展示タイムが「K .」
+        (
+            lambda: _one(
+                rows=[
+                    _rline("01", 4, exh="K ."),
+                    *[_rline(f, b) for f, b in zip(_FINS[1:], _BOATS[1:], strict=True)],
+                ]
+            ),
+            "展示タイムの欄",
+        ),
+    ],
+)
+def test_race_status_violations_raise(make, match):
+    with pytest.raises(ParseError, match=match):
+        parse_k(make(), DATE)
+
+
+_UNPUB_K = "データは、この場の全レース終了後に登録されます。"
+
+
+def _unpub_k(jcd="13", name=None, notice=_UNPUB_K, extra=()):
+    name = VENUES[jcd] if name is None else name
+    # 実データは場名の字間に全角スペースが入る（「ボートレース尼　崎」）
+    shown = name[0] + "　" + name[1:] if len(name) == 2 else name
+    return [f"{jcd}KBGN", "", "", f"ボートレース{shown}", notice, *extra, "", "", f"{jcd}KEND"]
+
+
+def _k_with_unpublished(block) -> str:
+    base = _one().split("\n")  # STARTK, 04KBGN ... 04KEND, FINALK, ""
+    at = base.index("FINALK")
+    return "\r\n".join([*base[:at], *block, *base[at:]])
+
+
+def test_unpublished_venue_k():
+    res = parse_k(_k_with_unpublished(_unpub_k("13")), DATE)
+    assert res.unpublished_venues == ["13"]
+    # 他の場は通常どおり、未登録の場の行は作らない
+    assert {r["jcd"] for r in res.races} == {"04"}
+    assert {r["race_id"][8:10] for r in res.results} == {"04"}
+    assert {p["race_id"][8:10] for p in res.payouts} == {"04"}
+    assert len(res.results) == 6
+    assert parse_k(_one(), DATE).unpublished_venues == []
+    # 場が全部未登録の K は 0 行で正常
+    only = parse_k("\r\n".join(["STARTK", *_unpub_k("13"), "FINALK", ""]), DATE)
+    assert only.unpublished_venues == ["13"]
+    assert only.races == [] and only.results == [] and only.payouts == []
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        _unpub_k("13", notice="データは、この場の全レース終了後に登録されません。"),  # 文言が違う
+        _unpub_k("13", notice="この場のデータ更新は、いましばらくお待ちください。"),  # B の文言
+        _unpub_k("13", name="宮島"),  # 場名が場コードと違う
+        _unpub_k("13", extra=["余計な行"]),  # 未登録の文言に加えて他の行
+    ],
+)
+def test_unpublished_venue_k_violations_raise(block):
+    with pytest.raises(ParseError):
+        parse_k(_k_with_unpublished(block), DATE)

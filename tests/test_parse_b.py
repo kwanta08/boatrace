@@ -858,3 +858,40 @@ def test_parse_b_infers_grade_from_event_name():
         assert len(venue_races) == 2
         assert {r["event_name"] for r in venue_races} == {event_name}
         assert [r["grade"] for r in venue_races] == [want_grade, want_grade]
+
+
+_UNPUB_B = "この場のデータ更新は、いましばらくお待ちください。"
+
+
+def _unpub_b(jcd="17", name=None, notice=_UNPUB_B, extra=()):
+    name = VENUES[jcd] if name is None else name
+    # 実データは場名の字間に全角スペースが入る（「ボートレース宮　島」）
+    shown = name[0] + "　" + name[1:] if len(name) == 2 else name
+    return [f"{jcd}BBGN", "", "", f"ボートレース{shown}", notice, *extra, "", "", f"{jcd}BEND"]
+
+
+def test_unpublished_venue_b():
+    res = parse_b(_file(_venue("04"), _unpub_b("17"), _venue("20")), DATE)
+    assert res.unpublished_venues == ["17"]
+    assert [r["jcd"] for r in res.races] == ["04", "20"]
+    assert {e["race_id"][8:10] for e in res.entries} == {"04", "20"}
+    # 場が全部未登録の B は races・entries 0 行で正常
+    only = parse_b(_file(_unpub_b("17"), _unpub_b("03")), DATE)
+    assert only.races == [] and only.entries == []
+    assert only.unpublished_venues == ["17", "03"]
+    assert parse_b(_file(_venue("04")), DATE).unpublished_venues == []
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        _unpub_b("17", notice="この場のデータは、いましばらくお待ちください。"),  # 文言が違う
+        _unpub_b("17", notice="データは、この場の全レース終了後に登録されます。"),  # K の文言
+        _unpub_b("17", name="尼崎"),  # 場名が場コードと違う
+        _unpub_b("17", extra=["余計な行"]),  # 未登録の文言に加えて他の行
+        _unpub_b("17")[:3] + [_unpub_b("17")[4]] + _unpub_b("17")[5:],  # 場名の行が無い
+    ],
+)
+def test_unpublished_venue_b_violations_raise(block):
+    with pytest.raises(ParseError):
+        parse_b(_file(block), DATE)

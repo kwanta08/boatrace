@@ -17,7 +17,7 @@ import re
 import secrets
 import time
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +36,7 @@ EXIT_ERRORS = 1
 EXIT_INTERRUPTED = 130
 
 # パーサーの出力（列・値）を変えたら上げる。指紋に入るので、上げると全日がやり直しになる
-PARSE_VERSION = "2"
+PARSE_VERSION = "3"
 
 _STR = pa.string()
 _INT = pa.int32()
@@ -312,6 +312,8 @@ class _DayResult:
     skipped: bool
     sources: str
     counts: dict[str, int]
+    # 種別（"B"・"K"）-> 「データ未登録」の表示だけだった場コード。その場の行は作っていない
+    unpublished: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
@@ -342,7 +344,12 @@ def _process_day(cfg: Config, date: dt.date, force: bool) -> _DayResult:
         raise _DayError(f"K{date:%y%m%d}.TXT: {e}") from e
     rows = _combine(date, b, k)
     write_tables(cfg.data_dir, date, rows, meta, SCHEMAS)
-    return _DayResult(False, sources, {t: len(r) for t, r in rows.items()})
+    unpublished = {
+        kind: list(res.unpublished_venues)
+        for kind, res in (("B", b), ("K", k))
+        if res is not None and res.unpublished_venues
+    }
+    return _DayResult(False, sources, {t: len(r) for t, r in rows.items()}, unpublished)
 
 
 _PROCESSED_NAME = re.compile(r"(\d{8})\.parquet")
@@ -448,6 +455,7 @@ def run_parse(
         return EXIT_ERRORS
     t0 = time.monotonic()
     written = skipped = 0
+    unpublished_days = 0  # データ未登録の (日, 場) の数（B・K をまたいで重複を数えない）
     errors: list[str] = []
     interrupted = False
     try:
@@ -469,12 +477,21 @@ def run_parse(
                     f"races {c['races']} entries {c['entries']} "
                     f"results {c['results']} payouts {c['payouts']}"
                 )
+                if res.unpublished:
+                    names = " / ".join(
+                        f"{kind}: " + " ".join(f"{j} {VENUES[j]}" for j in sorted(js))
+                        for kind, js in sorted(res.unpublished.items())
+                    )
+                    print(f"  警告：データ未登録の場（その場の行は作らない） {names}")
+                    unpublished_days += len({j for js in res.unpublished.values() for j in js})
     except KeyboardInterrupt:
         interrupted = True
     print(
         f"対象 {len(dates)} 日 / 書き出し {written} / 飛ばし {skipped} / エラー {len(errors)}"
         f"　経過 {time.monotonic() - t0:.1f} 秒"
     )
+    if unpublished_days:
+        print(f"データ未登録の場 {unpublished_days} 場日（上の警告。その場の行は作っていない）")
     if errors:
         print(f"エラー {len(errors)} 件:")
         for line in errors:

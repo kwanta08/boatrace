@@ -171,10 +171,23 @@ _NO = re.compile(r"^\d{1,3}$")
 _FIXED_TAIL = re.compile(r"(?:^|\s)進入固定$")
 
 
+_UNPUBLISHED_NOTICE_B = "この場のデータ更新は、いましばらくお待ちください。"
+
+
+def is_unpublished_block(lines: list[str], start: int, end: int, jcd: str, notice: str) -> bool:
+    """場ブロックが「データ未登録」の表示だけか（空でない行がちょうど 2 行：
+    `ボートレース<場名>` と既知の文言）。空白（全角・NFKC 後の半角を含む）は無視して比べる。"""
+    body = ["".join(ln.split()) for ln in lines[start:end] if ln.strip()]
+    return len(body) == 2 and body[0] == f"ボートレース{VENUES[jcd]}" and body[1] == notice
+
+
 @dataclass
 class BResult:
+    """unpublished_venues は「データ未登録」の表示だけだった場コード（その場の行は作らない）。"""
+
     races: list[dict[str, Any]] = field(default_factory=list)
     entries: list[dict[str, Any]] = field(default_factory=list)
+    unpublished_venues: list[str] = field(default_factory=list)
 
 
 def _num(pattern: re.Pattern[str], raw: str, label: str, line_no: int) -> str:
@@ -211,6 +224,7 @@ def parse_b(text: str, date: dt.date) -> BResult:
 
     6 艇そろわないレース、表に無い場コード、形の違う行、STARTB/FINALB の欠け、閉じていない・
     重複した・レースの無い場ブロックは ParseError（行番号つき）。場が 0 個なら空の結果。
+    「データ未登録」の表示だけの場ブロックはその場の行を作らず unpublished_venues に入れる。
     """
     lines = (
         unicodedata.normalize("NFKC", text).replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -252,6 +266,10 @@ def parse_b(text: str, date: dt.date) -> BResult:
         e = _BLOCK_END.match(lines[end]) if end < n else None
         if e is None or e.group(1) != jcd:
             raise ParseError(f"場 {jcd} のブロックが同じ場コードの終了行で閉じていない", i + 1)
+        if is_unpublished_block(lines, start, end, jcd, _UNPUBLISHED_NOTICE_B):
+            out.unpublished_venues.append(jcd)
+            i = end + 1
+            continue
         before = len(out.races)
         _parse_block(lines, start, end, jcd, date, out)
         if len(out.races) == before:

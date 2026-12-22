@@ -4,7 +4,10 @@
 保存先は `data/today/` の下（`boatev.today.today_dir` と同じ起点。today がこのモジュールを
 読み込むので、循環を避けて起点の名前だけをここにも持つ）：
 
-- `data/today/bets_log/<YYYYMMDD>.parquet`：1 行 = 1 レースの判定（買い・見送りとも）
+- `data/today/bets_log/<YYYYMMDD>.parquet`：1 行 = 1 レースの判定（買い・見送りとも）。
+  見送りの行には、上限（日次損切り・月予算）と 100 円未満で見送った候補の艇を
+  `candidate_boat` に残す（買いの行は null。`candidate_boat_of` で読む）。
+  `candidate_boat` の無い旧形式のファイルは null で補って読み、書き直すと今の形式になる
 - `data/today/odds_t5/<YYYYMMDD>.parquet`：締切前に取ったオッズ（`pageparse.SCHEMAS["odds_win"]`
   と同じ列、`snapshot="T-5"`）
 - `data/today/.locks/bets_log.lock`：bets_log の読み・更新・書き込みの排他
@@ -77,6 +80,13 @@ EV_KEEP_THRESHOLD = 1.0  # 確定オッズで計算し直した EV がこれ以�
 
 SNAPSHOT_T5 = "T-5"
 
+# candidate_boat を持てる見送りの理由（選別を通った候補があったのに、上限・単位で見送った）
+CANDIDATE_SKIP_REASONS: tuple[str, ...] = (
+    betting.SKIP_BELOW_MIN_UNIT,
+    betting.SKIP_DAILY_STOP_LOSS,
+    betting.SKIP_MONTHLY_BUDGET_EXHAUSTED,
+)
+
 TS_TYPE = pageparse.FETCHED_AT_TYPE  # timestamp[ms, tz=+09:00]
 _STR = pa.string()
 _I32 = pa.int32()
@@ -97,7 +107,10 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("decided_at", TS_TYPE),
             ("decision", _STR),  # bet / skip
             ("skip_reason", _STR),  # betting.SKIP_* など（買いは null）
-            ("boat", _I32),  # 見送りは null
+            ("boat", _I32),  # 買った艇。見送りは null
+            # 見送りの行で、選別（EV・最低勝率・オッズ上限）を通った候補艇。買いの行は null。
+            # 値があるとき p_model・p_final・q_market・odds_at_bet・ev・kelly_f は候補艇の値
+            ("candidate_boat", _I32),
             ("p_model", _F64),
             ("p_final", _F64),  # p*
             ("q_market", _F64),
@@ -137,6 +150,12 @@ SCHEMAS: dict[str, pa.Schema] = {
 _KEYS: dict[str, tuple[str, ...]] = {
     TABLE_BETS_LOG: ("race_id",),
     TABLE_ODDS_T5: ("race_id", "boat"),
+}
+
+# 後から足した列（旧形式のファイルに無くてもよい。読むときに null で補う）
+_ADDED_COLUMNS: dict[str, tuple[str, ...]] = {
+    TABLE_BETS_LOG: ("candidate_boat",),
+    TABLE_ODDS_T5: (),
 }
 
 _FILE_NAME = re.compile(r"^(\d{8})\.parquet$")
@@ -186,10 +205,14 @@ def _read_file(path: Path, table: str) -> list[dict[str, Any]]:
         t = pq.read_table(path)
     except (OSError, pa.ArrowException) as e:
         raise BetsLogError(f"{table} のファイルが読めない: {path}（{e}）") from e
-    missing = [c for c in schema.names if c not in t.column_names]
+    added = _ADDED_COLUMNS[table]
+    missing = [c for c in schema.names if c not in t.column_names and c not in added]
     if missing:
         raise BetsLogError(f"{table} のファイルに列が無い: {path}（{missing}）")
     try:
+        for c in added:
+            if c not in t.column_names:
+                t = t.append_column(schema.field(c), pa.nulls(t.num_rows, schema.field(c).type))
         t = t.select(schema.names).cast(schema)
     except (pa.ArrowException, ValueError) as e:
         raise BetsLogError(f"{table} のファイルの型が違う: {path}（{e}）") from e
@@ -286,8 +309,10 @@ _NONNEG_YEN = ("stake", "placed_stake_yen", "payout_yen", "placed_payout_yen")
 
 def _check_log_row(row: Mapping[str, Any], i: int, m: re.Match[str]) -> None:
     """bets_log の行が budget_state などの読む側の前提を満たすか（入口で止め、記録済みの月を
-    読めなくしない）。買いは stake ≥ 1・boat 1〜6、見送りは stake = 0・boat null、円は 0 以上、
-    jcd・rno は race_id の場・R と一致。
+    読めなくしない）。買いは stake ≥ 1・boat 1〜6・candidate_boat null、見送りは stake = 0・
+    boat null、円は 0 以上、jcd・rno は race_id の場・R と一致。candidate_boat は null か 1〜6、
+    見送りで値があるなら skip_reason が `CANDIDATE_SKIP_REASONS` のどれかで p_final・
+    odds_at_bet・ev がすべてある（null なら従来どおり問わない）。
     """
     rid = row["race_id"]
     what = f"bets_log の行 {i}（{rid}）"
@@ -303,11 +328,37 @@ def _check_log_row(row: Mapping[str, Any], i: int, m: re.Match[str]) -> None:
             raise BetsLogError(f"{what} は買いの行なのに stake が 1 以上でない: {row['stake']!r}")
         if row["boat"] not in betting.VALID_BOATS:
             raise BetsLogError(f"{what} は買いの行なのに boat が 1〜6 でない: {row['boat']!r}")
+        if row["candidate_boat"] is not None:
+            raise BetsLogError(
+                f"{what} は買いの行なのに candidate_boat がある: {row['candidate_boat']!r}"
+            )
     else:
         if row["stake"] != 0:
             raise BetsLogError(f"{what} は見送りの行なのに stake が 0 でない: {row['stake']!r}")
         if row["boat"] is not None:
             raise BetsLogError(f"{what} は見送りの行なのに boat がある: {row['boat']!r}")
+    cand = row["candidate_boat"]
+    if cand is not None:
+        if cand not in betting.VALID_BOATS:
+            raise BetsLogError(f"{what} の candidate_boat が 1〜6 でない: {cand!r}")
+        if row["decision"] != DECISION_BET:
+            if row["skip_reason"] not in CANDIDATE_SKIP_REASONS:
+                raise BetsLogError(
+                    f"{what} は candidate_boat があるのに skip_reason が "
+                    f"{CANDIDATE_SKIP_REASONS} でない: {row['skip_reason']!r}"
+                )
+            for c in ("p_final", "odds_at_bet", "ev"):
+                if row[c] is None:
+                    raise BetsLogError(f"{what} は candidate_boat があるのに {c} が null")
+
+
+def candidate_boat_of(row: Mapping[str, Any]) -> int | None:
+    """そのレースの候補艇。買いは買った艇（boat）、見送りは candidate_boat（無ければ None。
+    キーの無い旧形式の行も None）。
+    """
+    if row.get("decision") == DECISION_BET:
+        return row.get("boat")
+    return row.get("candidate_boat")
 
 
 def _replace_atomic(dest: Path, write: Callable[[BinaryIO], None]) -> None:
@@ -336,8 +387,12 @@ def write_day(data_dir: Path, table: str, date: dt.date, rows: Sequence[Mapping[
     スキーマで表にできない・整数の列に整数でない値・スキーマに無い列・キーの重複や null・
     行の日付（race_id の先頭 8 桁、bets_log は date 列も）がファイルの日付と違う・
     bets_log の decision が bet/skip でない・買い／見送りと stake・boat が合わない・円が負・
-    jcd・rno が race_id と合わない・odds_t5 の snapshot が T-5 でない、は
+    jcd・rno が race_id と合わない・candidate_boat が 1〜6 でない／買いの行にある／見送りで
+    理由が `CANDIDATE_SKIP_REASONS` 外か p_final・odds_at_bet・ev が null・odds_t5 の
+    snapshot が T-5 でない、は
     BetsLogError（ファイルは変えない）。一時ファイルは fsync してから置き換える。
+    常に今のスキーマ（全列）で書く。candidate_boat の無い旧形式の日を書き直すと、その列は
+    null で補われた今の形式になる（ほかの列の値は変わらない）。
     """
     _check_table(table)
     checked = _check_rows(table, date, rows)

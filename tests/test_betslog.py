@@ -837,3 +837,208 @@ def test_summarize_day_empty():
     assert (s.bets, s.skips, s.roi, s.placed_roi) == (0, 1, None, None)
     assert (s.odds_diff_mean, s.odds_diff_median, s.odds_change_median) == (None, None, None)
     assert (s.ev_kept_share, s.all_change_median) == (None, None)
+
+
+# ---------------------------------------------------------------- candidate_boat（s19）
+
+
+def cand_skip(
+    date: dt.date, jcd: str, rno: int, reason: str = "monthly_budget_exhausted", boat: int = 3, **kw
+) -> dict:
+    """候補つきの見送りの行（p・オッズ・EV は候補艇の値）。"""
+    fields = {
+        "skip_reason": reason,
+        "candidate_boat": boat,
+        "p_model": 0.2,
+        "p_final": 0.3,
+        "q_market": 0.25,
+        "odds_at_bet": 4.0,
+        "ev": 1.2,
+        "kelly_f": 0.0166,
+    }
+    return log_row(date, jcd, rno, decision="skip", **(fields | kw))
+
+
+def write_old_format(data: Path, date: dt.date, rows: list[dict], *, drop=("candidate_boat",)):
+    """candidate_boat（など drop の列）の無い旧形式の bets_log のファイルを書く。"""
+    import pyarrow as pa
+
+    schema = betslog.SCHEMAS["bets_log"]
+    old = pa.schema([f for f in schema if f.name not in drop])
+    t = pa.Table.from_pylist([{c: r[c] for c in old.names} for r in rows], schema=old)
+    path = betslog.day_path(data, "bets_log", date)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(t, path)
+    return path
+
+
+def test_read_old_format_without_candidate_boat(tmp_path):
+    data = tmp_path / "data"
+    schema = betslog.SCHEMAS["bets_log"]
+    assert schema.names.index("candidate_boat") == schema.names.index("boat") + 1
+    assert schema.field("candidate_boat").type == "int32"
+    bought = log_row(D, "04", 1, boat=2, stake=200)
+    below_unit = log_row(  # 旧形式の 100 円未満（p_final などあり・艇なし）
+        D,
+        "04",
+        2,
+        decision="skip",
+        skip_reason="below_min_unit",
+        p_final=0.3,
+        odds_at_bet=4.0,
+        ev=1.2,
+        kelly_f=0.0166,
+    )
+    no_cand = log_row(D, "04", 3, decision="skip")
+    rows = [bought, below_unit, no_cand]
+    path = write_old_format(data, D, rows)
+    assert "candidate_boat" not in pq.read_schema(path).names
+
+    back = betslog.read_day(data, "bets_log", D)
+    assert back == rows  # candidate_boat は None、ほかは不変
+    assert all(r["candidate_boat"] is None for r in back)
+    assert [betslog.candidate_boat_of(r) for r in back] == [2, None, None]
+
+    # 書き直すと今のスキーマ、値は同じ
+    write_day(data, "bets_log", D, back)
+    assert pq.read_schema(path).remove_metadata().equals(schema)
+    assert betslog.read_day(data, "bets_log", D) == rows
+
+    # 旧形式の日と今の形式の日が混ざる
+    old_day, new_day = D + dt.timedelta(days=1), D + dt.timedelta(days=2)
+    old_rows = [log_row(old_day, "04", 1)]
+    write_old_format(data, old_day, old_rows)
+    new_rows = [cand_skip(new_day, "04", 1)]
+    write_day(data, "bets_log", new_day, new_rows)
+    mixed = betslog.read_all(data, "bets_log")
+    assert mixed == [*sorted(rows, key=lambda r: r["race_id"]), *old_rows, *new_rows]
+
+
+def test_read_rejects_missing_other_columns(tmp_path):
+    data = tmp_path / "data"
+    write_old_format(data, D, [log_row(D, "04", 1)], drop=("candidate_boat", "stake"))
+    with pytest.raises(BetsLogError, match=r"列が無い.*'stake'"):
+        betslog.read_day(data, "bets_log", D)
+
+    # odds_t5 は全列必須
+    t5_schema = betslog.SCHEMAS["odds_t5"]
+    path = write_day(data, "odds_t5", D, [t5_row(D, "04", 1, 1, 2.0)])
+    t = pq.read_table(path).drop_columns(["odds"])
+    assert "odds" not in t.column_names
+    pq.write_table(t, path)
+    assert "odds" in t5_schema.names
+    with pytest.raises(BetsLogError, match=r"列が無い.*'odds'"):
+        betslog.read_day(data, "odds_t5", D)
+
+
+def test_write_validates_candidate_boat(tmp_path):
+    data = tmp_path / "data"
+    assert betslog.CANDIDATE_SKIP_REASONS == (
+        "below_min_unit",
+        "daily_stop_loss",
+        "monthly_budget_exhausted",
+    )
+    # 受け入れ：3 つの理由それぞれ
+    ok = [
+        cand_skip(D, "04", i + 1, reason) for i, reason in enumerate(betslog.CANDIDATE_SKIP_REASONS)
+    ]
+    path = write_day(data, "bets_log", D, ok)
+    assert [r["candidate_boat"] for r in betslog.read_day(data, "bets_log", D)] == [3, 3, 3]
+    before = path.read_bytes()
+
+    bad = {
+        "candidate_boat 0": cand_skip(D, "05", 1, boat=0),
+        "candidate_boat 7": cand_skip(D, "05", 1, boat=7),
+        "candidate_boat float": cand_skip(D, "05", 1, boat=2.0),
+        "買いの行に candidate_boat": log_row(D, "05", 1, boat=3, candidate_boat=4),
+        "買いの行に candidate_boat（boat と同じ）": log_row(D, "05", 1, boat=3, candidate_boat=3),
+        "理由が no_qualifying_candidate": cand_skip(D, "05", 1, "no_qualifying_candidate"),
+        "理由が no_valid_runners": cand_skip(D, "05", 1, "no_valid_runners"),
+        "理由が None": cand_skip(D, "05", 1, None),
+        "p_final null": cand_skip(D, "05", 1, p_final=None),
+        "odds_at_bet null": cand_skip(D, "05", 1, odds_at_bet=None),
+        "ev null": cand_skip(D, "05", 1, ev=None),
+    }
+    for name, row in bad.items():
+        with pytest.raises(BetsLogError):
+            write_day(data, "bets_log", D, [*ok, row])
+            pytest.fail(f"受け付けた: {name}")
+        assert path.read_bytes() == before, name
+        assert files_in(path.parent) == [path.name], name
+
+    # candidate_boat が null の見送りは p_final などの有無を問わない（s11 からの 100 円未満の行）
+    plain = log_row(
+        D, "06", 1, decision="skip", skip_reason="below_min_unit", p_final=0.3, odds_at_bet=4.0
+    )
+    write_day(data, "bets_log", D, [*ok, plain])
+    assert len(betslog.read_day(data, "bets_log", D)) == 4
+
+
+def test_candidate_fields_do_not_change_budget_or_settle():
+    d1, d2 = dt.date(2026, 1, 14), D
+    cand_cols = (
+        "candidate_boat",
+        "p_final",
+        "odds_at_bet",
+        "ev",
+        "kelly_f",
+        "p_model",
+        "q_market",
+    )
+
+    def month() -> list[dict]:
+        return [
+            log_row(d1, "04", 1, stake=500, result="lose", payout_yen=0),
+            cand_skip(d1, "04", 2, "daily_stop_loss"),
+            log_row(d2, "04", 1, stake=300, placed=True, placed_stake_yen=300),
+            cand_skip(d2, "04", 2, "below_min_unit"),
+            cand_skip(d2, "04", 3, "monthly_budget_exhausted", boat=5),
+            log_row(d2, "04", 4, decision="skip"),
+        ]
+
+    with_cand = month()
+    plain = [{**r, **dict.fromkeys(cand_cols)} if r["decision"] == "skip" else r for r in month()]
+    assert any(r["candidate_boat"] is not None for r in with_cand)
+    assert all(r["candidate_boat"] is None for r in plain)
+
+    assert budget_state(with_cand, RULES, d2) == budget_state(plain, RULES, d2)
+    assert month_status(with_cand, RULES, d2) == month_status(plain, RULES, d2)
+    day_with = [r for r in with_cand if r["date"] == d2]
+    day_plain = [r for r in plain if r["date"] == d2]
+
+    # settle（確定オッズの経路）を通した後の日次の集計も、候補の列に影響されない
+    outcomes = betslog.race_outcomes(
+        *outcome_tables(d2, {("04", 1): {"results": six((1,)), "win": {1: 400}}})
+    )
+    final = {(day_with[0]["race_id"], 1): 4.0}
+    final |= {(r["race_id"], r["candidate_boat"]): 3.5 for r in day_with if r["candidate_boat"]}
+    t5 = [t5_row(d2, "04", 1, 1, 4.0)] + [
+        t5_row(d2, "04", int(r["race_id"][-2:]), r["candidate_boat"], 4.0)
+        for r in day_with
+        if r["candidate_boat"]
+    ]
+    at = now_at(d2 + dt.timedelta(days=1), 9)
+    before = [dict(r) for r in day_with]
+    out_with = betslog.settle_rows(day_with, outcomes, final, at)
+    out_plain = betslog.settle_rows(day_plain, outcomes, final, at)
+    assert day_with == before
+    s_with = betslog.summarize_day(out_with, t5, final)
+    assert s_with == betslog.summarize_day(out_plain, t5, final)
+    assert s_with.odds_compared == 1 and s_with.ev_kept_share is not None  # 買いの行の経路
+    assert s_with.all_compared == 3
+
+    # settle は候補つき見送りの行をそのまま返す（final_odds も null のまま）
+    for src, got in zip(day_with, out_with, strict=True):
+        if src["decision"] == "skip":
+            assert got == src
+            assert got["final_odds"] is None
+
+
+def test_candidate_boat_of():
+    assert betslog.candidate_boat_of(log_row(D, "04", 1, boat=4)) == 4
+    assert betslog.candidate_boat_of(cand_skip(D, "04", 2, boat=5)) == 5
+    assert betslog.candidate_boat_of(log_row(D, "04", 3, decision="skip")) is None
+    # キーの無い旧形式の dict
+    assert betslog.candidate_boat_of({"decision": "bet", "boat": 2}) == 2
+    assert betslog.candidate_boat_of({"decision": "skip", "boat": None}) is None
+    assert betslog.candidate_boat_of({"decision": "skip"}) is None

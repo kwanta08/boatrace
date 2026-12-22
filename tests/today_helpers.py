@@ -160,6 +160,8 @@ def log_row(
     **fields: Any,
 ) -> dict[str, Any]:
     """bets_log の 1 行（全列）。見送りは boat・p・オッズ・EV を null、stake を 0 にする。
+    candidate_boat は既定で null（候補つきの見送りは fields で candidate_boat・skip_reason・
+    p_final・odds_at_bet・ev を渡す）。
 
     fields で任意の列を上書きする（`placed`・`payout_yen`・`result` など）。
     """
@@ -180,6 +182,7 @@ def log_row(
         "decision": decision,
         "skip_reason": None if bet else "no_qualifying_candidate",
         "boat": boat if bet else None,
+        "candidate_boat": None,
         "p_model": 0.28 if bet else None,
         "p_final": 0.30 if bet else None,
         "q_market": 0.25 if bet else None,

@@ -1009,13 +1009,35 @@ def _race_log_row(
     rules: BettingRules,
     fm: model.FundamentalModel,
     bm: blend.BlendModel,
+    candidate: betting.CandidateBet | None = None,
 ) -> dict[str, Any]:
-    """decide_bet の結果をそのまま bets_log の 1 行にする（見送りは boat=None・stake=0）。"""
+    """decide_bet の判定（と候補つき見送りの候補）を bets_log の 1 行にする。
+
+    見送りは boat=None・stake=0。
+    候補つきの見送り（candidate。上限・100 円未満で見送った行）は、candidate_boat と
+    p_model・q_market・p_final・odds_at_bet・ev・kelly_f に候補艇の値を入れる（boat・stake・
+    decision は見送りのまま）。買いの行の candidate_boat は null。
+    """
     bet = decision.should_bet
     p_model = q_market = None
+    candidate_boat = None
+    p_final, odds_at_bet, ev, kelly_f = (
+        decision.p_star,
+        decision.odds,
+        decision.ev,
+        decision.kelly_f,
+    )
     if bet:
         i = boats.index(decision.boat)
         p_model, q_market = _opt_float(p[i]), _opt_float(q[i])
+    elif candidate is not None:
+        i = boats.index(candidate.boat)
+        p_model, q_market = _opt_float(p[i]), _opt_float(q[i])
+        candidate_boat = candidate.boat
+        p_final, odds_at_bet, ev = candidate.p_star, candidate.odds, candidate.ev
+        if decision.reason != betting.SKIP_BELOW_MIN_UNIT:
+            # 上限で止まった判定は選別の前に返るので kelly_f が無い。compute_stake_yen と同じ式
+            kelly_f = betting.kelly_fraction(candidate.p_star, candidate.odds, rules.kelly)
     row: dict[str, Any] = dict.fromkeys(betslog.SCHEMAS[betslog.TABLE_BETS_LOG].names)
     row.update(
         race_id=rid,
@@ -1027,12 +1049,13 @@ def _race_log_row(
         decision=betslog.DECISION_BET if bet else betslog.DECISION_SKIP,
         skip_reason=None if bet else decision.reason,
         boat=decision.boat if bet else None,
+        candidate_boat=candidate_boat,
         p_model=p_model,
-        p_final=_opt_float(decision.p_star),
+        p_final=_opt_float(p_final),
         q_market=q_market,
-        odds_at_bet=_opt_float(decision.odds),
-        ev=_opt_float(decision.ev),
-        kelly_f=_opt_float(decision.kelly_f),
+        odds_at_bet=_opt_float(odds_at_bet),
+        ev=_opt_float(ev),
+        kelly_f=_opt_float(kelly_f),
         stake=int(decision.stake_yen) if bet else 0,
         bankroll_yen=state.bankroll_yen,
         rules_json=betslog.rules_json(rules),
@@ -1042,6 +1065,35 @@ def _race_log_row(
         beta=float(bm.beta),
     )
     return row
+
+
+def _skip_candidate(
+    decision: betting.BetDecision,
+    boats: list[int],
+    ps_list: list[float | None],
+    odds: list[float],
+    mask: list[bool],
+    rules: BettingRules,
+) -> betting.CandidateBet | None:
+    """上限（日次損切り・月予算）・100 円未満で見送った行に残す候補艇（無ければ None）。
+
+    買い、または理由が `betslog.CANDIDATE_SKIP_REASONS` 以外の見送りは None。それ以外は
+    decide_bet と同じ入力・同じ選別の `betting.select_candidate` で求める。100 円未満は
+    decide_bet が選別を通っているので、候補が無い・(p*, オッズ, EV) が判定と違えば ValueError
+    （記録しない）。
+    """
+    if decision.should_bet or decision.reason not in betslog.CANDIDATE_SKIP_REASONS:
+        return None
+    cand = betting.select_candidate(boats, ps_list, odds, rules, mask=mask)
+    if decision.reason == betting.SKIP_BELOW_MIN_UNIT and (
+        cand is None
+        or (cand.p_star, cand.odds, cand.ev) != (decision.p_star, decision.odds, decision.ev)
+    ):
+        raise ValueError(
+            f"100 円未満の見送りの候補が判定と合わない: 判定 "
+            f"({decision.p_star}, {decision.odds}, {decision.ev}) / 候補 {cand}"
+        )
+    return cand
 
 
 def _print_race_table(
@@ -1364,9 +1416,10 @@ def _decide_and_record(
         with betslog.log_lock(data_dir):
             all_rows = betslog.read_all(data_dir, betslog.TABLE_BETS_LOG)
             state = betslog.budget_state(all_rows, rules, date, exclude_race_id=rid)
+            ps_list = [_opt_float(v) for v in ps]
             decision = betting.decide_bet(
                 boats,
-                [_opt_float(v) for v in ps],
+                ps_list,
                 odds,
                 rules=rules,
                 state=state,
@@ -1375,6 +1428,7 @@ def _decide_and_record(
             )
             # 上限・単位・停止の検査（運用側は s09 の上限のまま。上限外しの口は無い）
             betting.apply_bet(state, date, decision, rules)
+            candidate = _skip_candidate(decision, boats, ps_list, odds, mask, rules)
             row = _race_log_row(
                 rid=rid,
                 date=date,
@@ -1390,6 +1444,7 @@ def _decide_and_record(
                 rules=rules,
                 fm=fm,
                 bm=bm,
+                candidate=candidate,
             )
             day_rows = [r for r in all_rows if r["date"] == date]
             new_day = betslog.upsert_decision(day_rows, row)

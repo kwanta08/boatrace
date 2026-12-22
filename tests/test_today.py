@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import datetime as dt
 import json
 import math
@@ -1339,6 +1340,8 @@ def test_race_computes_pstar_ev_stake_like_backtest(rw, capsys, prob_spy):
     i = exp["boats"].index(dec.boat)
     assert row["decision"] == "bet" and row["skip_reason"] is None
     assert row["boat"] == dec.boat
+    assert row["candidate_boat"] is None
+    assert betslog.candidate_boat_of(row) == dec.boat
     assert row["stake"] == dec.stake_yen
     assert row["p_model"] == exp["p"][i]
     assert row["q_market"] == exp["q"][i]
@@ -1453,6 +1456,8 @@ def test_race_skip_prints_miokuri_and_logs(rw, capsys):
     assert row["skip_reason"] == betting.SKIP_NO_QUALIFYING_CANDIDATE
     assert row["stake"] == 0 and row["boat"] is None
     assert row["p_model"] is None and row["q_market"] is None
+    for c in ("candidate_boat", "p_final", "odds_at_bet", "ev", "kelly_f"):
+        assert row[c] is None, c
     assert "推奨累計 0 円" in out and "残り 10,000 円" in out
 
 
@@ -1535,6 +1540,120 @@ def test_race_respects_daily_stop_loss(rw, capsys):
     assert row["stake"] == 0
     assert "見送り（daily_stop_loss）" in out
     assert "停止中（日次損切り）" in out
+
+
+CAP_PRIOR = {
+    # 当月の推奨累計 10,000 円（前の日の 1,000 円 × 10）
+    betting.SKIP_MONTHLY_BUDGET_EXHAUSTED: lambda: [
+        log_row(D - dt.timedelta(days=k), "04", 1, stake=1000) for k in range(1, 11)
+    ],
+    # 当日の未精算の推奨累計 1,000 円（損失とみなす）
+    betting.SKIP_DAILY_STOP_LOSS: lambda: [
+        log_row(D, "04", 1, stake=600),
+        log_row(D, "20", 1, stake=400),
+    ],
+}
+
+
+def assert_candidate_row_matches_uncapped(rw, row, exp_cfg=None):
+    """上限の無い状態の decide_bet（expected_race）が選ぶ艇・値と候補の行が一致する。"""
+    exp = expected_race(exp_cfg or rw, FIX_ODDS, [])
+    dec = exp["dec"]
+    assert dec.should_bet
+    i = exp["boats"].index(dec.boat)
+    assert row["decision"] == "skip" and row["stake"] == 0 and row["boat"] is None
+    assert row["candidate_boat"] == dec.boat
+    assert betslog.candidate_boat_of(row) == dec.boat
+    assert row["p_final"] == dec.p_star == exp["ps"][i]
+    assert row["odds_at_bet"] == dec.odds == FIX_ODDS[dec.boat]
+    assert row["ev"] == dec.ev
+    assert row["kelly_f"] == dec.kelly_f
+    assert row["p_model"] == exp["p"][i]
+    assert row["q_market"] == exp["q"][i]
+    return dec
+
+
+def test_race_monthly_cap_records_candidate(rw, capsys):
+    write_log(rw, CAP_PRIOR[betting.SKIP_MONTHLY_BUDGET_EXHAUSTED]())
+    code, out, _ = run_race(rw, capsys)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["skip_reason"] == betting.SKIP_MONTHLY_BUDGET_EXHAUSTED
+    assert_candidate_row_matches_uncapped(rw, row)
+    # 表示は従来どおり（候補は買い目として出さない）
+    assert "見送り（monthly_budget_exhausted）" in out
+    assert "買い：" not in out and "--record 04 3" not in out
+    assert "推奨累計 10,000 円" in out and "残り 0 円" in out
+
+
+def test_race_daily_stop_records_candidate(rw, capsys):
+    write_log(rw, CAP_PRIOR[betting.SKIP_DAILY_STOP_LOSS]())
+    code, out, _ = run_race(rw, capsys)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["skip_reason"] == betting.SKIP_DAILY_STOP_LOSS
+    assert_candidate_row_matches_uncapped(rw, row)
+    assert "見送り（daily_stop_loss）" in out
+    assert "買い：" not in out and "--record 04 3" not in out
+    assert "停止中（日次損切り）" in out
+
+
+@pytest.mark.parametrize("reason", sorted(CAP_PRIOR))
+def test_race_capped_without_candidate_keeps_nulls(rw, capsys, reason):
+    write_log(rw, CAP_PRIOR[reason]())
+    code, out, _ = run_race(rw, capsys, odds=ALL_EVEN)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["decision"] == "skip" and row["skip_reason"] == reason
+    for c in ("candidate_boat", "p_final", "odds_at_bet", "ev", "kelly_f", "p_model", "q_market"):
+        assert row[c] is None, c
+    assert betslog.candidate_boat_of(row) is None
+
+
+def small_cfg(rw):
+    """資金 4,000 円 → 1 点上限 80 円 → 100 円未満で見送りになる設定。"""
+    return dataclasses.replace(rw, monthly_yen=4000)
+
+
+def test_race_below_min_unit_records_candidate_boat(rw, capsys):
+    cfg4000 = small_cfg(rw)
+    below = expected_race(cfg4000, FIX_ODDS, [])["dec"]
+    assert not below.should_bet and below.reason == betting.SKIP_BELOW_MIN_UNIT
+    code, out, _ = run_race(cfg4000, capsys)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["skip_reason"] == betting.SKIP_BELOW_MIN_UNIT
+    # p_final・オッズ・EV・kelly_f は従来どおり判定の値
+    assert row["p_final"] == below.p_star
+    assert row["odds_at_bet"] == below.odds
+    assert row["ev"] == below.ev
+    assert row["kelly_f"] == below.kelly_f
+    # 艇・p・q は既定設定で買いになる艇（同じ選別）
+    exp = expected_race(rw, FIX_ODDS, [])
+    dec = exp["dec"]
+    i = exp["boats"].index(dec.boat)
+    assert row["candidate_boat"] == dec.boat and row["boat"] is None and row["stake"] == 0
+    assert row["p_model"] == exp["p"][i] and row["q_market"] == exp["q"][i]
+    assert "見送り（below_min_unit）" in out
+    assert "買い：" not in out and "--record 04 3" not in out
+
+
+@pytest.mark.parametrize("mode", ["none", "other_value"])
+def test_race_below_min_unit_candidate_mismatch_not_recorded(rw, capsys, monkeypatch, mode):
+    cfg4000 = small_cfg(rw)
+    real = betting.select_candidate
+
+    def fake(*a, **kw):
+        cand = real(*a, **kw)
+        if mode == "none":
+            return None
+        return dataclasses.replace(cand, ev=cand.ev + 0.5)
+
+    monkeypatch.setattr(betting, "select_candidate", fake)
+    code, out, _ = run_race(cfg4000, capsys)
+    assert code == 1
+    assert "判定を作れない" in out and "記録していない" in out
+    assert no_log(cfg4000)
 
 
 def test_race_rejects_non_exec_role(rw, capsys):
@@ -2594,3 +2713,66 @@ def test_prepare_with_unpublished_venues_pins_current_behavior(
     assert out.count("飛ばし") >= 2
     assert "2026-01-14 B:なし K:TXT 飛ばし" in out and "2026-01-15 B:TXT K:なし 飛ばし" in out
     assert "データ未登録" not in out
+
+
+# ---------------------------------------------------------------- 旧形式の日
+
+
+def write_old_format_day(cfg, rows: list[dict], date: dt.date = D) -> Path:
+    """candidate_boat の列が無い旧形式の bets_log のファイルを書く。"""
+    old = pa.schema([f for f in betslog.SCHEMAS["bets_log"] if f.name != "candidate_boat"])
+    t = pa.Table.from_pylist([{c: r[c] for c in old.names} for r in rows], schema=old)
+    path = betslog.day_path(cfg.data_dir, "bets_log", date)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(t, path)
+    return path
+
+
+def test_race_on_old_format_day_keeps_old_rows(rw, capsys):
+    old_row = log_row(D, "20", 1, stake=300)
+    path = write_old_format_day(rw, [old_row])
+    assert "candidate_boat" not in pq.read_schema(path).names
+    code, out, _ = run_race(rw, capsys)
+    assert code == 0, out
+    rows = log_rows(rw)
+    assert rows["202601152001"] == old_row  # candidate_boat None で他の値は同じ
+    assert rows[RID]["decision"] == "bet"
+    assert pq.read_schema(path).remove_metadata().equals(betslog.SCHEMAS["bets_log"])
+
+
+def test_record_on_old_format_day(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    bought = log_row(D, "04", 5, stake=300)
+    other = log_row(D, "20", 1, decision="skip")
+    path = write_old_format_day(cfg, [bought, other])
+    code, _ = record(cfg, capsys, "04", 5, 300)
+    assert code == 0
+    rows = log_rows(cfg)
+    assert rows["202601150405"] == {
+        **bought,
+        "placed": True,
+        "placed_stake_yen": 300,
+        "placed_at": NOON,
+    }
+    assert rows["202601152001"] == other
+    assert pq.read_schema(path).remove_metadata().equals(betslog.SCHEMAS["bets_log"])
+
+
+def test_settle_on_old_format_day_matches_new_format(tmp_path, no_download, no_page_fetch, capsys):
+    results = {}
+    for name, old in (("new", False), ("old", True)):
+        cfg = make_cfg(tmp_path / name)
+        settle_log(cfg)
+        if old:
+            path = write_old_format_day(cfg, betslog.read_day(cfg.data_dir, "bets_log", D))
+            assert "candidate_boat" not in pq.read_schema(path).names
+        place_tables(cfg, D, settle_tables(D, SETTLE_SPEC))
+        place_final_odds(cfg, D, FINAL_ODDS)
+        code, out = settle(cfg, capsys)
+        day_path = betslog.day_path(cfg.data_dir, "bets_log", D)
+        assert pq.read_schema(day_path).remove_metadata().equals(betslog.SCHEMAS["bets_log"])
+        results[name] = (code, out, list(betslog.read_day(cfg.data_dir, "bets_log", D)))
+    assert results["old"][0] == results["new"][0] == 0
+    assert results["old"][1] == results["new"][1]
+    assert results["old"][2] == results["new"][2]
+    assert all(r["candidate_boat"] is None for r in results["old"][2])

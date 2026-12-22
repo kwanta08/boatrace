@@ -291,10 +291,41 @@ def calibration_table(
 
 # ---------- LightGBM の学習・予測 ----------
 
-MODEL_FEATURES: tuple[str, ...] = tuple(FEATURE_COLUMNS)
-"""勝率モデルの特徴量（FEATURE_COLUMNS と同じ 49 列、順序はそのまま）。
+MODEL_EXCLUDED_FEATURES: tuple[str, ...] = (
+    "exhibition_course",
+    "tilt",
+    "parts_changed",
+    "tilt_rank",
+    "tilt_diff",
+)
+"""features には出すが勝率モデルの特徴量からは外す列（FEATURE_COLUMNS の順）。
+
+展示進入・チルト（とその順位・差）・部品交換は直前情報ページ由来で、学習期間（2020-01〜2024-06）
+で値があるのは 2023-12-09 の 4 レース 24 行だけ（残りは null）。一方 valid は 98% 前後に値がある。
+学習期間にほとんど値が無い列を入れると、``min_data_in_leaf=20`` でも 24 行で分割を作りうるため
+外す（2026-12-22 利用者決定）。
+
+戻す条件：学習期間が直前情報ページの期間（2024-07-01 以降）にかかるようになったら（学習期間を
+後ろにずらす・ウォークフォワードで再学習するなど）この定数を見直して戻す。戻すときは features の
+再実行は要らず、再学習だけ（FEATURES_VERSION は変えない）。
+
+FEATURE_COLUMNS に無い名前があればモジュールの読み込み時に RuntimeError（綴りの誤りで
+「外したつもりで外れていない」を防ぐ）。
+"""
+
+_unknown_excluded = [c for c in MODEL_EXCLUDED_FEATURES if c not in FEATURE_COLUMNS]
+if _unknown_excluded:
+    raise RuntimeError(
+        f"MODEL_EXCLUDED_FEATURES が FEATURE_COLUMNS に無い: {', '.join(_unknown_excluded)}"
+    )
+
+MODEL_FEATURES: tuple[str, ...] = tuple(
+    c for c in FEATURE_COLUMNS if c not in MODEL_EXCLUDED_FEATURES
+)
+"""勝率モデルの特徴量（FEATURE_COLUMNS から MODEL_EXCLUDED_FEATURES を除いた 44 列、順序そのまま）。
 
 grade は開催グレードの順序の符号（一般=0 … SG=4、int）で、推定不能な null は NaN になる。
+除外の理由と戻す条件は MODEL_EXCLUDED_FEATURES の docstring。
 オッズ・払戻は入れない（時点ルール 5）。
 """
 

@@ -273,10 +273,22 @@ def test_dependencies_pinned():
 
 
 def test_model_features():
-    assert model.MODEL_FEATURES == tuple(features.FEATURE_COLUMNS)
-    assert len(model.MODEL_FEATURES) == 49
-    assert len(set(model.MODEL_FEATURES)) == 49
-    assert "grade" in model.MODEL_FEATURES
+    assert model.MODEL_EXCLUDED_FEATURES == (
+        "exhibition_course",
+        "tilt",
+        "parts_changed",
+        "tilt_rank",
+        "tilt_diff",
+    )
+    assert set(model.MODEL_EXCLUDED_FEATURES) <= set(features.FEATURE_COLUMNS)
+    assert model.MODEL_FEATURES == tuple(
+        c for c in features.FEATURE_COLUMNS if c not in model.MODEL_EXCLUDED_FEATURES
+    )
+    assert len(model.MODEL_FEATURES) == 44
+    assert len(set(model.MODEL_FEATURES)) == 44
+    assert not set(model.MODEL_EXCLUDED_FEATURES) & set(model.MODEL_FEATURES)
+    for c in ("grade", "exhibition_time", "exhibition_time_rank", "exhibition_time_diff"):
+        assert c in model.MODEL_FEATURES, c
     schema = features.SCHEMAS["features"]
     for c in model.MODEL_FEATURES:
         t = schema.field(c).type
@@ -324,18 +336,42 @@ def test_feature_matrix_nulls_to_nan():
     table = pa.table(cols, names=names)
     x = model.feature_matrix(table)
     assert x.dtype == np.float64
-    assert x.shape == (3, 49)
+    assert x.shape == (3, 44)
     idx = {c: j for j, c in enumerate(model.MODEL_FEATURES)}
     np.testing.assert_array_equal(x[:, idx["boat"]], [1.0, np.nan, 3.0])
     np.testing.assert_array_equal(x[:, idx["nat_win"]], [5.5, 6.25, np.nan])
     np.testing.assert_array_equal(x[:, idx["jcd"]], [np.nan, 24.0, 1.0])
-    assert np.isnan(x[:, idx["tilt"]]).all()
-    assert model.feature_matrix(table.slice(0, 0)).shape == (0, 49)
+    assert np.isnan(x[:, idx["exhibition_time"]]).all()
+    assert model.feature_matrix(table.slice(0, 0)).shape == (0, 44)
     with pytest.raises(model.FundamentalModelError, match="wind_dir"):
         model.feature_matrix(table.drop_columns(["wind_dir"]))
-    bad = table.set_column(table.column_names.index("tilt"), "tilt", pa.array(["x", "y", "z"]))
-    with pytest.raises(model.FundamentalModelError, match="tilt"):
+    bad = table.set_column(
+        table.column_names.index("exhibition_time"), "exhibition_time", pa.array(["x", "y", "z"])
+    )
+    with pytest.raises(model.FundamentalModelError, match="exhibition_time"):
         model.feature_matrix(bad)
+
+
+def _replace_columns(table: pa.Table, values: dict[str, pa.Array]) -> pa.Table:
+    for name, arr in values.items():
+        table = table.set_column(table.column_names.index(name), name, arr)
+    return table
+
+
+def test_feature_matrix_ignores_excluded_columns():
+    table, _ = synth_features(4, seed=5, prefix="x")
+    assert list(table.column_names) == list(features.SCHEMAS["features"].names)
+    base = model.feature_matrix(table)
+    assert base.shape == (24, 44)
+    n = table.num_rows
+    schema = features.SCHEMAS["features"]
+    nulls = {c: pa.nulls(n, type=schema.field(c).type) for c in model.MODEL_EXCLUDED_FEATURES}
+    nums = {c: pa.array(np.arange(n) + 7.5, type=pa.float64()) for c in nulls}
+    strs = {c: pa.array(["abc"] * n) for c in nulls}
+    for repl in (nulls, nums, strs):
+        np.testing.assert_array_equal(model.feature_matrix(_replace_columns(table, repl)), base)
+    dropped = table.drop_columns(list(model.MODEL_EXCLUDED_FEATURES))
+    np.testing.assert_array_equal(model.feature_matrix(dropped), base)
 
 
 def test_feature_matrix_encodes_grade_from_build_day():
@@ -458,6 +494,24 @@ def _meta(best: int, temperature: float = 1.3) -> dict:
         "note": "検証用",
         "calibration": [{"lo": 0.0, "hi": 0.1, "n": 0, "mean_p": None, "win_rate": None}],
     }
+
+
+def test_win_probs_ignore_excluded_columns(trained):
+    fm = model.FundamentalModel(lgb.Booster(model_str=trained["text"]), 1.3, _meta(trained["best"]))
+    assert not set(fm.features) & set(model.MODEL_EXCLUDED_FEATURES)
+    valid = trained["valid"]
+    base = fm.win_probs(valid)
+    n = valid.num_rows
+    schema = features.SCHEMAS["features"]
+    changed = valid
+    for k, c in enumerate(model.MODEL_EXCLUDED_FEATURES):
+        typ = schema.field(c).type
+        arr = pa.array(np.full(n, 3 + k), type=typ)
+        changed = changed.set_column(changed.column_names.index(c), c, arr)
+    np.testing.assert_array_equal(fm.win_probs(changed), base)
+    np.testing.assert_array_equal(
+        fm.win_probs(changed.drop_columns(list(model.MODEL_EXCLUDED_FEATURES))), base
+    )
 
 
 def test_train_learns_signal(trained):

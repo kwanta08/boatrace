@@ -578,6 +578,13 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject)
 
 
+def test_feature_read_columns_exclude_model_excluded():
+    assert not set(train.FEATURE_READ_COLUMNS) & set(model.MODEL_EXCLUDED_FEATURES)
+    assert train.FEATURE_READ_COLUMNS == tuple(
+        dict.fromkeys(("race_id", "boat", *model.MODEL_FEATURES))
+    )
+
+
 def test_train_writes_model_and_json(trained):
     cfg, world, out = trained["cfg"], trained["world"], trained["out"]
     assert trained["code"] == 0, out
@@ -588,6 +595,8 @@ def test_train_writes_model_and_json(trained):
     assert meta["format"] == "boatev.fundamental/1"
     assert meta["model_file"] == "fundamental.txt"
     assert meta["features"] == list(model.MODEL_FEATURES)
+    assert len(meta["features"]) == 44
+    assert not set(meta["features"]) & set(model.MODEL_EXCLUDED_FEATURES)
     assert meta["categorical_features"] == ["jcd", "wind_dir"]
     assert meta["features_version"] == features.FEATURES_VERSION
     assert meta["score"] == "raw"

@@ -1365,6 +1365,84 @@ def test_race_computes_pstar_ev_stake_like_backtest(rw, capsys, prob_spy):
     assert "boatev today --record 04 3 <購入額>" in out
 
 
+def _save_signal_models(models_dir, names, signal, lo, hi):
+    """signal 列の値で勝ち負けが決まる軽量な段階 1・2 モデルを保存する（p が艇ごとに違う）。"""
+    import lightgbm as lgb
+
+    rng = np.random.default_rng(7)
+    n = 600
+    x = rng.normal(size=(n, len(names)))
+    x[:, names.index(signal)] = rng.uniform(lo, hi, size=n)
+    for c in model.MODEL_CATEGORICAL:
+        x[:, names.index(c)] = rng.integers(1, 5, size=n)
+    y = (x[:, names.index(signal)] > (lo + hi) / 2).astype(np.float64)
+    params = dict(model.LGB_PARAMS)
+    dtrain = lgb.Dataset(
+        x,
+        label=y,
+        feature_name=list(names),
+        categorical_feature=list(model.MODEL_CATEGORICAL),
+        params=params,
+    )
+    booster = lgb.train(params, dtrain, num_boost_round=10)
+    model.save_fundamental(
+        models_dir,
+        booster.model_to_string(num_iteration=10),
+        {"temperature": 0.8, "features": list(names)},
+    )
+    sha = model.load_fundamental(models_dir).meta["model_sha256"]
+    blend.save_blend(models_dir, 0.9, 0.2, sha, {"temperature": 0.8})
+
+
+def _null_columns(table, names):
+    for c in names:
+        i = table.column_names.index(c)
+        table = table.set_column(i, c, pa.nulls(table.num_rows, type=table.schema.field(c).type))
+    return table
+
+
+def _shift_columns(table, names):
+    """値のある数値列を別の値に替える（型はそのまま）。"""
+    for c in names:
+        i = table.column_names.index(c)
+        typ = table.schema.field(c).type
+        arr = pa.array(np.arange(table.num_rows)[::-1] * 3 + 11, type=pa.float64()).cast(typ)
+        table = table.set_column(i, c, arr)
+    return table
+
+
+def test_race_model_features_exclude_exhibition_columns(rw, capsys, prob_spy):
+    excluded = model.MODEL_EXCLUDED_FEATURES
+    # 艇ごとに p が違う（一様でない）モデルに差し替える。nat_win は今日の表で艇ごとに違う
+    _save_signal_models(rw.models_dir, list(model.MODEL_FEATURES), "nat_win", 3.0, 6.5)
+    fm = model.load_fundamental(rw.models_dir)
+    assert tuple(fm.features) == tuple(model.MODEL_FEATURES)
+    assert not set(fm.features) & set(excluded)
+
+    code, out, _ = run_race(rw, capsys)
+    assert code == 0, out
+    # spy は win_probs の呼び出しごとに上書きされるので、先に取り出す
+    p_today = np.array(prob_spy["p"])
+    table = prob_spy["table"]
+    mask = list(prob_spy["mask"])
+    assert np.ptp(p_today) > 0.01  # 一様でない
+    # 直前情報ページ由来の除外列には値が入っている（比べる意味のある形）
+    assert all(table.column(c).null_count < table.num_rows for c in excluded)
+
+    for changed in (_null_columns(table, excluded), _shift_columns(table, excluded)):
+        p_other = fm.win_probs(changed, mask)  # prob_spy を上書きしても p_today は別の配列
+        np.testing.assert_array_equal(p_today, p_other)
+
+    # 対照：除外列を特徴量に含むモデルなら、除外列の値で p が変わる（比較が区別できる）
+    ctrl_dir = rw.models_dir.parent / "ctrl_models"
+    _save_signal_models(ctrl_dir, list(features.FEATURE_COLUMNS), "tilt", -1.0, 3.5)
+    ctrl = model.load_fundamental(ctrl_dir)
+    assert set(excluded) <= set(ctrl.features)
+    p_with = ctrl.win_probs(table, mask)
+    p_without = ctrl.win_probs(_null_columns(table, excluded), mask)
+    assert not np.array_equal(p_with, p_without)
+
+
 def test_race_skip_prints_miokuri_and_logs(rw, capsys):
     code, out, _ = run_race(rw, capsys, odds=ALL_EVEN)
     assert code == 0, out

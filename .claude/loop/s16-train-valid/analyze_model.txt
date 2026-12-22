@@ -1,0 +1,158 @@
+models_dir: C:\Users\81901\boatrace\models
+
+## 1. 読み戻し検証
+load_fundamental: OK（T = 1.3617393769882413、features 44 列）
+load_blend(verify_fundamental=True): OK（α = 0.756281365554796、β = 0.2999007063137518）
+fundamental.txt: 1,770,673 bytes、sha256 2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc
+fundamental.json model_sha256 一致: True
+blend.json model_sha256 一致: True
+blend.json temperature 一致: True
+booster.feature_name() == JSON features: True
+features == model.MODEL_FEATURES: True
+model.MODEL_EXCLUDED_FEATURES: ('exhibition_course', 'tilt', 'parts_changed', 'tilt_rank', 'tilt_diff')
+除外 5 列が features に無い: True
+features = FEATURE_COLUMNS − 除外 5 列（順序どおり）: True
+features の列数: 44（FEATURE_COLUMNS 49）
+categorical_features: ['jcd', 'wind_dir']
+features_version: 2
+lightgbm: 4.6.0
+num_boost_round 500、best_iteration 500、early_stopping False、booster.current_iteration() 500
+created_at: 2026-12-22T16:56:41+09:00（blend 2026-12-22T16:56:45+09:00）
+
+## 2. fundamental.json・blend.json の主な値
+periods: {'train': ['2020-01-01', '2024-06-30'], 'valid': ['2024-07-01', '2025-06-30']}
+data.train: {"days": 1643, "races": 248568, "rows": 1488126, "excluded": {"canceled": 19512, "no_results": 0, "no_result_row": 0, "absent": 3282, "no_winner": 0}}
+data.valid: {"days": 365, "races": 55462, "rows": 332035, "excluded": {"canceled": 5124, "no_results": 0, "no_result_row": 0, "absent": 737, "no_winner": 0}}
+temperature: 1.3617393769882413（境界張り付き False）
+valid: tuned_on_valid ['temperature']、races 55462、rows 332035
+valid logloss: 推定 T 1.1986085831948137 / T=1 1.2457458474123437 / 一様 1.7893308232485858
+校正表（lo, hi, n, mean_p, win_rate）:
+  {'lo': 0.0, 'hi': 0.1, 'n': 193358, 'mean_p': 0.045802369770514176, 'win_rate': 0.04413057644369511}
+  {'lo': 0.1, 'hi': 0.2, 'n': 58689, 'mean_p': 0.13932367836346599, 'win_rate': 0.1494147114450749}
+  {'lo': 0.2, 'hi': 0.3, 'n': 21510, 'mean_p': 0.2446767163883357, 'win_rate': 0.2612738261273826}
+  {'lo': 0.3, 'hi': 0.4, 'n': 12754, 'mean_p': 0.3471462799406281, 'win_rate': 0.3471067900266583}
+  {'lo': 0.4, 'hi': 0.5, 'n': 10036, 'mean_p': 0.44912099171815284, 'win_rate': 0.44938222399362293}
+  {'lo': 0.5, 'hi': 0.6, 'n': 9814, 'mean_p': 0.5499193340423588, 'win_rate': 0.5325045852863256}
+  {'lo': 0.6, 'hi': 0.7, 'n': 10110, 'mean_p': 0.6505341669656189, 'win_rate': 0.6389713155291791}
+  {'lo': 0.7, 'hi': 0.8, 'n': 10602, 'mean_p': 0.7493628388773099, 'win_rate': 0.7225995095265044}
+  {'lo': 0.8, 'hi': 0.9, 'n': 5093, 'mean_p': 0.8344227746079632, 'win_rate': 0.8228941684665226}
+  {'lo': 0.9, 'hi': 1.0, 'n': 69, 'mean_p': 0.9105963552245805, 'win_rate': 0.9420289855072463}
+blend.json の項目: format, fundamental_file, fundamental_meta_file, model_sha256, temperature, alpha, beta, alpha_near_zero, alpha_near_zero_threshold, at_upper_bound, bounds, init, method, snapshot, periods, data, valid
+blend.temperature: 1.3617393769882413
+blend.alpha: 0.756281365554796
+blend.beta: 0.2999007063137518
+blend.alpha_near_zero: false
+blend.alpha_near_zero_threshold: 0.05
+blend.at_upper_bound: false
+blend.bounds: {"alpha": [0.0, 20.0], "beta": [0.0, 20.0]}
+blend.init: [0.5, 0.5]
+blend.method: "L-BFGS-B"
+blend.snapshot: "final"
+blend.periods: {"valid": ["2024-07-01", "2025-06-30"]}
+blend.data: {"valid": {"days": 365, "races": 52378, "rows": 313538, "excluded": {"no_odds": 0, "incomplete_odds": 18497}}}
+blend.valid: {"tuned_on_valid": ["temperature", "alpha", "beta"], "optimistic_bias_note": "温度 T および重み α・β を同じ検証期間で推定した後の値であるため、楽観側に偏る（真の汎化性能の判定はテスト期間で行う）", "comparison": {"blend": 1.1935058992589398, "model_only": 1.200849681241218, "market_only": 1.2601578399851328, "uniform": 1.789212191508101, "blend_minus_market": -0.06665194072619296, "model_minus_market": -0.05930815874391482}, "races": 52378, "rows": 313538}
+
+## 3. 除外 5 列の値のある行数（features、値の分布は見ない）
+train: 行 1,510,920 / before_source=page 24 / exhibition_course 24（0.00%） / tilt 24（0.00%） / parts_changed 24（0.00%） / tilt_rank 24（0.00%） / tilt_diff 24（0.00%）
+valid: 行 337,896 / before_source=page 333,090 / exhibition_course 331,596（98.14%） / tilt 332,402（98.37%） / parts_changed 333,090（98.58%） / tilt_rank 332,402（98.37%） / tilt_diff 332,402（98.37%）
+
+## 4. 特徴量の重要度（保存した booster、全 500 回）
+順位(gain) | 列 | gain の割合 | split 回数 | split 順位
+ 1 | boat | 51.21% | 288 | 23
+ 2 | racer_boat_win_rate_1y | 14.51% | 683 | 5
+ 3 | nat_win_diff | 9.05% | 687 | 4
+ 4 | venue_boat_win_rate_1y | 7.38% | 768 | 3
+ 5 | nat_2r_diff | 2.79% | 494 | 11
+ 6 | exhibition_time_diff | 2.37% | 889 | 2
+ 7 | nat_win | 2.03% | 474 | 12
+ 8 | racer_class_diff | 1.27% | 259 | 26
+ 9 | jcd | 1.04% | 1,690 | 1
+10 | venue_wind_boat_win_rate_1y | 0.84% | 587 | 8
+11 | nat_win_rank | 0.77% | 84 | 35
+12 | rno | 0.71% | 431 | 13
+13 | racer_avg_finish_10 | 0.63% | 569 | 9
+14 | racer_class_rank | 0.59% | 115 | 32
+15 | exhibition_time_rank | 0.51% | 133 | 31
+16 | motor_2r_diff | 0.49% | 503 | 10
+17 | racer_avg_st_10 | 0.46% | 601 | 7
+18 | age_diff | 0.41% | 631 | 6
+19 | racer_class | 0.33% | 64 | 40
+20 | loc_win_rank | 0.32% | 80 | 36
+21 | loc_2r_diff | 0.28% | 402 | 14
+22 | loc_win_diff | 0.19% | 353 | 17
+23 | weight_diff | 0.18% | 386 | 16
+24 | nat_2r | 0.16% | 394 | 15
+25 | motor_2r | 0.12% | 315 | 20
+26 | boat_2r_diff | 0.12% | 347 | 19
+27 | exhibition_time | 0.11% | 348 | 18
+28 | age | 0.11% | 310 | 21
+29 | boat_2r | 0.10% | 285 | 25
+30 | wind_speed | 0.10% | 158 | 29
+31 | loc_2r | 0.10% | 291 | 22
+32 | loc_win | 0.10% | 285 | 24
+33 | loc_2r_rank | 0.10% | 71 | 39
+34 | wave | 0.09% | 188 | 27
+35 | motor_2r_rank | 0.08% | 97 | 33
+36 | grade | 0.06% | 80 | 37
+37 | weight | 0.06% | 167 | 28
+38 | nat_2r_rank | 0.06% | 89 | 34
+39 | wind_dir | 0.04% | 145 | 30
+40 | racer_f_count_1y | 0.02% | 76 | 38
+41 | age_rank | 0.02% | 51 | 43
+42 | weight_rank | 0.02% | 58 | 42
+43 | boat_2r_rank | 0.02% | 59 | 41
+44 | nighter | 0.01% | 15 | 44
+split 0 回の列: []
+
+## 5. 学習曲線（valid のみ。学習はやり直さず num_iteration=k で予測）
+valid: 365 日 / 55,462 レース / 332,035 艇
+k | T(k で推定) | logloss(T 推定) | logloss(T=1) | logloss(保存の T)
+ 25 | 0.9077 | 1.234213 | 1.238252 | 1.290968
+ 50 | 1.1798 | 1.218024 | 1.231508 | 1.226455
+100 | 1.3159 | 1.204402 | 1.242153 | 1.204902
+150 | 1.3450 | 1.200880 | 1.244693 | 1.200946
+200 | 1.3538 | 1.199674 | 1.245311 | 1.199688
+250 | 1.3570 | 1.199212 | 1.245513 | 1.199217
+300 | 1.3587 | 1.199048 | 1.245661 | 1.199050
+350 | 1.3595 | 1.198885 | 1.245634 | 1.198887
+400 | 1.3602 | 1.198744 | 1.245607 | 1.198745
+450 | 1.3610 | 1.198668 | 1.245665 | 1.198668
+500 | 1.3617 | 1.198609 | 1.245746 | 1.198609
+
+## 6. 市場 q の校正と α・β の解釈（valid の odds_win final だけ読む）
+突合後: 52,378 レース / 313,538 艇 / 除外 {'no_odds': 0, 'incomplete_odds': 18497}
+レースごとの Σ1/o: 平均 1.3589 / 中央値 1.3590 / 5% 1.3341 / 95% 1.3995
+対数損失（突合後のレース、レース単位の平均）:
+  市場 q そのまま (α=0, β=1)           : 1.260158
+  市場 q を β だけで校正 (α=0, β=1.0789) : 1.258036
+  モデル p そのまま (α=1, β=0)          : 1.200850
+  モデル p を α だけで校正 (α=0.9966, β=0) : 1.200845
+  合成 (保存の α=0.7563, β=0.2999)       : 1.193506
+  一様 (α=0, β=0)                       : 1.789212
+市場 q の校正表（10 区分。件数・q の平均・実績 1 着率）:
+  {'lo': 0.0, 'hi': 0.1, 'n': 165524, 'mean_p': 0.04991538615580377, 'win_rate': 0.04361301080205891}
+  {'lo': 0.1, 'hi': 0.2, 'n': 65596, 'mean_p': 0.14079631900126086, 'win_rate': 0.13150192084883225}
+  {'lo': 0.2, 'hi': 0.3, 'n': 26115, 'mean_p': 0.24479101444842263, 'win_rate': 0.2479800880719893}
+  {'lo': 0.3, 'hi': 0.4, 'n': 15686, 'mean_p': 0.34686514863103024, 'win_rate': 0.365995154915211}
+  {'lo': 0.4, 'hi': 0.5, 'n': 14319, 'mean_p': 0.45149008227736087, 'win_rate': 0.4945876108666806}
+  {'lo': 0.5, 'hi': 0.6, 'n': 10463, 'mean_p': 0.5502619964193878, 'win_rate': 0.6027907865812865}
+  {'lo': 0.6, 'hi': 0.7, 'n': 9463, 'mean_p': 0.6382761576201388, 'win_rate': 0.6735707492338582}
+  {'lo': 0.7, 'hi': 0.8, 'n': 5498, 'mean_p': 0.7367679069918492, 'win_rate': 0.719170607493634}
+  {'lo': 0.8, 'hi': 0.9, 'n': 805, 'mean_p': 0.8314826918575342, 'win_rate': 0.684472049689441}
+  {'lo': 0.9, 'hi': 1.0, 'n': 69, 'mean_p': 0.9290965388648585, 'win_rate': 0.6956521739130435}
+
+## 7. 1 着艇の確定オッズ × 100 と単勝払戻の突き合わせ（valid の突合後のレース）
+1 着艇 52,378（払戻の行なし 0）
+払戻 − オッズ×100 の区分 | 件数 | 払戻 < オッズ | 払戻 > オッズ | F・L・K の艇のあるレース
+  一致（差 0） | 51,510（98.3428%） | 0 | 0 | 801
+  0 < |差| ≤ 10 円 | 113（0.2157%） | 113 | 0 | 113
+  10 < |差| ≤ 100 円 | 360（0.6873%） | 360 | 0 | 360
+  |差| > 100 円 | 395（0.7541%） | 395 | 0 | 395
+|差| > 100 円の払戻 ÷ (オッズ×100)：最小 0.062 / 中央値 0.471 / 最大 0.948、F・L・K の艇数 {'F': 609, 'K': 4, 'L': 6}
+0 < |差| ≤ 100 円の差（円）：最小 -100 / 中央値 -30 / 最大 -10
+均等買い（突合後の全艇に 100 円、返還の除外なしの近似）の回収率:
+  市場 q が正しいと仮定した理論値 Σ_r n_r/Σ1/o ÷ Σ n_r : 73.6301%
+  実際の 1 着艇の表示オッズで払った場合               : 69.6797%
+  実際の単勝払戻で払った場合                          : 68.8862%
+
+経過 16.9 秒

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-22（s15-grade-features 完了）
+updated: 2026-12-22（s16-train-valid 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -30,10 +30,10 @@ branch: feature/boatev
 | 4 | `parse` | 実装順序 6、データ仕様（races/entries/results/payouts）、データソースの注記 | ① Shift_JIS・全角を正規化し、B → races/entries、K → races（気象）/results/payouts を Parquet に出す ② 連結列（`57.14158` 型）を桁数指定の正規表現で切り出す ③ 合成フィクスチャで値を照合（払戻金、欠場・失格・F/L の扱い）。`tests/fixtures/real/` があれば実ファイルでも照合、無ければ skip | mid | 2 | なし | 完了（2026-12-09、`s03-parse`。2026-12-21 `s12-parse-k-fix` で長期データの未対応表記を修正し、全 2,535 日エラー 0・`PARSE_VERSION` "3"） |
 | 5 | `pageparse` | 実装順序 7、データ仕様（odds_win/before_info） | ① 保存 HTML（`tests/fixtures/real/`、実行PCから持ってくる。無ければ要判断）→ odds_win（6 艇、snapshot、fetched_at）と before_info（source=page）② 欠場艇を判別できる ③ K からの before_info 代用（source=k_proxy、展示タイム・気象のみ）| mid | 3, 4 | なし | 完了（2026-12-09、`s04-pageparse`。欠場の表記は実例なしの仮定。2026-12-22 `s13-pageparse-odds-zero` で単勝 0.0（票数 0）などの未対応表記を直し、全期間 2,535 日エラー 0・`PAGEPARSE_VERSION` "2"） |
 | 6 | `features` | 実装順序 9、特徴量設計とリーク防止の時点ルール 1〜6 | ① 特徴量表の各区分（枠・期別・機材・直前・相対値・履歴・場の特性）を作る ② リーク防止テスト：履歴・場の特性は前日までの K だけ（同日の前レースも使わない）、結果列（本番進入・ST・レースタイム）とオッズを使わない ③ 日付単位の分割ユーティリティ（同日が期間をまたがない） | high | 4, 5 | なし | 完了（2026-12-09、`s05-features`。2026-12-10 `s05-features-fix`：直近 10 走は 1 年の窓のままと利用者決定、入力の読み出しを `read_processed` 経由に修正。出力は不変。2026-12-22 `s15-grade-features`：grade を順序の符号（一般=0〜SG=4、推定不能は null）で追加、`FEATURES_VERSION` "2"、全期間 2,535 日エラー 0） |
-| 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
-| 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
+| 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施）。2026-12-22 `s16-train-valid`：展示系 5 列を `MODEL_EXCLUDED_FEATURES` で外し（44 列）、実データで学習。T = 1.3617、valid 対数損失 1.1986） |
+| 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施）。2026-12-22 `s16-train-valid`：実データで推定。α = 0.7563・β = 0.2999、合成 1.1935 / モデル 1.2008 / 市場 1.2602） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
-| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ。2026-12-22 `s14-tokubarai-settle` で単勝特払いのレースを全艇 70 円で精算） |
+| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ。2026-12-22 `s14-tokubarai-settle` で単勝特払いのレースを全艇 70 円で精算）。2026-12-22 `s16-train-valid`：実データの valid バックテストを実施（上限なし 140.1%・17,687 件、要判断あり。s16 節）） |
 | 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施。2026-12-22 `s14-tokubarai-settle` で `--settle`・`--record` の単勝特払いを全艇 70 円で精算） |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
@@ -137,7 +137,7 @@ s06 はフェーズ 7 を実施した。作業記録は `.claude/loop/s06-train-
 
 s07 は s06 完了時点の要判断に関する利用者決定（2026-12-10）のうちコード変更・実ページ確認を伴う 3 件（W1〜W3）を実施した。作業記録は `.claude/loop/s07-decisions/`（`brief.md`・`plan.md`・`review-*.md`・`report.md`・`state.md`）。
 
-- **決定 1-(b) 早期打ち切りの固定回数化（W1）**：`boatev/model.py` から検証期間による早期打ち切り（`EARLY_STOPPING_ROUNDS`・`valid_sets`・`lgb.early_stopping`）を廃止し、`NUM_BOOST_ROUND = 500` の固定回数で学習するよう変更した（現行上限 2000 からの見直し・`learning_rate=0.05` の標準的固定本数として仮採用。実データ学習が未実施のため実測根拠は無く、**実データ学習後に `NUM_BOOST_ROUND` を見直す**）。`boatev/train.py` の `fundamental.json`（`early_stopping: false`・`best_iteration == num_boost_round`・`valid.tuned_on_valid: ["temperature"]`）と標準出力で「温度 T のみ検証期間で決定」であることを明示。
+- **決定 1-(b) 早期打ち切りの固定回数化（W1）**：`boatev/model.py` から検証期間による早期打ち切り（`EARLY_STOPPING_ROUNDS`・`valid_sets`・`lgb.early_stopping`）を廃止し、`NUM_BOOST_ROUND = 500` の固定回数で学習するよう変更した（現行上限 2000 からの見直し・`learning_rate=0.05` の標準的固定本数として仮採用。実データ学習が未実施のため実測根拠は無く、**実データ学習後に `NUM_BOOST_ROUND` を見直す**。→ 2026-12-22 `s16-train-valid` で実データの学習曲線を確認：valid の対数損失は 500 回まで少しずつ下がり悪化しないので、500 は仮採用のまま。s16 の report.md）。`boatev/train.py` の `fundamental.json`（`early_stopping: false`・`best_iteration == num_boost_round`・`valid.tuned_on_valid: ["temperature"]`）と標準出力で「温度 T のみ検証期間で決定」であることを明示。
 - **決定 2-(a) `grade` の開催名からの推定（W2）**：`boatev/parse_b.py` に `GRADES = ("SG", "G1", "G2", "G3", "一般")` と `infer_grade(event_name)` を実装し（NFKC 正規化・明示表記・併催優先順・固定大会名・場外施設除外語［ASCII 単語境界・大小文字無視］＋`開設(\d{2,3})周年記念` 50 年以上・不明時は `None`）、`boatev/parse.py` の `PARSE_VERSION` を `"2"` へ更新した。既存実データ 10 日分（2023-12-09 / 2025-12-09 / 2026-11-09 / 2026-12-02〜08、計 1,476 レース）で `parse` を再実行し、エラー 0 で完了（`G1`: 168 [11.38%] / `G3`: 96 [6.50%] / `一般`: 216 [14.63%] / `null`: 996 [67.48%] / `SG`: 0 / `G2`: 0、全 60 種で誤分類 0）。
 - **後続（`features`・フェーズ 8 以降）への申し送り**：
   - `boatev/features.py`（および `boatev/model.py` の `MODEL_FEATURES`）への `grade` 特徴量追加は本タスク対象外（→ s15 で実施。追加時は `features.py` 123 行目の旧コメント・`model.py` 297 行目の docstring も更新し、数値符号化と `FEATURES_VERSION` 更新を検討すること）。
@@ -161,7 +161,7 @@ s08 はフェーズ 8（`train-blend`）を実施した。作業記録は `.clau
 - **実データ推定の実施可否**：`.venv/Scripts/python.exe -m boatev train --config config.yaml` を 1 回実行し、検証期間（`2024-07-01〜2025-06-30`）の features が 0 日のため「データ不足」で終了 `1`、`models/` 未作成（「**データ不足で未実施**」）。長期取得・長期処理の完了後に利用者が `boatev train` を実行して実データでの段階 1・2 学習を行う。
 - **フェーズ 9（`betting`）・10（`backtest`）・11（`today`）への申し送り**：
   - 推論時は `fm = model.load_fundamental(cfg.models_dir)` と `bm = blend.load_blend(cfg.models_dir, fundamental=fm)` で段階 1・2 の組を検証して読み戻し、`p = fm.win_probs(table, mask)`、`q = blend.market_probs(odds, groups, mask)`、`p_star = bm.predict_probs(p, q, groups, mask)` で合成勝率 $p^*$ を得る。
-  - 既存申し送り再掲：実データ学習後に `boatev/model.py` の `NUM_BOOST_ROUND = 500` を実測に基づき見直すこと。`boatev/features.py`・`boatev/model.py` の `grade` 特徴量追加は依然別タスク（現状 `MODEL_FEATURES` は `grade` 除外の 48 列）（→ s15 で実施、49 列）。
+  - 既存申し送り再掲：実データ学習後に `boatev/model.py` の `NUM_BOOST_ROUND = 500` を実測に基づき見直すこと（→ s16 で学習曲線を確認、500 は仮採用のまま）。`boatev/features.py`・`boatev/model.py` の `grade` 特徴量追加は依然別タスク（現状 `MODEL_FEATURES` は `grade` 除外の 48 列）（→ s15 で実施、49 列）。
 
 ## s09-betting で済んだこと・後続への申し送り（2026-12-12、実行PC）
 
@@ -213,7 +213,7 @@ s10 はフェーズ 10（`backtest`、spec 実装順序 12・13 の仕組み部�
   - 買い目は `betting.decide_bet -> apply_bet -> settle_bet` を共通で使う（backtest の `model_blend` と同じ経路）。翌日の照合では `backtest.resolve_win_payout_yen` の返還規則（中止・K・F・L は返還、S は外れ、同着は各艇の払戻）をそのまま使える。`bets_log` の永続化は未実装（フェーズ 11 の範囲）。
   - backtest は確定オッズ（`snapshot="final"`）で評価しており、**購入時オッズとの差の補正は入れていない**（補正値 0）。spec のゲート 2 基準 2「締切 5 分前オッズから確定オッズへの変化率の中央値が、バックテストで使った補正値の範囲内」の「補正値」は現状未定義なので、フェーズ 11 で T-5 オッズを記録しはじめた後に、補正の入れ方（backtest 側に入れるか、ゲート 2 の基準を読み替えるか）を決める必要がある。
   - spec「検証」の頑健性確認（月ごとに学習し直して翌月を予測するウォークフォワード）は本フェーズの範囲外で未実装。
-  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量追加（→ s15 で実施）、`docs/spec.md:246` の「1点の上限額」チェックボックス未更新。
+  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し（→ s16 で学習曲線を確認、500 のまま）、`grade` 特徴量追加（→ s15 で実施）、`docs/spec.md:246` の「1点の上限額」チェックボックス未更新。
 
 ## s11-today で済んだこと・後続への申し送り（2026-12-14、実行PC）
 
@@ -258,7 +258,7 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
   - 確定オッズ欠落の案内は、T-5 の後に欠場した艇が 1 艇でもあると、odds_win があっても毎回出る
   - 「−」「≥」は cp932 に無いので、出力をリダイレクトすると「?」になる（落ちはしない）。Git Bash のパイプでは日本語全体が化ける（s10 の Gotcha と同じ、`PYTHONIOENCODING=utf-8`）
   - odds_t5 → bets_log の 2 ファイル書き込みは 1 つの取引ではない（まれに odds_t5 だけ新しい版になる。settle は買い目の艇の T-5 に `bets_log.odds_at_bet` を使うので集計には効かない）
-  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し、`grade` 特徴量の追加（→ s15 で実施）、ウォークフォワード（いずれも範囲外のまま）
+  - 既存申し送り再掲：`NUM_BOOST_ROUND = 500` の実測見直し（→ s16 で学習曲線を確認、500 のまま）、`grade` 特徴量の追加（→ s15 で実施）、ウォークフォワード（範囲外のまま）
 
 ## s12-parse-k-fix で済んだこと・後続への申し送り（2026-12-21、実行PC）
 
@@ -290,7 +290,7 @@ s12 は長期取得（2026-12-21 06:47 完了、B/K 各 2,535 日）の後の全
   - `boatev/betslog.py:628-631` のコメント「不成立の返還の表記は実データで未確認なので推測で精算しない」は古い（レース不成立は中止と同じ返還の経路に乗る。挙動は正しい）。次に betslog を触るときに直す
   - `schedule.races_from_b_text` は未登録の場を `{"17": []}`（レース 0 件）で返す。当日の B に未登録の場があるときの `today --race`・`odds`・`beforeinfo` の挙動は未確認（取得は完了済み）
   - 実サンプル：`tests/fixtures/real/lzh/` に 14 日分の B・K（2020-01-05/06/21/22、2020-02-22/29、2020-03-03、2020-04-10、2020-08-03、2020-12-05、2021-02-23、2023-11-18、2024-07-10、2026-05-16）を追加した（計 36 本、git 管理外）。`tests/test_parse_real.py::test_real_s12_*` 14 本が走る。`tests/test_schedule.py::test_real_b_races_consecutive_from_1` は未登録の場（レース 0 件）を文言で確かめて通す形に直した（`parse_b(...).unpublished_venues` で確かめる方が厳密、任意）
-  - 退避：修正前の parse の出力（4 テーブル × 1,656 日、parse_version "2"、123 MB）を `data/backup/s12-before/processed/` に、全期間 parse のログを `data/backup/s12-parse.log`、差分を `data/backup/s12-diff.txt` に置いた（git 管理外）。不要になったら利用者が消す
+  - 退避：修正前の parse の出力（4 テーブル × 1,656 日、parse_version "2"、123 MB）を `data/backup/s12-before/processed/` に、全期間 parse のログを `data/backup/s12-parse.log`、差分を `data/backup/s12-diff.txt` に置いた（git 管理外）。不要になったら利用者が消す（→ 2026-12-22 `s16-train-valid` で `s12-before/` を削除。s16 の計測では 6,624 ファイル・111,753,522 バイト。`s12-parse.log`・`s12-parse.exit`・`s12-diff.txt` は brief の削除対象外なので残してある）
   - 全スイートで `tests/test_lzh.py::test_extract_overwrites_same_name_and_returns_it` が `os.replace` の WinError 5 でまれに落ちる（s11 に続き 2 回目。単体では通る、lzh.py は無変更）
   - ブリーフの数の訂正：前回のログの最終行は「対象 2535 日 / 書き出し 1646 / 飛ばし 10 / エラー 879」（ブリーフの 889 は飛ばし 10 を含む）
 
@@ -318,7 +318,7 @@ s13 は s12 の後の全期間 `boatev pageparse` がページ期間（2024-07-0
   - 「欠場」表記なのに results が L1 の艇が 2（例 2024-11-08 びわこ 7R の 1 号艇）。行は作られず、train では L は対象艇なのでそのレースは `incomplete_odds` で除外される
   - 展示タイムがあるのにスタート展示に載っていない艇が 7（スタート展示が 5 行、例 2024-11-10 徳山 12R の 5 号艇は本番 5 コース）。s04 からの既存の挙動で `exhibition_course=None`
   - 実サンプル：`tests/fixtures/real/pages/` に 10 ファイル（odds 6・beforeinfo 4、すべてテスト期間外）を追加。`tests/test_parse_pages_real.py::test_real_s13_*` 16 件
-  - 退避：書き直し前の page 期間 10 日分（version "1"）を `data/backup/s13-before/processed/` に。不要になったら利用者が消す
+  - 退避：書き直し前の page 期間 10 日分（version "1"）を `data/backup/s13-before/processed/` に。不要になったら利用者が消す（→ 2026-12-22 `s16-train-valid` で削除。上の実行ログ `s13-pageparse-*.log`・`.exit` も削除）
 
 ## s14-tokubarai-settle で済んだこと・後続への申し送り（2026-12-22、実行PC）
 
@@ -349,23 +349,63 @@ s14 は、s12 で payouts に 1 着艇の 1 行（`payout_yen` 70）として記
 
 s15 は、利用者の決定（2026-12-22）どおり grade（開催グレード）を順序の数値符号で特徴量に入れてから、`boatev features` を全期間で実行した。作業記録は `.claude/loop/s15-grade-features/`（`brief.md`・`plan.md`（revision 2）・`review-plan-1〜2.md`・`review-code-W1-1.md`・`review-code-all-1〜3.md`・`verify_features.py`・`verify_features.txt`・`report.md`・`state.md`・`vault-notes.md`）。
 
-- **結果**：全期間 `boatev features --config config.yaml`（範囲指定なし、単一プロセス）→ **対象 2,535 日 / 書き出し 2,535 / エラー 0、exit 0**（318.9 秒）。`data/processed/features/` は 2,535 ファイルで、全部 `boatev.features_version` "2"、スキーマは `SCHEMAS["features"]` どおり、行数は各日の entries と一致。期間ごとの行数：train 1,643 日 1,510,920 行・valid 365 日 337,896 行・test 365 日 333,936 行（件数だけ）・2026-07 以降 162 日 150,768 行。ログ `data/backup/s15-features.log`（git 管理外）。ruff 2 本 exit 0、pytest **1,298 passed / 1 skipped**（開始時 1,282 / 1）
+- **結果**：全期間 `boatev features --config config.yaml`（範囲指定なし、単一プロセス）→ **対象 2,535 日 / 書き出し 2,535 / エラー 0、exit 0**（318.9 秒）。`data/processed/features/` は 2,535 ファイルで、全部 `boatev.features_version` "2"、スキーマは `SCHEMAS["features"]` どおり、行数は各日の entries と一致。期間ごとの行数：train 1,643 日 1,510,920 行・valid 365 日 337,896 行・test 365 日 333,936 行（件数だけ）・2026-07 以降 162 日 150,768 行。ログ `data/backup/s15-features.log`（git 管理外。2026-12-22 `s16-train-valid` で削除）。ruff 2 本 exit 0、pytest **1,298 passed / 1 skipped**（開始時 1,282 / 1）
 - **済み**：
   - `boatev/features.py`：`GRADE_RANK = {"一般": 0, "G3": 1, "G2": 2, "G1": 3, "SG": 4}`（大きいほど上位）、`_grade_rank`（null は null、GRADES 以外の文字列は `FeatureError`＝その日のエラー。entries の無いレースの races の行も検査）、features の `grade` 列は int32、`CATEGORICAL_COLUMNS = ("jcd", "wind_dir")`（grade は順序の数値なのでカテゴリのヒントから外した）、`FEATURES_VERSION = "2"`
-  - `boatev/model.py`：`MODEL_FEATURES = tuple(FEATURE_COLUMNS)`（49 列、grade は末尾）。`MODEL_CATEGORICAL` は `("jcd", "wind_dir")` のまま
+  - `boatev/model.py`：`MODEL_FEATURES = tuple(FEATURE_COLUMNS)`（49 列、grade は末尾）。`MODEL_CATEGORICAL` は `("jcd", "wind_dir")` のまま（→ s16 で展示系 5 列を外して 44 列）
   - today：`--prepare`・`--race` とも `features.day_inputs` → `build_day` を通るので同じ符号（today.py は無変更、`tests/test_today.py::test_prepare_features_base_encodes_grade` で固定）。版 "1" で作った `prepared.json` は版の照合で使えなくなる（再準備する）
   - `docs/spec.md:100`：グレードの符号の対応表、出典（番組表の開催名から推定）、推定できないものは欠損値のまま、「一般（0）は名前で一般格と分かるシリーズ（`parse_b._IPPAN_RE`）だけで、普通の一般戦は推定できず欠損」
-  - 版 "1" の features 10 日分は `data/backup/s15-before/features/` に退避（git 管理外）
+  - 版 "1" の features 10 日分は `data/backup/s15-before/features/` に退避（git 管理外。s16 で削除）
 - **grade の実データ**（features、train / valid）：null 80.76% / 75.64%、一般 7.70% / 13.23%、G3 4.47% / 4.07%、G2 1.21% / 1.15%、G1 4.91% / 5.01%、SG 0.95% / 0.89%。races.grade との突き合わせ不一致 0。「一般」は名前の決まったシリーズだけ（train / valid のレース数：ルーキーシリーズ 6,624 / 1,476、ヴィーナスシリーズ 6,228 / 1,380、にっぽん未来プロジェクト競走 4,200 / 3,204、ミッドナイトボートレース 1,812 / 960、ヴィーナスS第N戦 516 / 72、MNBR 0 / 360）。valid の「一般」の増加は主ににっぽん未来プロジェクト競走とミッドナイト系
 - **決定（ADR の代わり。理由と却下した案は vault-notes の ADR 0035）**：null は null のまま（LightGBM の欠損値）。却下：null → 0（一般）は「名前で分かる一般格のシリーズ」と「格の分からない開催（大半は普通の一般戦）」の区別を消し、推定の誤りも固定する。null → -1 は順序の下端に意味のない位置を与える。grade をカテゴリにする案は brief の順序尺度の指定に反する
 - **並行実行の判断**：範囲を分けても正しさは保たれる（D の出力は D の入力と窓の K だけで決まり、History は各プロセスが自分の範囲の窓から作る。書き込みは日ごとの一時ファイル → `os.replace`）。ただし単一プロセスで 5 分 19 秒だったので分けていない
 - **要判断（利用者）**：
-  1. **学習期間に直前情報ページ由来の行が 2023-12-09 の 4 レース 24 行だけある**（s02 の事前確認のページ）。展示進入・チルト・部品交換（と tilt の順位・差）は train ではこの 24 行にしか値が無い（残り 1,510,896 行は null、valid は 98% 前後に値がある）。`min_data_in_leaf = 20` なので 24 行で分割が作られるおそれがあり、その分割は valid・test のほぼ全行に当てはまる（LightGBM のビンの標本化と `feature_pre_filter` で事前に外れる可能性もあるが、学習を回していないので未確認）。選択肢：(a) 今のまま（学習後にこの列の分割の回数・重要度を確かめる）(b) **推奨**：学習の段階で学習期間にほぼ値の無い列（`exhibition_course`・`tilt`・`tilt_rank`・`tilt_diff`・`parts_changed`）を `MODEL_FEATURES` から外す（`model.py` とそのテストの変更だけで features の再実行は不要。学習期間がページの期間にかかるようになったら戻す。未確認の点がどちらでも train で学べることは無く、外せば結果が LightGBM の内部の扱いによらず決まる）(c) pageparse／features で 2024-07-01 より前の page を使わない（features の再実行が要る）
+  1. **学習期間に直前情報ページ由来の行が 2023-12-09 の 4 レース 24 行だけある**（s02 の事前確認のページ）。展示進入・チルト・部品交換（と tilt の順位・差）は train ではこの 24 行にしか値が無い（残り 1,510,896 行は null、valid は 98% 前後に値がある）。`min_data_in_leaf = 20` なので 24 行で分割が作られるおそれがあり、その分割は valid・test のほぼ全行に当てはまる（LightGBM のビンの標本化と `feature_pre_filter` で事前に外れる可能性もあるが、学習を回していないので未確認）。選択肢：(a) 今のまま（学習後にこの列の分割の回数・重要度を確かめる）(b) **推奨**：学習の段階で学習期間にほぼ値の無い列（`exhibition_course`・`tilt`・`tilt_rank`・`tilt_diff`・`parts_changed`）を `MODEL_FEATURES` から外す（`model.py` とそのテストの変更だけで features の再実行は不要。学習期間がページの期間にかかるようになったら戻す。未確認の点がどちらでも train で学べることは無く、外せば結果が LightGBM の内部の扱いによらず決まる）(c) pageparse／features で 2024-07-01 より前の page を使わない（features の再実行が要る）（→ **2026-12-22 利用者決定 (b)、`s16-train-valid` で実施**）
 - **後続への申し送り**：
   - **次に実行するもの（利用者）**：上の要判断 1 を決める → `boatev train`（train 期間 1,643 日・valid 365 日の features がそろった）→ valid のバックテスト（s10・s11 節の手順）
   - 直前情報の分布差（既知）：train は k_proxy（展示タイムだけ、98.72%）、valid は page（98.58%）。気象の出典は train が前のレースの K（90.79%）、valid がページ（90.34%）。代用値と実際の直前情報の一致率（spec 時点ルール 4）の全期間での確認はまだ
   - 選手の履歴の null は train 0.19%・valid 0.03%（s05 の「2020 年前半はほぼ null」は外れ。1 走でもあれば値が出る。窓が短い間は少ない走数の値）
-  - 退避データ（`data/backup/s12-before/`・`s13-before/`・`s15-before/`）：features の全期間がそろったので、確認の後に利用者が消す（s14 の決定どおり）
+  - 退避データ（`data/backup/s12-before/`・`s13-before/`・`s15-before/`）：features の全期間がそろったので、確認の後に利用者が消す（s14 の決定どおり）（→ 2026-12-22 利用者決定・`s16-train-valid` で削除）
+
+## s16-train-valid で済んだこと・後続への申し送り（2026-12-22、実行PC）
+
+s16 は、s15 要判断 1 の利用者決定（2026-12-22、(b)）どおり展示系 5 列を勝率モデルの特徴量から外し、実データで本学習（段階 1・2）と valid のバックテストを実行し、退避データを削除した。作業記録は `.claude/loop/s16-train-valid/`（`brief.md`・`plan.md`（revision 1）・`review-plan-1.md`・`review-code-W1-1〜2.md`・`review-code-all-*.md`・`analyze_model.py`・`analyze_model.txt`・`report.md`・`state.md`・`vault-notes.md`）。
+
+- **結果**：ruff 2 本 exit 0、pytest **1,302 passed / 1 skipped**（開始時 1,298 / 1）。`boatev train --config config.yaml` は exit 0（2026-12-22 16:55〜16:56、102.6 秒）。`boatev backtest --period valid` は既定と `--virtual-bankroll 50000` の 2 回とも exit 0（各約 39 秒）。テスト期間は学習・評価・バックテストに使っておらず、値も件数も見ていない。閾値と `NUM_BOOST_ROUND` は変えていない
+- **済み（コード）**：
+  - `boatev/model.py`：`MODEL_EXCLUDED_FEATURES = ("exhibition_course", "tilt", "parts_changed", "tilt_rank", "tilt_diff")` を新設し、docstring に理由と戻す条件を書いた。FEATURE_COLUMNS に無い名前があれば読み込み時に `RuntimeError`。`MODEL_FEATURES` は FEATURE_COLUMNS から除外を引いた **44 列**（順序そのまま）。features の出力（49 列）と `FEATURES_VERSION` は変えていない
+  - `docs/spec.md`：時点ルール 3 の下に除外と戻す条件（2026-12-22 決定）
+  - today・backtest は fundamental.json の `features` で予測するのでコードの変更は無い。today が同じ 44 列を使い、除外列の値が p に効かないことを `tests/test_today.py::test_race_model_features_exclude_exhibition_columns` で固定した。対照として、49 列のモデルなら p が変わることも示している。ほかに test_model 2 件、test_train 1 件を新規に足した
+- **本学習**：
+  - データは train 1,643 日・248,568 レース・1,488,126 艇、valid 365 日・55,462 レース・332,035 艇。段階 2 は valid のオッズと突合した 52,378 レース・313,538 艇（incomplete_odds で 18,497 艇を除外）
+  - 段階 1：T = 1.3617、valid 対数損失 1.1986（T=1 では 1.2457、一様 1.7893）
+  - 段階 2：α = 0.7563、β = 0.2999。合成 1.1935 / モデル単体 1.2008 / 市場だけ 1.2602。市場 q を β だけで校正しても 1.2580 なので、差の大半はモデルの情報
+  - `models/fundamental.txt` の sha256 は `2ac39f55…b2dc`。`load_fundamental`・`load_blend(verify_fundamental=True)` の読み戻しはすべて一致
+  - 特徴量の重要度（gain）は boat 51%、racer_boat_win_rate_1y 15%、nat_win_diff 9%、venue_boat_win_rate_1y 7%。grade は 44 列中 36 位（0.06%）
+  - 学習曲線：T を推定した valid の対数損失は 500 回まで少しずつ下がる（300 → 500 で −0.00044）。悪化に転じないので、`NUM_BOOST_ROUND = 500` は妥当な範囲
+- **valid バックテスト**（閾値は既定、ブートストラップ 10,000 回）：
+  - 判定用・上限なし（`model_blend_uncapped`）：仮想資金 50,000 円で 17,687 件・回収率 140.09%・95%CI [134.69%, 145.50%]・的中率 28.64%・最大 DD 55,700 円。仮想資金 10,000 円では 17,601 件・140.22%
+  - 参考・上限あり（`model_blend`）：292 件・148.34%・CI [111.21%, 189.56%]
+  - 比較対象：均等買い 69.17%、1 号艇 91.36%、市場 q だけ 0 件
+  - 全 12 か月が 125〜155%、使ったオッズ帯のすべてが 117〜178%
+  - 仮想資金 50,000 円では、100 円未満の見送りが 0 件、最後の賭けが期間の最終日。連敗で件数が止まる様子は無い
+  - レポートは `reports/valid_20261222_170007/`（既定）と `reports/valid_20261222_170049/`（50,000 円）、git 外
+- **退避データの削除**：`data/backup/` の s12-before/・s13-before/・s15-before/ と、s13・s15 の実行ログ類（20 項目・6,671 ファイル・113,490,857 バイト）を削除した。brief の対象外の `s12-diff.txt`・`s12-parse.exit`・`s12-parse.log` は残した。C: の空きは 27,226,554,368 → 27,355,168,768 バイト
+- **決定（ADR の代わり。理由と却下した案は vault-notes の ADR 0036）**：
+  - 展示系 5 列は学習期間に値がほぼ無い（24 行）ので、学習の段階で外す
+  - 却下した案：そのまま入れる案（24 行で分割を作りうる。LightGBM の内部の扱いで結果が変わる）、2024-07 より前のページを使わない案（features の再実行が要る）
+  - 戻す条件：学習期間が直前情報ページの期間（2024-07-01 以降）にかかったら戻す。そのときは features の再実行は要らず、再学習だけ
+- **要判断（利用者）**：
+  1. **valid の回収率 140% が異例に高い**。データの側は確かめた（オッズ×100 と払戻は 98.34% で一致し、ずれる 868 レースはすべて返還のあるレースで払戻が低い。均等買い 69% は理論値 73.6% から大穴の過大評価と返還で数として説明できる。市場 q だけ 0 件は構造上必ずそうなるので確認にはならない）。それでも公開情報だけのモデルが控除 25% の市場で損益分岐を毎月 25〜55 ポイント上回るのは異例
+     - 考えられる原因：(i) 特徴量のリーク（実データでの時点の確認はしていない）、(ii) 確定オッズで EV を判定している（s10 からの既知の扱い）、(iii) 単勝の市場が本当に非効率
+     - 選択肢：(a) このままゲート 1 に進み、テスト期間の結果で判断する (b) **推奨**：ゲート 1 の前に、テスト期間を使わずに上位の特徴量（racer_boat_win_rate_1y・venue_boat_win_rate_1y・nat_win 系・exhibition_time 系）の時点を実データで点検する（別タスク。例：valid の数日分を前日までの K と当日の B・直前情報だけから計算し直し、保存された features と照合する）。(ii) は過去の締切 5 分前オッズが無いので、ゲート 2 で測る
+     - 推奨の理由：テスト期間は一度しか使えない。リークがあればゲート 1 の PASS に意味が無く、直した後ではテスト期間をもう使えない。詳細は `.claude/loop/s16-train-valid/report.md` の要判断 1
+  2. 閾値は既定のまま。変えるかどうかは利用者が決める（1 の後がよい）
+- **後続への申し送り**：
+  - 確定オッズ×100 と単勝払戻は、valid の 1.66%（868 レース）でずれる。868 レースすべてに F・L・K の艇があり、すべて払戻のほうが低い（100 円超の 395 レースは中央値 0.471 倍）。返還による払戻の再計算と見られる。バックテストは実払戻で精算するので回収率は正しいが、EV の判定は返還前のオッズで行っている
+  - 市場 q の校正（valid）：大穴（q < 0.2）は過大評価、0.3〜0.7 は 2〜5 ポイント過小評価。均等買いが spec の目安（およそ 75%）より低い 69% なのは、理論値 73.63% から大穴の過大評価で −3.95 ポイント、返還の再計算で −0.79 ポイント下がるため（report.md の発見 4）
+  - `tests/today_helpers.py::save_synth_models` の合成モデルは、today の表の 6 艇で p が一様になる。既存の `test_race_computes_pstar_ev_stake_like_backtest` の p の比較は区別する力が弱い（範囲外のため変えていない）
+  - spec 時点ルール 4（代用値と実際の直前情報の一致率）の全期間での確認は、まだしていない（s15 から持ち越し）
 
 ## ループ外（利用者が実行・決定する）
 
@@ -376,11 +416,13 @@ s15 は、利用者の決定（2026-12-22）どおり grade（開催グレード
 - ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
 - ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
-- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。全期間の features は s15 でエラー 0（2026-12-22、`FEATURES_VERSION` "2"、grade を追加）。次は s15 要判断 1（学習期間の page の 24 行）を決めて `boatev train` → valid のバックテスト（特払いの精算修正は 2026-12-22 `s14-tokubarai-settle` で済み）
+- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。全期間の features は s15 でエラー 0（2026-12-22、`FEATURES_VERSION` "2"、grade を追加）。学習（段階 1・2）と valid のバックテストは s16 で実施（2026-12-22）。次は s16 要判断 1（valid の回収率 140% の点検をゲート 1 の前にするか）と、閾値の決定
 - データ未登録の場の当日運用での扱い（s12 要判断 1）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 1
 - 特払いの backtest・today での扱い（s12 要判断 2）：**決定済み（2026-12-21 利用者）**。単勝特払いのレースは全艇 70 円として精算する（s12 の選択肢 (b)）。**実施済み（2026-12-22、`s14-tokubarai-settle`）**
 - 単勝 0.0（票数 0）の艇の下流での扱い（s13 要判断 1）：**決定済み（2026-12-22 利用者）**。今のまま（odds_win の行なし → そのレースは `incomplete_odds` で除外、コード変更なし）
 - today（T-5）で 0.0 の艇があったときの扱い（s13 要判断 2）：**決定済み（2026-12-22 利用者）**。ペーパートレード前の別タスクで「0.0 の艇を候補から外して判定」に直す（**未実施**）
 - Windows Defender の除外設定（s13 要判断 3）：**決定済み（2026-12-22 利用者）**。除外しない
-- 退避データ（`data/backup/s12-before/`・`s13-before/` など）：**決定済み（2026-12-22 利用者）**。features の確認後に利用者が削除（未実施。s15 で `s15-before/`（版 "1" の features 10 日分）も追加。features の全期間は s15 でそろった）
-- 学習期間の直前情報ページの 24 行（s15 要判断 1）：**未決**。選択肢は「s15-grade-features で済んだこと」の要判断 1（推奨は (b) 学習期間にほぼ値の無い列を学習から外す）
+- 退避データ（`data/backup/s12-before/`・`s13-before/` など）：**決定済み（2026-12-22 利用者）**。features の確認後に利用者が削除（s15 で `s15-before/`（版 "1" の features 10 日分）も追加）。**実施済み（2026-12-22、`s16-train-valid`）**：s12-before/・s13-before/・s15-before/ と s13・s15 のログ類を削除。`s12-diff.txt`・`s12-parse.exit`・`s12-parse.log` は brief の対象外なので残した（消すかは利用者）
+- 学習期間の直前情報ページの 24 行（s15 要判断 1）：**決定済み（2026-12-22 利用者）**。(b) 学習期間にほぼ値の無い 5 列（exhibition_course・tilt・tilt_rank・tilt_diff・parts_changed）を `MODEL_FEATURES` から外す。**実施済み（2026-12-22、`s16-train-valid`）**：`model.MODEL_EXCLUDED_FEATURES`。学習期間が直前情報ページの期間（2024-07-01 以降）にかかったら戻す
+- valid の回収率 140% の点検（s16 要判断 1）：**未決**。選択肢は「s16-train-valid で済んだこと」の要判断 1 と `.claude/loop/s16-train-valid/report.md` の要判断 1（推奨はゲート 1 の前に、テスト期間を使わずに上位の特徴量の時点を実データで点検する）
+- 閾値（EV・p*・オッズ上限など、s16 要判断 2）：**未決**。valid の既定値の結果は s16 の report.md。変えるかは利用者（s16 要判断 1 の後がよい）

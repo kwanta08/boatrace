@@ -56,7 +56,7 @@ EXIT_ERRORS = 1
 EXIT_INTERRUPTED = 130
 
 # 列の定義・計算を変えたら上げる（W4 の指紋に入り、上げると全日がやり直しになる）
-FEATURES_VERSION = "1"
+FEATURES_VERSION = "2"
 
 _STR = pa.string()
 _INT = pa.int32()
@@ -120,7 +120,7 @@ _VENUE: tuple[tuple[str, pa.DataType], ...] = (
     ("venue_wind_boat_win_rate_1y", _F64),
     ("nighter", _INT),
     ("rno", _INT),
-    ("grade", _STR),  # races.grade のまま（いまは常に null。出典は要判断）
+    ("grade", _INT),  # 開催グレードの順序の符号（GRADE_RANK）。推定不能は null
 )
 _FEATURE_TYPES: tuple[tuple[str, pa.DataType], ...] = _BASE + _REL + _RACER + _VENUE
 
@@ -128,8 +128,8 @@ FEATURE_COLUMNS: tuple[str, ...] = tuple(name for name, _ in _FEATURE_TYPES)
 # 特徴量ではない出典の確認用の列
 # （weather_src：page / k_prev / k_self、before_source：page / k_proxy）
 META_COLUMNS: tuple[str, ...] = ("weather_src", "before_source")
-# 学習（フェーズ 7）でカテゴリとして扱う列のヒント
-CATEGORICAL_COLUMNS: tuple[str, ...] = ("jcd", "wind_dir", "grade")
+# 学習（フェーズ 7）でカテゴリとして扱う列のヒント（grade は順序の数値なので含めない）
+CATEGORICAL_COLUMNS: tuple[str, ...] = ("jcd", "wind_dir")
 
 SCHEMAS: dict[str, pa.Schema] = {
     "features": pa.schema(
@@ -159,6 +159,9 @@ WIND_CODES: dict[str, int] = {
     "西": 7,
     "北西": 8,
 }
+# 開催グレードの順序のある符号（大きいほど上位。キーは parse_b.GRADES と同じ 5 値）
+# 一般=0 は開催名で一般格と分かるシリーズ（parse_b._IPPAN_RE）だけ。推定できないものは null のまま
+GRADE_RANK: dict[str, int] = {"一般": 0, "G3": 1, "G2": 2, "G1": 3, "SG": 4}
 # 級別の順序のある符号
 CLASS_RANK: dict[str, int] = {"B2": 1, "B1": 2, "A2": 3, "A1": 4}
 # 同じ場日の最終締切（B の close_time の最大）がこの時刻以降ならナイター
@@ -180,6 +183,15 @@ def _wind_code(value: str | None) -> int | None:
     if code is None:
         raise FeatureError(f"未知の風向: {value!r}")
     return code
+
+
+def _grade_rank(value: Any) -> int | None:
+    if value is None:
+        return None
+    rank = GRADE_RANK.get(value)
+    if rank is None:
+        raise FeatureError(f"未知のグレード: {value!r}")
+    return rank
 
 
 def _class_rank(value: Any) -> int:
@@ -285,7 +297,7 @@ def build_day(
 
     entries_rows・races_rows・before_rows は parse・pageparse の entries・races・before_info の
     その日の行。view はその日を asof にした `History.snapshot`（前日までの K）。
-    未知の級別・風向、entries に対応する races の行が無い、キーの重複は FeatureError。
+    未知の級別・風向・グレード、entries に対応する races の行が無い、キーの重複は FeatureError。
     """
     if view.asof != date:
         raise ValueError(f"HistoryView の asof {view.asof} が日付 {date} と違う")
@@ -298,6 +310,7 @@ def build_day(
         if race_id in races:
             raise FeatureError(f"races の race_id が重複している: {race_id}")
         _wind_code(r.get("wind_dir"))  # 未知の風向は使わない行でもその日のエラーにする
+        _grade_rank(r.get("grade"))  # 未知のグレードも同じ
         races[race_id] = r
         by_venue[race_id[8:10]].append(r)
 
@@ -374,7 +387,7 @@ def build_day(
             "venue_wind_boat_win_rate_1y": vs.wind_boat_win_rate_1y,
             "nighter": nighter_of[jcd_str],
             "rno": race["rno"],
-            "grade": race.get("grade"),
+            "grade": _grade_rank(race.get("grade")),
             "weather_src": weather_src,
             "before_source": None if b is None else b.get("source"),
         }

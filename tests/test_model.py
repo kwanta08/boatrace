@@ -273,9 +273,14 @@ def test_dependencies_pinned():
 
 
 def test_model_features():
-    assert model.MODEL_FEATURES == tuple(c for c in features.FEATURE_COLUMNS if c != "grade")
-    assert len(model.MODEL_FEATURES) == 48
-    assert len(set(model.MODEL_FEATURES)) == 48
+    assert model.MODEL_FEATURES == tuple(features.FEATURE_COLUMNS)
+    assert len(model.MODEL_FEATURES) == 49
+    assert len(set(model.MODEL_FEATURES)) == 49
+    assert "grade" in model.MODEL_FEATURES
+    schema = features.SCHEMAS["features"]
+    for c in model.MODEL_FEATURES:
+        t = schema.field(c).type
+        assert pa.types.is_integer(t) or pa.types.is_floating(t), c
     cols = set(model.MODEL_FEATURES)
     # boat は KEY_COLUMNS にもあるが枠番として特徴量に入る。race_id・date は入らない
     assert not (cols & (set(features.KEY_COLUMNS) - {"boat"}))
@@ -313,24 +318,69 @@ def test_feature_matrix_nulls_to_nan():
     arrays["nat_win"] = pa.array([5.5, 6.25, None], type=pa.float64())
     arrays["jcd"] = pa.array([None, 24, 1], type=pa.int32())
     # 列の並びを逆にし、特徴量でない列も混ぜる
-    names = ["race_id", "grade", *reversed(model.MODEL_FEATURES)]
-    cols = [pa.array(["a", "a", "b"]), pa.array([None] * n, type=pa.string())]
+    names = ["race_id", *reversed(model.MODEL_FEATURES)]
+    cols = [pa.array(["a", "a", "b"])]
     cols += [arrays[c] for c in reversed(model.MODEL_FEATURES)]
     table = pa.table(cols, names=names)
     x = model.feature_matrix(table)
     assert x.dtype == np.float64
-    assert x.shape == (3, 48)
+    assert x.shape == (3, 49)
     idx = {c: j for j, c in enumerate(model.MODEL_FEATURES)}
     np.testing.assert_array_equal(x[:, idx["boat"]], [1.0, np.nan, 3.0])
     np.testing.assert_array_equal(x[:, idx["nat_win"]], [5.5, 6.25, np.nan])
     np.testing.assert_array_equal(x[:, idx["jcd"]], [np.nan, 24.0, 1.0])
     assert np.isnan(x[:, idx["tilt"]]).all()
-    assert model.feature_matrix(table.slice(0, 0)).shape == (0, 48)
+    assert model.feature_matrix(table.slice(0, 0)).shape == (0, 49)
     with pytest.raises(model.FundamentalModelError, match="wind_dir"):
         model.feature_matrix(table.drop_columns(["wind_dir"]))
     bad = table.set_column(table.column_names.index("tilt"), "tilt", pa.array(["x", "y", "z"]))
     with pytest.raises(model.FundamentalModelError, match="tilt"):
         model.feature_matrix(bad)
+
+
+def test_feature_matrix_encodes_grade_from_build_day():
+    import datetime as dt
+
+    from boatev.history import History
+
+    d = dt.date(2024, 3, 10)
+    races_rows = []
+    entries_rows = []
+    for rno, grade in ((1, "一般"), (2, "SG"), (3, None)):
+        rid = f"20240310{5:02d}{rno:02d}"
+        races_rows.append(
+            {
+                "race_id": rid,
+                "rno": rno,
+                "close_time": dt.time(15, 0),
+                "wind_dir": "北",
+                "wind_speed": 3,
+                "wave": 2,
+                "grade": grade,
+            }
+        )
+        for b in range(1, 7):
+            entries_rows.append(
+                {
+                    "race_id": rid,
+                    "boat": b,
+                    "racer_id": 4000 + b,
+                    "age": 20 + b,
+                    "weight": 50 + b,
+                    "class": "B1",
+                    "nat_win": 5.0,
+                    "nat_2r": 30.0,
+                    "loc_win": 4.0,
+                    "loc_2r": 20.0,
+                    "motor_2r": 35.0,
+                    "boat_2r": 25.0,
+                }
+            )
+    rows = features.build_day(d, entries_rows, races_rows, [], History().snapshot(d))
+    table = pa.Table.from_pylist(rows, schema=features.SCHEMAS["features"])
+    x = model.feature_matrix(table)
+    j = list(model.MODEL_FEATURES).index("grade")
+    np.testing.assert_array_equal(x[:, j], [0.0] * 6 + [4.0] * 6 + [np.nan] * 6)
 
 
 # 1 号艇ほど勝ちやすく、nat_win が高いほど勝ちやすい合成データ

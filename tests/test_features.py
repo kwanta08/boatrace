@@ -16,13 +16,14 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from boatev import features, pageparse, parse
+from boatev import features, model, pageparse, parse, parse_b
 from boatev.config import load_config
 from boatev.features import (
     CATEGORICAL_COLUMNS,
     CLASS_RANK,
     FEATURE_COLUMNS,
     FEATURES_VERSION,
+    GRADE_RANK,
     KEY_COLUMNS,
     META_COLUMNS,
     NIGHTER_LAST_CLOSE,
@@ -217,6 +218,8 @@ def test_feature_columns_cover_spec_table():
     assert len(FEATURE_COLUMNS) == 49
     assert list(REL_METRICS) == rel_metrics
     assert set(CATEGORICAL_COLUMNS) <= set(FEATURE_COLUMNS)
+    assert CATEGORICAL_COLUMNS == ("jcd", "wind_dir")
+    assert CATEGORICAL_COLUMNS == model.MODEL_CATEGORICAL
 
 
 def test_schema_order_and_types():
@@ -242,7 +245,7 @@ def test_schema_order_and_types():
     assert schema.field("racer_f_count_1y").type == pa.int32()
     assert schema.field("jcd").type == pa.int32()
     assert schema.field("nighter").type == pa.int32()
-    assert schema.field("grade").type == pa.string()
+    assert schema.field("grade").type == pa.int32()
     assert schema.field("weather_src").type == pa.string()
     assert schema.field("before_source").type == pa.string()
 
@@ -270,9 +273,45 @@ def test_base_columns():
     assert x["date"] == D
     assert x["jcd"] == 5
     assert x["rno"] == 3
-    assert x["grade"] == "SG"
+    assert x["grade"] == 4
     # entries に無いレース（1R）は行にならない
     assert all(x["race_id"] == r for x in rows)
+
+
+def test_grade_rank_matches_parse_grades():
+    assert GRADE_RANK == {"一般": 0, "G3": 1, "G2": 2, "G1": 3, "SG": 4}
+    assert set(GRADE_RANK) == set(parse_b.GRADES)
+    # parse_b.GRADES は SG→一般の並び。逆順で 0,1,2,3,4 と単調に増える
+    assert [GRADE_RANK[g] for g in reversed(parse_b.GRADES)] == [0, 1, 2, 3, 4]
+
+
+@pytest.mark.parametrize(
+    ("grade", "code"),
+    [("一般", 0), ("G3", 1), ("G2", 2), ("G1", 3), ("SG", 4), (None, None)],
+)
+def test_build_day_encodes_grade(grade, code):
+    r = rid("05", 3)
+    rows = build(entries6(r), [race(r, grade=grade)])
+    assert len(rows) == 6
+    assert [x["grade"] for x in rows] == [code] * 6
+    if code is not None:
+        assert type(rows[0]["grade"]) is int
+
+
+@pytest.mark.parametrize("bad", ["G4", "", "一般戦"])
+@pytest.mark.parametrize("with_entries", [True, False])
+def test_build_day_unknown_grade_is_error(bad, with_entries):
+    r = rid("05", 3)
+    other = rid("05", 4)
+    races_rows = [race(r), race(other, grade=bad)]
+    # with_entries=False は entries の無いレースの races の行（other）だけが未知
+    ents = entries6(r) + (entries6(other) if with_entries else [])
+    with pytest.raises(FeatureError, match="未知のグレード"):
+        build(ents, races_rows)
+
+
+def test_features_version_is_2():
+    assert FEATURES_VERSION == "2"
 
 
 def test_rows_sorted_by_race_and_boat():

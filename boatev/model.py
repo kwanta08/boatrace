@@ -291,10 +291,10 @@ def calibration_table(
 
 # ---------- LightGBM の学習・予測 ----------
 
-MODEL_FEATURES: tuple[str, ...] = tuple(c for c in FEATURE_COLUMNS if c != "grade")
-"""勝率モデルの特徴量（FEATURE_COLUMNS から grade を除いた 48 列、順序はそのまま）。
+MODEL_FEATURES: tuple[str, ...] = tuple(FEATURE_COLUMNS)
+"""勝率モデルの特徴量（FEATURE_COLUMNS と同じ 49 列、順序はそのまま）。
 
-grade は string で全行 null のため入れない（plan 仮決め 9）。
+grade は開催グレードの順序の符号（一般=0 … SG=4、int）で、推定不能な null は NaN になる。
 オッズ・払戻は入れない（時点ルール 5）。
 """
 

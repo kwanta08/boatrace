@@ -240,6 +240,30 @@ def test_prepare_base_features_match_build_day(tmp_path, no_download, capsys):
     assert got == expected
 
 
+def test_prepare_features_base_encodes_grade(tmp_path, no_download, capsys):
+    cfg = prepared_world(tmp_path)
+    # 場ごとに開催名を変える（04：G1 の記念、20：ルーキーシリーズ＝一般格）。
+    # 元の合成 B の開催名は推定できず null
+    src_04 = "架空杯争奪戦".encode("cp932")
+    src_20 = "テスト記念　特別選抜競走".encode("cp932")
+    raw = FIX_B.read_bytes()
+    assert src_04 in raw and src_20 in raw
+    graded = raw.replace(src_04, "開設71周年記念 海響王決定戦".encode("cp932")).replace(
+        src_20, "スカパー!・JLC杯ルーキーシリーズ第23戦".encode("cp932")
+    )
+    place_b(cfg).write_bytes(graded)
+    assert prepare(cfg, capsys)[0] == 0
+    entries, races = day_inputs(cfg.data_dir, D)
+    assert {r["grade"] for r in races if r["race_id"][8:10] == "04"} == {"G1"}
+    assert {r["grade"] for r in races if r["race_id"][8:10] == "20"} == {"一般"}
+    got = pq.read_table(features_base_path(cfg.data_dir, D)).to_pylist()
+    assert len(got) == len(entries)
+    assert {r["grade"] for r in got if r["jcd"] == 4} == {features.GRADE_RANK["G1"]} == {3}
+    assert {r["grade"] for r in got if r["jcd"] == 20} == {0}
+    view, _ = history_view(cfg.data_dir, D)
+    assert got == build_day(D, entries, races, [], view)
+
+
 def test_prepare_does_not_touch_longterm_outputs(tmp_path, no_download, capsys):
     cfg = prepared_world(tmp_path)
     assert prepare(cfg, capsys)[0] == 0

@@ -1,0 +1,141 @@
+== 本番の sha256（開始前）==
+  models/fundamental.txt: 2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc
+  models/fundamental.json: f3ff1439fa7636b1f82c23955738b895da1b83899dc77b91e51a5654b9afb9bf
+  models/blend.json: a3f5ef5627df6f735141642f515510f3d5be95c2c024ce63dcd82e19997c9875
+  config.yaml: 7697d558e8a7071de1ebf8a1f9e36ab11b6aa361af070dead6f5427c49b96baa
+控え: C:\Users\81901\AppData\Local\Temp\s17\prod_backup
+学習期間 train（2020-01-01〜2024-06-30）: 1643 日 / 対象 248568 レース / 対象 1488126 艇（除外の艇数: canceled 19512 / no_results 0 / no_result_row 0 / absent 3282 / no_winner 0）
+検証期間 valid（2024-07-01〜2025-06-30）: 365 日 / 対象 55462 レース / 対象 332035 艇（除外の艇数: canceled 5124 / no_results 0 / no_result_row 0 / absent 737 / no_winner 0）
+-- variant A0（75 秒）
+  外した列: (なし)
+  fundamental.json params.seed = 0（期待 0）
+  列群の分割回数（検出の確認）: {'exhibition_time': 348, 'exhibition_time_rank': 133, 'exhibition_time_diff': 889, 'wind_dir': 145, 'wind_speed': 158, 'wave': 188, 'venue_wind_boat_win_rate_1y': 587, 'racer_avg_finish_10': 569, 'racer_avg_st_10': 601, 'racer_f_count_1y': 76, 'racer_boat_win_rate_1y': 683, 'venue_boat_win_rate_1y': 768}
+  一時 fundamental.txt sha256: 2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc
+  T = 1.3617
+  valid 対数損失: 推定 T 1.1986 / T=1 1.2457 / 一様 1.7893
+  α = 0.7563 / β = 0.2999
+  合成 1.1935 / モデル 1.2008 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 17687 件 / 回収率 140.09% / CI [134.69, 145.50] / 的中率 28.64%
+  上限あり: 292 件 / 回収率 148.34%
+== A0 と s16 の照合 ==
+  T: 1.3617 / s16 1.3617 -> 一致
+  対数損失 推定T: 1.1986 / s16 1.1986 -> 一致
+  対数損失 T=1: 1.2457 / s16 1.2457 -> 一致
+  対数損失 一様: 1.7893 / s16 1.7893 -> 一致
+  α: 0.7563 / s16 0.7563 -> 一致
+  β: 0.2999 / s16 0.2999 -> 一致
+  合成: 1.1935 / s16 1.1935 -> 一致
+  モデル: 1.2008 / s16 1.2008 -> 一致
+  市場: 1.2602 / s16 1.2602 -> 一致
+  上限なし 件数: 17687 / s16 17687 -> 一致
+  上限なし 回収率: 140.09 / s16 140.09 -> 一致
+  CI 下限: 134.69 / s16 134.69 -> 一致
+  CI 上限: 145.50 / s16 145.50 -> 一致
+  上限あり 件数: 292 / s16 292 -> 一致
+  上限あり 回収率: 148.34 / s16 148.34 -> 一致
+  fundamental.txt sha256 が本番と一致: はい
+-- variant A1（73 秒）
+  外した列: exhibition_time, exhibition_time_rank, exhibition_time_diff
+  fundamental.json params.seed = 0（期待 0）
+  外した列の分割回数: {'exhibition_time': 0, 'exhibition_time_rank': 0, 'exhibition_time_diff': 0} -> 全て 0
+  列群の分割回数（検出の確認）: {'exhibition_time': 0, 'exhibition_time_rank': 0, 'exhibition_time_diff': 0, 'wind_dir': 174, 'wind_speed': 211, 'wave': 168, 'venue_wind_boat_win_rate_1y': 600, 'racer_avg_finish_10': 666, 'racer_avg_st_10': 638, 'racer_f_count_1y': 87, 'racer_boat_win_rate_1y': 734, 'venue_boat_win_rate_1y': 868}
+  一時 fundamental.txt sha256: 2332139164eaf56d21ff60259c4aab31671b0c1b509f30251242217d4eaa57da
+  T = 1.3626
+  valid 対数損失: 推定 T 1.2111 / T=1 1.2585 / 一様 1.7893
+  α = 0.6966 / β = 0.3724
+  合成 1.2013 / モデル 1.2133 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 15691 件 / 回収率 136.49% / CI [131.02, 142.07] / 的中率 28.09%
+  上限あり: 329 件 / 回収率 137.97%
+-- variant A2（70 秒）
+  外した列: wind_dir, wind_speed, wave, venue_wind_boat_win_rate_1y
+  fundamental.json params.seed = 0（期待 0）
+  外した列の分割回数: {'wind_dir': 0, 'wind_speed': 0, 'wave': 0, 'venue_wind_boat_win_rate_1y': 0} -> 全て 0
+  列群の分割回数（検出の確認）: {'exhibition_time': 460, 'exhibition_time_rank': 132, 'exhibition_time_diff': 985, 'wind_dir': 0, 'wind_speed': 0, 'wave': 0, 'venue_wind_boat_win_rate_1y': 0, 'racer_avg_finish_10': 574, 'racer_avg_st_10': 649, 'racer_f_count_1y': 84, 'racer_boat_win_rate_1y': 722, 'venue_boat_win_rate_1y': 1015}
+  一時 fundamental.txt sha256: 8d0e4be5ba5f7848a26bc4062b20fccc69720e7444e50f8101f10c408822a82d
+  T = 1.3646
+  valid 対数損失: 推定 T 1.1995 / T=1 1.2473 / 一様 1.7893
+  α = 0.7523 / β = 0.3047
+  合成 1.1942 / モデル 1.2018 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 17514 件 / 回収率 141.05% / CI [135.56, 146.66] / 的中率 28.61%
+  上限あり: 304 件 / 回収率 157.76%
+-- variant A3（67 秒）
+  外した列: racer_avg_finish_10, racer_avg_st_10, racer_f_count_1y, racer_boat_win_rate_1y, venue_boat_win_rate_1y
+  fundamental.json params.seed = 0（期待 0）
+  外した列の分割回数: {'racer_avg_finish_10': 0, 'racer_avg_st_10': 0, 'racer_f_count_1y': 0, 'racer_boat_win_rate_1y': 0, 'venue_boat_win_rate_1y': 0} -> 全て 0
+  列群の分割回数（検出の確認）: {'exhibition_time': 445, 'exhibition_time_rank': 135, 'exhibition_time_diff': 1007, 'wind_dir': 171, 'wind_speed': 238, 'wave': 174, 'venue_wind_boat_win_rate_1y': 957, 'racer_avg_finish_10': 0, 'racer_avg_st_10': 0, 'racer_f_count_1y': 0, 'racer_boat_win_rate_1y': 0, 'venue_boat_win_rate_1y': 0}
+  一時 fundamental.txt sha256: 70c9a8dda2d4c972f4b8e077da869e06101cf0a75f72e7829c9d46c072e506f5
+  T = 1.3683
+  valid 対数損失: 推定 T 1.2057 / T=1 1.2544 / 一様 1.7893
+  α = 0.7210 / β = 0.3434
+  合成 1.1978 / モデル 1.2079 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 16707 件 / 回収率 138.49% / CI [133.09, 143.93] / 的中率 28.35%
+  上限あり: 292 件 / 回収率 176.14%
+-- variant A4（71 秒）
+  外した列: exhibition_time, exhibition_time_rank, exhibition_time_diff, wind_dir, wind_speed, wave, venue_wind_boat_win_rate_1y, racer_avg_finish_10, racer_avg_st_10, racer_f_count_1y, racer_boat_win_rate_1y, venue_boat_win_rate_1y
+  fundamental.json params.seed = 0（期待 0）
+  外した列の分割回数: {'exhibition_time': 0, 'exhibition_time_rank': 0, 'exhibition_time_diff': 0, 'wind_dir': 0, 'wind_speed': 0, 'wave': 0, 'venue_wind_boat_win_rate_1y': 0, 'racer_avg_finish_10': 0, 'racer_avg_st_10': 0, 'racer_f_count_1y': 0, 'racer_boat_win_rate_1y': 0, 'venue_boat_win_rate_1y': 0} -> 全て 0
+  列群の分割回数（検出の確認）: {'exhibition_time': 0, 'exhibition_time_rank': 0, 'exhibition_time_diff': 0, 'wind_dir': 0, 'wind_speed': 0, 'wave': 0, 'venue_wind_boat_win_rate_1y': 0, 'racer_avg_finish_10': 0, 'racer_avg_st_10': 0, 'racer_f_count_1y': 0, 'racer_boat_win_rate_1y': 0, 'venue_boat_win_rate_1y': 0}
+  一時 fundamental.txt sha256: 4d365fbfae291720cecba146b362124f806d8c45149e54082ebc069229537b30
+  T = 1.3724
+  valid 対数損失: 推定 T 1.2207 / T=1 1.2704 / 一様 1.7893
+  α = 0.6546 / β = 0.4233
+  合成 1.2065 / モデル 1.2227 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 14276 件 / 回収率 137.36% / CI [131.70, 143.14] / 的中率 27.93%
+  上限あり: 317 件 / 回収率 140.84%
+-- variant A5（77 秒）
+  外した列: (なし)
+  fundamental.json params.seed = 1（期待 1）
+  列群の分割回数（検出の確認）: {'exhibition_time': 335, 'exhibition_time_rank': 124, 'exhibition_time_diff': 895, 'wind_dir': 147, 'wind_speed': 188, 'wave': 169, 'venue_wind_boat_win_rate_1y': 543, 'racer_avg_finish_10': 536, 'racer_avg_st_10': 622, 'racer_f_count_1y': 87, 'racer_boat_win_rate_1y': 696, 'venue_boat_win_rate_1y': 820}
+  一時 fundamental.txt sha256: 31a6670162f3d21a6828ff97b1a5009bc73426b9f46ac5608307219baf49a769
+  T = 1.3618
+  valid 対数損失: 推定 T 1.1984 / T=1 1.2456 / 一様 1.7893
+  α = 0.7568 / β = 0.2991
+  合成 1.1935 / モデル 1.2008 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 17759 件 / 回収率 140.84% / CI [135.50, 146.33] / 的中率 28.68%
+  上限あり: 326 件 / 回収率 130.80%
+-- variant A6（74 秒）
+  外した列: (なし)
+  fundamental.json params.seed = 2（期待 2）
+  列群の分割回数（検出の確認）: {'exhibition_time': 362, 'exhibition_time_rank': 124, 'exhibition_time_diff': 922, 'wind_dir': 160, 'wind_speed': 171, 'wave': 169, 'venue_wind_boat_win_rate_1y': 580, 'racer_avg_finish_10': 539, 'racer_avg_st_10': 597, 'racer_f_count_1y': 73, 'racer_boat_win_rate_1y': 696, 'venue_boat_win_rate_1y': 806}
+  一時 fundamental.txt sha256: 68455f58dc45fff94adcfccdfeeb6316e6a84f7afe75e37260fcc5e5690fd648
+  T = 1.3601
+  valid 対数損失: 推定 T 1.1984 / T=1 1.2451 / 一様 1.7893
+  α = 0.7569 / β = 0.2991
+  合成 1.1934 / モデル 1.2007 / 市場 1.2602（対数損失）
+  上限なし(50,000円): 17657 件 / 回収率 140.98% / CI [135.68, 146.48] / 的中率 28.82%
+  上限あり: 297 件 / 回収率 144.03%
+== variant 一覧 ==
+var  drop  seed    T      ll     ll_T1  alpha  beta   blend  | 上限なし 件数  回収率%  CI下限  CI上限 | 上限あり 件数  回収率%
+A0      0     0 1.3617 1.1986 1.2457 0.7563 0.2999 1.1935 |         17687   140.09  134.69  145.50 |      292   148.34
+A1      3     0 1.3626 1.2111 1.2585 0.6966 0.3724 1.2013 |         15691   136.49  131.02  142.07 |      329   137.97
+A2      4     0 1.3646 1.1995 1.2473 0.7523 0.3047 1.1942 |         17514   141.05  135.56  146.66 |      304   157.76
+A3      5     0 1.3683 1.2057 1.2544 0.7210 0.3434 1.1978 |         16707   138.49  133.09  143.93 |      292   176.14
+A4     12     0 1.3724 1.2207 1.2704 0.6546 0.4233 1.2065 |         14276   137.36  131.70  143.14 |      317   140.84
+A5      0     1 1.3618 1.1984 1.2456 0.7568 0.2991 1.1935 |         17759   140.84  135.50  146.33 |      326   130.80
+A6      0     2 1.3601 1.1984 1.2451 0.7569 0.2991 1.1934 |         17657   140.98  135.68  146.48 |      297   144.03
+== 乱数の揺れの幅（A0・A5・A6 の最大−最小）==
+  valid 対数損失(推定T): 0.0002
+  合成の対数損失: 0.0001
+  上限なし 回収率%: 0.89
+  CI 下限%: 0.99
+== A1〜A4 の A0 との差（variant − A0）==
+  A1: Δ対数損失(推定T) +0.0125 / Δ合成 +0.0078 / Δ回収率(上限なし) -3.60pt / Δ件数 -1996
+  A2: Δ対数損失(推定T) +0.0009 / Δ合成 +0.0007 / Δ回収率(上限なし) +0.97pt / Δ件数 -173
+  A3: Δ対数損失(推定T) +0.0071 / Δ合成 +0.0043 / Δ回収率(上限なし) -1.60pt / Δ件数 -980
+  A4: Δ対数損失(推定T) +0.0221 / Δ合成 +0.0130 / Δ回収率(上限なし) -2.73pt / Δ件数 -3411
+== 開いた parquet（番人の記録）==
+read_table 21354 回 / read_schema 64053 回
+  before_info: 日付の最大 2025-06-30
+  entries: 日付の最大 2025-06-30
+  features: 日付の最大 2025-06-30
+  odds_win: 日付の最大 2025-06-30
+  payouts: 日付の最大 2025-06-30
+  races: 日付の最大 2025-06-30
+  results: 日付の最大 2025-06-30
+全体の最大: 2025-06-30（テスト開始 2025-07-01）
+== 本番の sha256（終了後）==
+  models/fundamental.txt: 2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc
+  models/fundamental.json: f3ff1439fa7636b1f82c23955738b895da1b83899dc77b91e51a5654b9afb9bf
+  models/blend.json: a3f5ef5627df6f735141642f515510f3d5be95c2c024ce63dcd82e19997c9875
+  config.yaml: 7697d558e8a7071de1ebf8a1f9e36ab11b6aa361af070dead6f5427c49b96baa
+本番の保存物と config.yaml は開始前と一致

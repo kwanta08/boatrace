@@ -1,0 +1,2620 @@
+{
+ "run": {
+  "period": [
+   "2024-07-01",
+   "2025-06-30"
+  ],
+  "model_sha256": "2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc",
+  "temperature": 1.3617393769882413,
+  "alpha": 0.756281365554796,
+  "beta": 0.2999007063137518,
+  "data_summary": {
+   "days": 365,
+   "races": 52378,
+   "rows": 313538,
+   "excluded_label": {
+    "canceled": 5124,
+    "no_results": 0,
+    "no_result_row": 0,
+    "absent": 737,
+    "no_winner": 0
+   },
+   "excluded_odds": {
+    "no_odds": 0,
+    "incomplete_odds": 18497
+   }
+  },
+  "odds_max_seen": 7554.0,
+  "odds_max_none": 1000000000.0,
+  "rules": {
+   "ev_min": 1.1,
+   "p_min": 0.05,
+   "odds_max": 50.0,
+   "kelly": 0.25,
+   "bet_cap_fraction": 0.02,
+   "bet_cap_yen": 1000,
+   "unit_yen": 100,
+   "monthly_yen": 10000,
+   "daily_stop_fraction": 0.1
+  },
+  "virtual_bankroll_yen": 50000,
+  "bootstrap": {
+   "n": 10000,
+   "seed": 42,
+   "level": 0.95
+  },
+  "sweeps": [
+   "ev",
+   "pmin",
+   "odds",
+   "kelly"
+  ]
+ },
+ "reproduction": [
+  {
+   "item": "上限なし race_count",
+   "now": 52378,
+   "s16": 52378,
+   "match": true
+  },
+  {
+   "item": "上限なし bet_count",
+   "now": 17687,
+   "s16": 17687,
+   "match": true
+  },
+  {
+   "item": "上限なし hit_count",
+   "now": 5065,
+   "s16": 5065,
+   "match": true
+  },
+  {
+   "item": "上限なし refund_count",
+   "now": 82,
+   "s16": 82,
+   "match": true
+  },
+  {
+   "item": "上限なし total_stake_yen",
+   "now": 17576200,
+   "s16": 17576200,
+   "match": true
+  },
+  {
+   "item": "上限なし total_payout_yen",
+   "now": 24621670,
+   "s16": 24621670,
+   "match": true
+  },
+  {
+   "item": "上限なし net_profit_yen",
+   "now": 7045470,
+   "s16": 7045470,
+   "match": true
+  },
+  {
+   "item": "上限なし return_rate",
+   "now": 1.4008528578418544,
+   "s16": 1.4008528578418544,
+   "match": true
+  },
+  {
+   "item": "上限なし hit_rate",
+   "now": 0.2863685192514276,
+   "s16": 0.2863685192514276,
+   "match": true
+  },
+  {
+   "item": "上限なし max_drawdown_yen",
+   "now": 55700,
+   "s16": 55700,
+   "match": true
+  },
+  {
+   "item": "上限なし max_drawdown_rate",
+   "now": 0.2789213668176204,
+   "s16": 0.2789213668176204,
+   "match": true
+  },
+  {
+   "item": "上限なし ci_lower",
+   "now": 1.346913982588205,
+   "s16": 1.346913982588205,
+   "match": true
+  },
+  {
+   "item": "上限なし ci_upper",
+   "now": 1.4549909428329473,
+   "s16": 1.4549909428329473,
+   "match": true
+  },
+  {
+   "item": "上限なし skip_no_valid_runners",
+   "now": 0,
+   "s16": 0,
+   "match": true
+  },
+  {
+   "item": "上限なし skip_no_qualifying_candidate",
+   "now": 34609,
+   "s16": 34609,
+   "match": true
+  },
+  {
+   "item": "上限なし skip_below_min_unit",
+   "now": 0,
+   "s16": 0,
+   "match": true
+  },
+  {
+   "item": "上限なし last_bet_date",
+   "now": "2025-06-30",
+   "s16": "2025-06-30",
+   "match": true
+  },
+  {
+   "item": "上限あり bet_count",
+   "now": 292,
+   "s16": 292,
+   "match": true
+  },
+  {
+   "item": "上限あり hit_count",
+   "now": 83,
+   "s16": 83,
+   "match": true
+  },
+  {
+   "item": "上限あり refund_count",
+   "now": 1,
+   "s16": 1,
+   "match": true
+  },
+  {
+   "item": "上限あり total_stake_yen",
+   "now": 119600,
+   "s16": 119600,
+   "match": true
+  },
+  {
+   "item": "上限あり total_payout_yen",
+   "now": 177410,
+   "s16": 177410,
+   "match": true
+  },
+  {
+   "item": "上限あり net_profit_yen",
+   "now": 57810,
+   "s16": 57810,
+   "match": true
+  },
+  {
+   "item": "上限あり return_rate",
+   "now": 1.483361204013378,
+   "s16": 1.483361204013378,
+   "match": true
+  },
+  {
+   "item": "上限あり hit_rate",
+   "now": 0.2842465753424658,
+   "s16": 0.2842465753424658,
+   "match": true
+  },
+  {
+   "item": "上限あり max_drawdown_yen",
+   "now": 11090,
+   "s16": 11090,
+   "match": true
+  },
+  {
+   "item": "上限あり max_drawdown_rate",
+   "now": 0.18144633507853403,
+   "s16": 0.18144633507853403,
+   "match": true
+  },
+  {
+   "item": "上限あり ci_lower",
+   "now": 1.1121251178937923,
+   "s16": 1.1121251178937923,
+   "match": true
+  },
+  {
+   "item": "上限あり ci_upper",
+   "now": 1.8955857800690976,
+   "s16": 1.8955857800690976,
+   "match": true
+  },
+  {
+   "item": "上限あり skip_daily_stop_loss",
+   "now": 1980,
+   "s16": 1980,
+   "match": true
+  },
+  {
+   "item": "上限あり skip_monthly_budget_exhausted",
+   "now": 49430,
+   "s16": 49430,
+   "match": true
+  },
+  {
+   "item": "上限あり skip_no_valid_runners",
+   "now": 0,
+   "s16": 0,
+   "match": true
+  },
+  {
+   "item": "上限あり skip_no_qualifying_candidate",
+   "now": 623,
+   "s16": 623,
+   "match": true
+  },
+  {
+   "item": "上限あり skip_below_min_unit",
+   "now": 52,
+   "s16": 52,
+   "match": true
+  },
+  {
+   "item": "段階 temperature",
+   "now": 1.3617393769882413,
+   "s16": 1.3617393769882413,
+   "match": true
+  },
+  {
+   "item": "段階 alpha",
+   "now": 0.756281365554796,
+   "s16": 0.756281365554796,
+   "match": true
+  },
+  {
+   "item": "段階 beta",
+   "now": 0.2999007063137518,
+   "s16": 0.2999007063137518,
+   "match": true
+  },
+  {
+   "item": "段階 log_loss_blend",
+   "now": 1.1935058992589398,
+   "s16": 1.1935058992589398,
+   "match": true
+  },
+  {
+   "item": "段階 log_loss_model_only",
+   "now": 1.200849681241218,
+   "s16": 1.200849681241218,
+   "match": true
+  },
+  {
+   "item": "段階 log_loss_market_only",
+   "now": 1.2601578399851328,
+   "s16": 1.2601578399851328,
+   "match": true
+  },
+  {
+   "item": "flat_all bet_count",
+   "now": 312232,
+   "s16": 312232,
+   "match": true
+  },
+  {
+   "item": "flat_all return_rate",
+   "now": 0.6917436393451024,
+   "s16": 0.6917436393451024,
+   "match": true
+  },
+  {
+   "item": "boat1 bet_count",
+   "now": 51921,
+   "s16": 51921,
+   "match": true
+  },
+  {
+   "item": "boat1 return_rate",
+   "now": 0.9136206929758672,
+   "s16": 0.9136206929758672,
+   "match": true
+  },
+  {
+   "item": "market_q bet_count",
+   "now": 0,
+   "s16": 0,
+   "match": true
+  }
+ ],
+ "sweeps": {
+  "ev": {
+   "param": "ev_min",
+   "rows": [
+    {
+     "value": 1.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 26001,
+      "hit_count": 8264,
+      "refund_count": 130,
+      "total_stake_yen": 25492700,
+      "total_payout_yen": 32862170,
+      "net_profit_yen": 7369470,
+      "return_rate": 1.2890815802170819,
+      "hit_rate": 0.3178339294642514,
+      "max_drawdown_yen": 71880,
+      "max_drawdown_rate": 0.29102538476913853,
+      "ci_lower": 1.2492644545866607,
+      "ci_upper": 1.329310722677707,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 26142,
+       "below_min_unit": 105
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 980.4507518941579,
+      "cap_share": 0.962809122726049
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 319,
+      "hit_count": 113,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 170130,
+      "net_profit_yen": 50430,
+      "return_rate": 1.4213032581453635,
+      "hit_rate": 0.3542319749216301,
+      "max_drawdown_yen": 5720,
+      "max_drawdown_rate": 0.1424351821463735,
+      "ci_lower": 1.138212389685604,
+      "ci_upper": 1.7396751569757283,
+      "skips": {
+       "daily_stop_loss": 1253,
+       "monthly_budget_exhausted": 50312,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 384,
+       "below_min_unit": 109
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 375.23510971786834,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 8314,
+       "hits": 3199,
+       "hit_rate": 0.384772672600433,
+       "stake": 7917300,
+       "payout": 8240850,
+       "ret": 1.0408662043878596,
+       "flat": 1.043613182583594
+      },
+      "removed": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "common": 17687,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 130
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.04002313404552316,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "1": 0.05582335452546139
+      }
+     }
+    },
+    {
+     "value": 1.05,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 21432,
+      "hit_count": 6432,
+      "refund_count": 105,
+      "total_stake_yen": 21269600,
+      "total_payout_yen": 28605590,
+      "net_profit_yen": 7335990,
+      "return_rate": 1.3449049347425432,
+      "hit_rate": 0.30011198208286677,
+      "max_drawdown_yen": 64800,
+      "max_drawdown_rate": 0.2699468085106383,
+      "ci_lower": 1.2994066500504222,
+      "ci_upper": 1.3926205899863393,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 30834,
+       "below_min_unit": 7
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 992.4225457260171,
+      "cap_share": 0.984602463605823
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 315,
+      "hit_count": 103,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 169220,
+      "net_profit_yen": 49520,
+      "return_rate": 1.4137009189640768,
+      "hit_rate": 0.326984126984127,
+      "max_drawdown_yen": 5790,
+      "max_drawdown_rate": 0.14120752226987793,
+      "ci_lower": 1.1269389632213467,
+      "ci_upper": 1.726482942932519,
+      "skips": {
+       "daily_stop_loss": 1420,
+       "monthly_budget_exhausted": 50081,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 491,
+       "below_min_unit": 70
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 380.0,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 3745,
+       "hits": 1367,
+       "hit_rate": 0.3650200267022697,
+       "stake": 3693700,
+       "payout": 3983720,
+       "ret": 1.0785174757018707,
+       "flat": 1.0755941255006676
+      },
+      "removed": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "common": 17687,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 105
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.046606969967958545,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       0,
+       2
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "0": 0.05582335452546139,
+       "2": 0.05594792309931118
+      }
+     }
+    },
+    {
+     "value": 1.1,
+     "is_default": true,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17687,
+      "hit_count": 5065,
+      "refund_count": 82,
+      "total_stake_yen": 17576200,
+      "total_payout_yen": 24621670,
+      "net_profit_yen": 7045470,
+      "return_rate": 1.4008528578418544,
+      "hit_rate": 0.2863685192514276,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2789213668176204,
+      "ci_lower": 1.346913982588205,
+      "ci_upper": 1.4549909428329473,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7355119579352,
+      "cap_share": 0.9868264827274269
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 292,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 177410,
+      "net_profit_yen": 57810,
+      "return_rate": 1.483361204013378,
+      "hit_rate": 0.2842465753424658,
+      "max_drawdown_yen": 11090,
+      "max_drawdown_rate": 0.18144633507853403,
+      "ci_lower": 1.1121251178937923,
+      "ci_upper": 1.8955857800690976,
+      "skips": {
+       "daily_stop_loss": 1980,
+       "monthly_budget_exhausted": 49430,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 623,
+       "below_min_unit": 52
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 409.5890410958904,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": null,
+     "judge": {
+      "edge": false,
+      "half_width": 0.05403848012237111,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1,
+       3
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "1": 0.05594792309931118,
+       "3": 0.07188912918177803
+      }
+     }
+    },
+    {
+     "value": 1.15,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 14473,
+      "hit_count": 3981,
+      "refund_count": 62,
+      "total_stake_yen": 14395400,
+      "total_payout_yen": 21200710,
+      "net_profit_yen": 6805310,
+      "return_rate": 1.4727419870236325,
+      "hit_rate": 0.27506391211220893,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.25949367088607594,
+      "ci_lower": 1.4100663173853982,
+      "ci_upper": 1.535538280141153,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 37843,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 994.638291991985,
+      "cap_share": 0.9882539901886271
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 322,
+      "hit_count": 85,
+      "refund_count": 2,
+      "total_stake_yen": 119500,
+      "total_payout_yen": 155510,
+      "net_profit_yen": 36010,
+      "return_rate": 1.3013389121338912,
+      "hit_rate": 0.2639751552795031,
+      "max_drawdown_yen": 17880,
+      "max_drawdown_rate": 0.3666188230469551,
+      "ci_lower": 0.9846524294670846,
+      "ci_upper": 1.6434076711531667,
+      "skips": {
+       "daily_stop_loss": 2780,
+       "monthly_budget_exhausted": 48206,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 1016,
+       "below_min_unit": 52
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 371.11801242236027,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "removed": {
+       "count": 3214,
+       "hits": 1084,
+       "hit_rate": 0.3372744243932794,
+       "stake": 3177300,
+       "payout": 3416030,
+       "ret": 1.0751361218644762,
+       "flat": 1.0835096453018047
+      },
+      "common": 14473,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 62
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.06273598137787739,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       2,
+       4
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "2": 0.07188912918177803,
+       "4": 0.08392490360845395
+      }
+     }
+    },
+    {
+     "value": 1.2,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 11977,
+      "hit_count": 3189,
+      "refund_count": 48,
+      "total_stake_yen": 11906600,
+      "total_payout_yen": 18534610,
+      "net_profit_yen": 6628010,
+      "return_rate": 1.5566668906320864,
+      "hit_rate": 0.26626033230358187,
+      "max_drawdown_yen": 70600,
+      "max_drawdown_rate": 0.29756864642554737,
+      "ci_lower": 1.4832384524095525,
+      "ci_upper": 1.628788327884364,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 40353,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 994.12206729565,
+      "cap_share": 0.9875594890206228
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 340,
+      "hit_count": 87,
+      "refund_count": 1,
+      "total_stake_yen": 119800,
+      "total_payout_yen": 151490,
+      "net_profit_yen": 31690,
+      "return_rate": 1.2645242070116862,
+      "hit_rate": 0.25588235294117645,
+      "max_drawdown_yen": 14340,
+      "max_drawdown_rate": 0.31005405405405406,
+      "ci_lower": 0.9773732693170575,
+      "ci_upper": 1.5801291620894862,
+      "skips": {
+       "daily_stop_loss": 2309,
+       "monthly_budget_exhausted": 48360,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 1320,
+       "below_min_unit": 48
+      },
+      "last_bet_date": "2025-06-05",
+      "avg_stake_yen": 352.3529411764706,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "removed": {
+       "count": 5710,
+       "hits": 1876,
+       "hit_rate": 0.3285464098073555,
+       "stake": 5657500,
+       "payout": 6073050,
+       "ret": 1.073451171011931,
+       "flat": 1.0780560420315237
+      },
+      "common": 11977,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 48
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.07277493773740573,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       3,
+       5
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "3": 0.08392490360845395,
+       "5": 0.13136196536492672
+      }
+     }
+    },
+    {
+     "value": 1.3,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 8347,
+      "hit_count": 2107,
+      "refund_count": 34,
+      "total_stake_yen": 8303300,
+      "total_payout_yen": 14016210,
+      "net_profit_yen": 5712910,
+      "return_rate": 1.6880288559970131,
+      "hit_rate": 0.25242602132502695,
+      "max_drawdown_yen": 47700,
+      "max_drawdown_rate": 0.23976153447382062,
+      "ci_lower": 1.5928520079697592,
+      "ci_upper": 1.784192379799218,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 43997,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 994.7645860788307,
+      "cap_share": 0.987660237210974
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 308,
+      "hit_count": 72,
+      "refund_count": 1,
+      "total_stake_yen": 119800,
+      "total_payout_yen": 156470,
+      "net_profit_yen": 36670,
+      "return_rate": 1.306093489148581,
+      "hit_rate": 0.23376623376623376,
+      "max_drawdown_yen": 15170,
+      "max_drawdown_rate": 0.32219747587230885,
+      "ci_lower": 0.9525386904761906,
+      "ci_upper": 1.680651891994081,
+      "skips": {
+       "daily_stop_loss": 3166,
+       "monthly_budget_exhausted": 46991,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 1866,
+       "below_min_unit": 46
+      },
+      "last_bet_date": "2025-06-06",
+      "avg_stake_yen": 388.961038961039,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "removed": {
+       "count": 9340,
+       "hits": 2958,
+       "hit_rate": 0.31670235546038544,
+       "stake": 9263600,
+       "payout": 10596840,
+       "ret": 1.1439224491558357,
+       "flat": 1.1450214132762313
+      },
+      "common": 8347,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 34
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.09567018591472942,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       4
+      ],
+      "N1": true,
+      "N2": false,
+      "stable": false,
+      "candidate": false,
+      "deltas": {
+       "4": 0.13136196536492672
+      }
+     }
+    }
+   ],
+   "conclusion": {
+    "default_idx": 2,
+    "default_stable": false,
+    "candidates": [],
+    "recommend": [],
+    "no_candidate": true,
+    "edge_stable": []
+   }
+  },
+  "pmin": {
+   "param": "p_min",
+   "rows": [
+    {
+     "value": 0.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 19721,
+      "hit_count": 4971,
+      "refund_count": 85,
+      "total_stake_yen": 19528100,
+      "total_payout_yen": 26665670,
+      "net_profit_yen": 7137570,
+      "return_rate": 1.3655025322484011,
+      "hit_rate": 0.25206632523705697,
+      "max_drawdown_yen": 120000,
+      "max_drawdown_rate": 0.22533508011690012,
+      "ci_lower": 1.3077017635911672,
+      "ci_upper": 1.4250870178603432,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 32569,
+       "below_min_unit": 3
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 990.2185487551341,
+      "cap_share": 0.9804269560367121
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 313,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 157280,
+      "net_profit_yen": 37680,
+      "return_rate": 1.3150501672240802,
+      "hit_rate": 0.26517571884984026,
+      "max_drawdown_yen": 15690,
+      "max_drawdown_rate": 0.27487736510161176,
+      "ci_lower": 1.0100847808105873,
+      "ci_upper": 1.6482589658048372,
+      "skips": {
+       "daily_stop_loss": 2204,
+       "monthly_budget_exhausted": 49118,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 653,
+       "below_min_unit": 89
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 382.1086261980831,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 2805,
+       "hits": 92,
+       "hit_rate": 0.03279857397504456,
+       "stake": 2712900,
+       "payout": 3138820,
+       "ret": 1.156998046371042,
+       "flat": 1.1571479500891266
+      },
+      "removed": {
+       "count": 771,
+       "hits": 186,
+       "hit_rate": 0.24124513618677043,
+       "stake": 763600,
+       "payout": 1095680,
+       "ret": 1.4348873755893137,
+       "flat": 1.435278858625162
+      },
+      "common": 16916,
+      "swapped_races": 775,
+      "default_refunds": 82,
+      "cond_refunds": 85
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.058692627134588005,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "1": 0.00926144345551494
+      }
+     }
+    },
+    {
+     "value": 0.03,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 19422,
+      "hit_count": 4979,
+      "refund_count": 86,
+      "total_stake_yen": 19245900,
+      "total_payout_yen": 26458570,
+      "net_profit_yen": 7212670,
+      "return_rate": 1.374763975703916,
+      "hit_rate": 0.2563587684069612,
+      "max_drawdown_yen": 115000,
+      "max_drawdown_rate": 0.22467808983068033,
+      "ci_lower": 1.3177104371922432,
+      "ci_upper": 1.432846450247313,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 32868,
+       "below_min_unit": 2
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 990.9329626197097,
+      "cap_share": 0.981824734836783
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 313,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 156370,
+      "net_profit_yen": 36770,
+      "return_rate": 1.3074414715719063,
+      "hit_rate": 0.26517571884984026,
+      "max_drawdown_yen": 15690,
+      "max_drawdown_rate": 0.277208480565371,
+      "ci_lower": 0.9961041419420844,
+      "ci_upper": 1.6399145079533997,
+      "skips": {
+       "daily_stop_loss": 2204,
+       "monthly_budget_exhausted": 49124,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 652,
+       "below_min_unit": 84
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 382.1086261980831,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 2439,
+       "hits": 86,
+       "hit_rate": 0.035260352603526036,
+       "stake": 2364600,
+       "payout": 2865520,
+       "ret": 1.2118413262285377,
+       "flat": 1.2187371873718738
+      },
+      "removed": {
+       "count": 704,
+       "hits": 172,
+       "hit_rate": 0.24431818181818182,
+       "stake": 698900,
+       "payout": 1030980,
+       "ret": 1.4751466590356275,
+       "flat": 1.4659090909090908
+      },
+      "common": 16983,
+      "swapped_races": 707,
+      "default_refunds": 82,
+      "cond_refunds": 86
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.05756800652753491,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       0,
+       2
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "0": 0.00926144345551494,
+       "2": 0.026088882137938363
+      }
+     }
+    },
+    {
+     "value": 0.05,
+     "is_default": true,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17687,
+      "hit_count": 5065,
+      "refund_count": 82,
+      "total_stake_yen": 17576200,
+      "total_payout_yen": 24621670,
+      "net_profit_yen": 7045470,
+      "return_rate": 1.4008528578418544,
+      "hit_rate": 0.2863685192514276,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2789213668176204,
+      "ci_lower": 1.346913982588205,
+      "ci_upper": 1.4549909428329473,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7355119579352,
+      "cap_share": 0.9868264827274269
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 292,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 177410,
+      "net_profit_yen": 57810,
+      "return_rate": 1.483361204013378,
+      "hit_rate": 0.2842465753424658,
+      "max_drawdown_yen": 11090,
+      "max_drawdown_rate": 0.18144633507853403,
+      "ci_lower": 1.1121251178937923,
+      "ci_upper": 1.8955857800690976,
+      "skips": {
+       "daily_stop_loss": 1980,
+       "monthly_budget_exhausted": 49430,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 623,
+       "below_min_unit": 52
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 409.5890410958904,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": null,
+     "judge": {
+      "edge": false,
+      "half_width": 0.05403848012237111,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1,
+       3
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "1": 0.026088882137938363,
+       "3": 0.0025023668850996383
+      }
+     }
+    },
+    {
+     "value": 0.08,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 15193,
+      "hit_count": 5103,
+      "refund_count": 78,
+      "total_stake_yen": 15143900,
+      "total_payout_yen": 21176480,
+      "net_profit_yen": 6032580,
+      "return_rate": 1.3983504909567548,
+      "hit_rate": 0.33587836503652996,
+      "max_drawdown_yen": 44500,
+      "max_drawdown_rate": 0.2277432712215321,
+      "ci_lower": 1.3528127743437741,
+      "ci_upper": 1.4453465983059712,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 37107,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 996.7682485355098,
+      "cap_share": 0.99262818403212
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 271,
+      "hit_count": 93,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 175210,
+      "net_profit_yen": 55510,
+      "return_rate": 1.4637426900584796,
+      "hit_rate": 0.34317343173431736,
+      "max_drawdown_yen": 10700,
+      "max_drawdown_rate": 0.17358857884490592,
+      "ci_lower": 1.1323090092523806,
+      "ci_upper": 1.8219454927699723,
+      "skips": {
+       "daily_stop_loss": 2192,
+       "monthly_budget_exhausted": 49199,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 693,
+       "below_min_unit": 22
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 441.69741697416976,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 937,
+       "hits": 261,
+       "hit_rate": 0.27854855923159016,
+       "stake": 931700,
+       "payout": 1514680,
+       "ret": 1.6257164323280027,
+       "flat": 1.6168623265741728
+      },
+      "removed": {
+       "count": 3431,
+       "hits": 223,
+       "hit_rate": 0.06499562809676479,
+       "stake": 3364500,
+       "payout": 4960540,
+       "ret": 1.4743765789864764,
+       "flat": 1.4642961235791314
+      },
+      "common": 14256,
+      "swapped_races": 943,
+      "default_refunds": 82,
+      "cond_refunds": 78
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.04626691198109856,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       2,
+       4
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "2": 0.0025023668850996383,
+       "4": 0.0065620166786157785
+      }
+     }
+    },
+    {
+     "value": 0.1,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 13944,
+      "hit_count": 5075,
+      "refund_count": 72,
+      "total_stake_yen": 13915500,
+      "total_payout_yen": 19550060,
+      "net_profit_yen": 5634560,
+      "return_rate": 1.4049125076353706,
+      "hit_rate": 0.36395582329317266,
+      "max_drawdown_yen": 41300,
+      "max_drawdown_rate": 0.1996352816968999,
+      "ci_lower": 1.3604776300449402,
+      "ci_upper": 1.4487276560831734,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 38362,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 997.9561101549053,
+      "cap_share": 0.9949082042455536
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 239,
+      "hit_count": 86,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 180600,
+      "net_profit_yen": 60900,
+      "return_rate": 1.5087719298245614,
+      "hit_rate": 0.3598326359832636,
+      "max_drawdown_yen": 12950,
+      "max_drawdown_rate": 0.18526466380543632,
+      "ci_lower": 1.1557048370747276,
+      "ci_upper": 1.8983391517793964,
+      "skips": {
+       "daily_stop_loss": 2179,
+       "monthly_budget_exhausted": 49250,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 695,
+       "below_min_unit": 14
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 500.836820083682,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 1181,
+       "hits": 360,
+       "hit_rate": 0.3048264182895851,
+       "stake": 1177400,
+       "payout": 1874180,
+       "ret": 1.59179548156956,
+       "flat": 1.5872142252328536
+      },
+      "removed": {
+       "count": 4924,
+       "hits": 350,
+       "hit_rate": 0.0710804224207961,
+       "stake": 4841900,
+       "payout": 6949630,
+       "ret": 1.435310518598071,
+       "flat": 1.4279650690495533
+      },
+      "common": 12763,
+      "swapped_races": 1187,
+      "default_refunds": 82,
+      "cond_refunds": 72
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.04412501301911664,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       3
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "3": 0.0065620166786157785
+      }
+     }
+    }
+   ],
+   "conclusion": {
+    "default_idx": 2,
+    "default_stable": true,
+    "candidates": [
+     1,
+     2,
+     3
+    ],
+    "recommend": [],
+    "no_candidate": false,
+    "edge_stable": [
+     0,
+     4
+    ]
+   }
+  },
+  "odds": {
+   "param": "odds_max",
+   "rows": [
+    {
+     "value": 20.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 16199,
+      "hit_count": 5161,
+      "refund_count": 86,
+      "total_stake_yen": 16109800,
+      "total_payout_yen": 21975920,
+      "net_profit_yen": 5866120,
+      "return_rate": 1.3641336329439224,
+      "hit_rate": 0.318599913574912,
+      "max_drawdown_yen": 40900,
+      "max_drawdown_rate": 0.2306878306878307,
+      "ci_lower": 1.320046892295861,
+      "ci_upper": 1.4092017689630152,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 36093,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 994.4934872522995,
+      "cap_share": 0.9886412741527255
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 265,
+      "hit_count": 91,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 175560,
+      "net_profit_yen": 55860,
+      "return_rate": 1.4666666666666666,
+      "hit_rate": 0.3433962264150943,
+      "max_drawdown_yen": 14680,
+      "max_drawdown_rate": 0.22841138945075462,
+      "ci_lower": 1.1350976747498487,
+      "ci_upper": 1.8323154049915151,
+      "skips": {
+       "daily_stop_loss": 2390,
+       "monthly_budget_exhausted": 48976,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 711,
+       "below_min_unit": 35
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 451.6981132075472,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 1012,
+       "hits": 266,
+       "hit_rate": 0.2628458498023715,
+       "stake": 1003100,
+       "payout": 1762420,
+       "ret": 1.756973382514206,
+       "flat": 1.757312252964427
+      },
+      "removed": {
+       "count": 2500,
+       "hits": 170,
+       "hit_rate": 0.068,
+       "stake": 2459400,
+       "payout": 4394010,
+       "ret": 1.7866186874847523,
+       "flat": 1.7724799999999998
+      },
+      "common": 15187,
+      "swapped_races": 1019,
+      "default_refunds": 82,
+      "cond_refunds": 86
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.04457743833357708,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "1": 0.02633277204337836
+      }
+     }
+    },
+    {
+     "value": 30.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17465,
+      "hit_count": 5115,
+      "refund_count": 84,
+      "total_stake_yen": 17324000,
+      "total_payout_yen": 24088440,
+      "net_profit_yen": 6764440,
+      "return_rate": 1.3904664049873008,
+      "hit_rate": 0.29287145720011454,
+      "max_drawdown_yen": 53600,
+      "max_drawdown_rate": 0.3286494019277668,
+      "ci_lower": 1.341089325182798,
+      "ci_upper": 1.44207861928485,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34829,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 991.9267105639851,
+      "cap_share": 0.9847695390781563
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 303,
+      "hit_count": 91,
+      "refund_count": 1,
+      "total_stake_yen": 119700,
+      "total_payout_yen": 172140,
+      "net_profit_yen": 52440,
+      "return_rate": 1.438095238095238,
+      "hit_rate": 0.30033003300330036,
+      "max_drawdown_yen": 12360,
+      "max_drawdown_rate": 0.2031892158474437,
+      "ci_lower": 1.1095463982566107,
+      "ci_upper": 1.7987805763577827,
+      "skips": {
+       "daily_stop_loss": 2322,
+       "monthly_budget_exhausted": 48970,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 719,
+       "below_min_unit": 63
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 395.0495049504951,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 349,
+       "hits": 87,
+       "hit_rate": 0.2492836676217765,
+       "stake": 346800,
+       "payout": 798700,
+       "ret": 2.303056516724337,
+       "flat": 2.2885386819484244
+      },
+      "removed": {
+       "count": 571,
+       "hits": 37,
+       "hit_rate": 0.0647985989492119,
+       "stake": 569000,
+       "payout": 1295880,
+       "ret": 2.277469244288225,
+       "flat": 2.329947460595447
+      },
+      "common": 17116,
+      "swapped_races": 351,
+      "default_refunds": 82,
+      "cond_refunds": 84
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.05049464705102602,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       0,
+       2
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "0": 0.02633277204337836,
+       "2": 0.01038645285455364
+      }
+     }
+    },
+    {
+     "value": 50.0,
+     "is_default": true,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17687,
+      "hit_count": 5065,
+      "refund_count": 82,
+      "total_stake_yen": 17576200,
+      "total_payout_yen": 24621670,
+      "net_profit_yen": 7045470,
+      "return_rate": 1.4008528578418544,
+      "hit_rate": 0.2863685192514276,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2789213668176204,
+      "ci_lower": 1.346913982588205,
+      "ci_upper": 1.4549909428329473,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7355119579352,
+      "cap_share": 0.9868264827274269
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 292,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 177410,
+      "net_profit_yen": 57810,
+      "return_rate": 1.483361204013378,
+      "hit_rate": 0.2842465753424658,
+      "max_drawdown_yen": 11090,
+      "max_drawdown_rate": 0.18144633507853403,
+      "ci_lower": 1.1121251178937923,
+      "ci_upper": 1.8955857800690976,
+      "skips": {
+       "daily_stop_loss": 1980,
+       "monthly_budget_exhausted": 49430,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 623,
+       "below_min_unit": 52
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 409.5890410958904,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": null,
+     "judge": {
+      "edge": false,
+      "half_width": 0.05403848012237111,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1,
+       3
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "1": 0.01038645285455364,
+       "3": 0.013424006124679977
+      }
+     }
+    },
+    {
+     "value": 100.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17705,
+      "hit_count": 5057,
+      "refund_count": 82,
+      "total_stake_yen": 17594200,
+      "total_payout_yen": 24883070,
+      "net_profit_yen": 7288870,
+      "return_rate": 1.4142768639665344,
+      "hit_rate": 0.28562552951143744,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2792087368637956,
+      "ci_lower": 1.358453732781781,
+      "ci_upper": 1.4711609807562962,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34591,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7418808246258,
+      "cap_share": 0.9868963569613104
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 271,
+      "hit_count": 80,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 186260,
+      "net_profit_yen": 66660,
+      "return_rate": 1.5573578595317725,
+      "hit_rate": 0.2952029520295203,
+      "max_drawdown_yen": 10790,
+      "max_drawdown_rate": 0.16433140420347245,
+      "ci_lower": 1.141544487940254,
+      "ci_upper": 2.024012113402062,
+      "skips": {
+       "daily_stop_loss": 2179,
+       "monthly_budget_exhausted": 49333,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 555,
+       "below_min_unit": 39
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 441.32841328413286,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 86,
+       "hits": 7,
+       "hit_rate": 0.08139534883720931,
+       "stake": 85500,
+       "payout": 399000,
+       "ret": 4.666666666666667,
+       "flat": 4.6395348837209305
+      },
+      "removed": {
+       "count": 68,
+       "hits": 15,
+       "hit_rate": 0.22058823529411764,
+       "stake": 67200,
+       "payout": 137600,
+       "ret": 2.0476190476190474,
+       "flat": 2.023529411764706
+      },
+      "common": 17619,
+      "swapped_races": 68,
+      "default_refunds": 82,
+      "cond_refunds": 82
+     },
+     "judge": {
+      "edge": false,
+      "half_width": 0.05635362398725763,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       2,
+       4
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "2": 0.013424006124679977,
+       "4": 8.037856142384392e-05
+      }
+     }
+    },
+    {
+     "value": 1000000000.0,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17706,
+      "hit_count": 5057,
+      "refund_count": 82,
+      "total_stake_yen": 17595200,
+      "total_payout_yen": 24883070,
+      "net_profit_yen": 7287870,
+      "return_rate": 1.4141964854051106,
+      "hit_rate": 0.2856093979441997,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2792087368637956,
+      "ci_lower": 1.36000323871376,
+      "ci_upper": 1.4711167630781983,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34590,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7422342708686,
+      "cap_share": 0.9868970970292557
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 271,
+      "hit_count": 80,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 186260,
+      "net_profit_yen": 66660,
+      "return_rate": 1.5573578595317725,
+      "hit_rate": 0.2952029520295203,
+      "max_drawdown_yen": 10790,
+      "max_drawdown_rate": 0.16433140420347245,
+      "ci_lower": 1.141544487940254,
+      "ci_upper": 2.024012113402062,
+      "skips": {
+       "daily_stop_loss": 2179,
+       "monthly_budget_exhausted": 49333,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 555,
+       "below_min_unit": 39
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 441.32841328413286,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 88,
+       "hits": 7,
+       "hit_rate": 0.07954545454545454,
+       "stake": 87500,
+       "payout": 399000,
+       "ret": 4.56,
+       "flat": 4.534090909090909
+      },
+      "removed": {
+       "count": 69,
+       "hits": 15,
+       "hit_rate": 0.21739130434782608,
+       "stake": 68200,
+       "payout": 137600,
+       "ret": 2.0175953079178885,
+       "flat": 1.9942028985507245
+      },
+      "common": 17618,
+      "swapped_races": 69,
+      "default_refunds": 82,
+      "cond_refunds": 82
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.055556762182219166,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       3
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "3": 8.037856142384392e-05
+      }
+     }
+    }
+   ],
+   "conclusion": {
+    "default_idx": 2,
+    "default_stable": true,
+    "candidates": [
+     1,
+     2,
+     3
+    ],
+    "recommend": [],
+    "no_candidate": false,
+    "edge_stable": [
+     0,
+     4
+    ]
+   }
+  },
+  "kelly": {
+   "param": "kelly",
+   "rows": [
+    {
+     "value": 0.1,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17656,
+      "hit_count": 5061,
+      "refund_count": 82,
+      "total_stake_yen": 17337100,
+      "total_payout_yen": 24307160,
+      "net_profit_yen": 6970060,
+      "return_rate": 1.4020314816203403,
+      "hit_rate": 0.2866447666515632,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.1938479396401625,
+      "ci_lower": 1.3486678291711443,
+      "ci_upper": 1.4573386152766532,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 31
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 981.9381513366561,
+      "cap_share": 0.9653942002718623
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 407,
+      "hit_count": 143,
+      "refund_count": 2,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 156450,
+      "net_profit_yen": 36850,
+      "return_rate": 1.3081103678929766,
+      "hit_rate": 0.35135135135135137,
+      "max_drawdown_yen": 8800,
+      "max_drawdown_rate": 0.1867572156196944,
+      "ci_lower": 1.0902143169288476,
+      "ci_upper": 1.5430228706012268,
+      "skips": {
+       "daily_stop_loss": 1392,
+       "monthly_budget_exhausted": 48999,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 1315,
+       "below_min_unit": 263
+      },
+      "last_bet_date": "2025-06-04",
+      "avg_stake_yen": 293.85749385749386,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "removed": {
+       "count": 31,
+       "hits": 4,
+       "hit_rate": 0.12903225806451613,
+       "stake": 5100,
+       "payout": 9350,
+       "ret": 1.8333333333333333,
+       "flat": 1.4548387096774194
+      },
+      "common": 17656,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 82
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.05433539305275448,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "1": 0.0011786237784858766
+      }
+     }
+    },
+    {
+     "value": 0.25,
+     "is_default": true,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17687,
+      "hit_count": 5065,
+      "refund_count": 82,
+      "total_stake_yen": 17576200,
+      "total_payout_yen": 24621670,
+      "net_profit_yen": 7045470,
+      "return_rate": 1.4008528578418544,
+      "hit_rate": 0.2863685192514276,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.2789213668176204,
+      "ci_lower": 1.346913982588205,
+      "ci_upper": 1.4549909428329473,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 993.7355119579352,
+      "cap_share": 0.9868264827274269
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 292,
+      "hit_count": 83,
+      "refund_count": 1,
+      "total_stake_yen": 119600,
+      "total_payout_yen": 177410,
+      "net_profit_yen": 57810,
+      "return_rate": 1.483361204013378,
+      "hit_rate": 0.2842465753424658,
+      "max_drawdown_yen": 11090,
+      "max_drawdown_rate": 0.18144633507853403,
+      "ci_lower": 1.1121251178937923,
+      "ci_upper": 1.8955857800690976,
+      "skips": {
+       "daily_stop_loss": 1980,
+       "monthly_budget_exhausted": 49430,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 623,
+       "below_min_unit": 52
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 409.5890410958904,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": null,
+     "judge": {
+      "edge": false,
+      "half_width": 0.05403848012237111,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       0,
+       2
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": true,
+      "deltas": {
+       "0": 0.0011786237784858766,
+       "2": 0.0005288592919179269
+      }
+     }
+    },
+    {
+     "value": 0.5,
+     "is_default": false,
+     "unc": {
+      "race_count": 52378,
+      "bet_count": 17687,
+      "hit_count": 5065,
+      "refund_count": 82,
+      "total_stake_yen": 17654400,
+      "total_payout_yen": 24721880,
+      "net_profit_yen": 7067480,
+      "return_rate": 1.4003239985499365,
+      "hit_rate": 0.2863685192514276,
+      "max_drawdown_yen": 55700,
+      "max_drawdown_rate": 0.3172836070136376,
+      "ci_lower": 1.3462669748053724,
+      "ci_upper": 1.454727777297971,
+      "skips": {
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 34609,
+       "below_min_unit": 0
+      },
+      "last_bet_date": "2025-06-30",
+      "avg_stake_yen": 998.1568383558546,
+      "cap_share": 0.9947984395318595
+     },
+     "cap": {
+      "race_count": 52378,
+      "bet_count": 255,
+      "hit_count": 72,
+      "refund_count": 2,
+      "total_stake_yen": 119500,
+      "total_payout_yen": 156510,
+      "net_profit_yen": 37010,
+      "return_rate": 1.3097071129707114,
+      "hit_rate": 0.2823529411764706,
+      "max_drawdown_yen": 17860,
+      "max_drawdown_rate": 0.30777184215061176,
+      "ci_lower": 0.975938767895552,
+      "ci_upper": 1.680387085821001,
+      "skips": {
+       "daily_stop_loss": 2866,
+       "monthly_budget_exhausted": 48700,
+       "no_valid_runners": 0,
+       "no_qualifying_candidate": 546,
+       "below_min_unit": 9
+      },
+      "last_bet_date": "2025-06-03",
+      "avg_stake_yen": 468.62745098039215,
+      "cap_share": null
+     },
+     "gate_passed": true,
+     "gate_checks": {
+      "return_rate": true,
+      "bet_count": true,
+      "ci_lower": true
+     },
+     "diff": {
+      "added": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "removed": {
+       "count": 0,
+       "hits": 0,
+       "hit_rate": null,
+       "stake": 0,
+       "payout": 0,
+       "ret": null,
+       "flat": null
+      },
+      "common": 17687,
+      "swapped_races": 0,
+      "default_refunds": 82,
+      "cond_refunds": 82
+     },
+     "judge": {
+      "edge": true,
+      "half_width": 0.0542304012462993,
+      "G": true,
+      "C": true,
+      "neighbors": [
+       1
+      ],
+      "N1": true,
+      "N2": true,
+      "stable": true,
+      "candidate": false,
+      "deltas": {
+       "1": 0.0005288592919179269
+      }
+     }
+    }
+   ],
+   "conclusion": {
+    "default_idx": 1,
+    "default_stable": true,
+    "candidates": [
+     1
+    ],
+    "recommend": [],
+    "no_candidate": false,
+    "edge_stable": [
+     0,
+     2
+    ]
+   }
+  }
+ },
+ "bands": {
+  "rows": [
+   {
+    "count": 5710,
+    "hits": 1876,
+    "hit_rate": 0.3285464098073555,
+    "stake": 5657500,
+    "payout": 6073050,
+    "ret": 1.073451171011931,
+    "flat": 1.0780560420315237,
+    "label": "1.10-1.20",
+    "mean_odds": 6.79891418563923,
+    "mean_p": 0.34078161276190405,
+    "refunds": 34,
+    "stake_share": 0.3218841387785756,
+    "net": 415550,
+    "net_share": 0.058981160944550186,
+    "ci_lower": 1.011100015720131,
+    "ci_upper": 1.1367743863518702
+   },
+   {
+    "count": 7597,
+    "hits": 2149,
+    "hit_rate": 0.28287481900750294,
+    "stake": 7553300,
+    "payout": 10029040,
+    "ret": 1.3277693193703415,
+    "flat": 1.3230090825325787,
+    "label": "1.20-1.50",
+    "mean_odds": 9.04356983019613,
+    "mean_p": 0.2855378869143113,
+    "refunds": 36,
+    "stake_share": 0.42974590639614935,
+    "net": 2475740,
+    "net_share": 0.35139458403768664,
+    "ci_lower": 1.25664664913372,
+    "ci_upper": 1.4039788102021704
+   },
+   {
+    "count": 3209,
+    "hits": 786,
+    "hit_rate": 0.24493611717045807,
+    "stake": 3195600,
+    "payout": 5389680,
+    "ret": 1.6865940668419077,
+    "flat": 1.685291368027423,
+    "label": "1.50-2.00",
+    "mean_odds": 13.388594577750078,
+    "mean_p": 0.23537728865360524,
+    "refunds": 10,
+    "stake_share": 0.18181404399130643,
+    "net": 2194080,
+    "net_share": 0.3114171233430843,
+    "ci_lower": 1.5383092644855503,
+    "ci_upper": 1.838982385441534
+   },
+   {
+    "count": 1171,
+    "hits": 254,
+    "hit_rate": 0.21690862510674638,
+    "stake": 1169800,
+    "payout": 3129900,
+    "ret": 2.675585570182937,
+    "flat": 2.6865926558497013,
+    "label": "2.00+",
+    "mean_odds": 21.240478223740393,
+    "mean_p": 0.20083328327078193,
+    "refunds": 2,
+    "stake_share": 0.06655591083396867,
+    "net": 1960100,
+    "net_share": 0.2782071316746789,
+    "ci_lower": 2.277269143327986,
+    "ci_upper": 3.093379097366246
+   }
+  ],
+  "total": {
+   "count": 17687,
+   "hits": 5065,
+   "hit_rate": 0.2863685192514276,
+   "stake": 17576200,
+   "payout": 24621670,
+   "ret": 1.4008528578418544,
+   "flat": 1.3999378074291853,
+   "label": "合計",
+   "mean_odds": 9.914762254763385,
+   "mean_p": 0.2886637547214338,
+   "refunds": 82,
+   "stake_share": 1.0,
+   "net": 7045470,
+   "net_share": 1.0,
+   "ci_lower": 1.3473136781706399,
+   "ci_upper": 1.4551847660720638
+  },
+  "below_confirmed": 0,
+  "below_refund": 0
+ },
+ "monthly": {
+  "unc": [
+   {
+    "month": "2024-07",
+    "bet_count": 1644,
+    "hit_count": 448,
+    "refund_count": 7,
+    "total_stake_yen": 1533200,
+    "total_payout_yen": 2307870,
+    "net_profit_yen": 774670,
+    "return_rate": 1.5052635011740152
+   },
+   {
+    "month": "2024-08",
+    "bet_count": 1523,
+    "hit_count": 442,
+    "refund_count": 5,
+    "total_stake_yen": 1523000,
+    "total_payout_yen": 2298600,
+    "net_profit_yen": 775600,
+    "return_rate": 1.509258043335522
+   },
+   {
+    "month": "2024-09",
+    "bet_count": 1343,
+    "hit_count": 385,
+    "refund_count": 6,
+    "total_stake_yen": 1343000,
+    "total_payout_yen": 1762700,
+    "net_profit_yen": 419700,
+    "return_rate": 1.3125093075204766
+   },
+   {
+    "month": "2024-10",
+    "bet_count": 1452,
+    "hit_count": 414,
+    "refund_count": 8,
+    "total_stake_yen": 1452000,
+    "total_payout_yen": 1940000,
+    "net_profit_yen": 488000,
+    "return_rate": 1.3360881542699725
+   },
+   {
+    "month": "2024-11",
+    "bet_count": 1274,
+    "hit_count": 380,
+    "refund_count": 6,
+    "total_stake_yen": 1274000,
+    "total_payout_yen": 1816800,
+    "net_profit_yen": 542800,
+    "return_rate": 1.4260596546310833
+   },
+   {
+    "month": "2024-12",
+    "bet_count": 1632,
+    "hit_count": 476,
+    "refund_count": 3,
+    "total_stake_yen": 1632000,
+    "total_payout_yen": 2357400,
+    "net_profit_yen": 725400,
+    "return_rate": 1.4444852941176471
+   },
+   {
+    "month": "2025-01",
+    "bet_count": 1565,
+    "hit_count": 427,
+    "refund_count": 9,
+    "total_stake_yen": 1565000,
+    "total_payout_yen": 1960600,
+    "net_profit_yen": 395600,
+    "return_rate": 1.2527795527156549
+   },
+   {
+    "month": "2025-02",
+    "bet_count": 1355,
+    "hit_count": 368,
+    "refund_count": 6,
+    "total_stake_yen": 1355000,
+    "total_payout_yen": 1871700,
+    "net_profit_yen": 516700,
+    "return_rate": 1.3813284132841328
+   },
+   {
+    "month": "2025-03",
+    "bet_count": 1362,
+    "hit_count": 368,
+    "refund_count": 8,
+    "total_stake_yen": 1362000,
+    "total_payout_yen": 1915800,
+    "net_profit_yen": 553800,
+    "return_rate": 1.4066079295154186
+   },
+   {
+    "month": "2025-04",
+    "bet_count": 1357,
+    "hit_count": 379,
+    "refund_count": 10,
+    "total_stake_yen": 1357000,
+    "total_payout_yen": 1763200,
+    "net_profit_yen": 406200,
+    "return_rate": 1.29933677229182
+   },
+   {
+    "month": "2025-05",
+    "bet_count": 1599,
+    "hit_count": 479,
+    "refund_count": 11,
+    "total_stake_yen": 1599000,
+    "total_payout_yen": 2281000,
+    "net_profit_yen": 682000,
+    "return_rate": 1.4265165728580362
+   },
+   {
+    "month": "2025-06",
+    "bet_count": 1581,
+    "hit_count": 499,
+    "refund_count": 3,
+    "total_stake_yen": 1581000,
+    "total_payout_yen": 2346000,
+    "net_profit_yen": 765000,
+    "return_rate": 1.4838709677419355
+   }
+  ],
+  "cap": [
+   {
+    "month": "2024-07",
+    "bet_count": 60,
+    "hit_count": 29,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 18410,
+    "net_profit_yen": 8410,
+    "return_rate": 1.841
+   },
+   {
+    "month": "2024-08",
+    "bet_count": 37,
+    "hit_count": 6,
+    "refund_count": 1,
+    "total_stake_yen": 9600,
+    "total_payout_yen": 15190,
+    "net_profit_yen": 5590,
+    "return_rate": 1.5822916666666667
+   },
+   {
+    "month": "2024-09",
+    "bet_count": 34,
+    "hit_count": 9,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 19860,
+    "net_profit_yen": 9860,
+    "return_rate": 1.986
+   },
+   {
+    "month": "2024-10",
+    "bet_count": 23,
+    "hit_count": 7,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 15750,
+    "net_profit_yen": 5750,
+    "return_rate": 1.575
+   },
+   {
+    "month": "2024-11",
+    "bet_count": 22,
+    "hit_count": 6,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 17840,
+    "net_profit_yen": 7840,
+    "return_rate": 1.784
+   },
+   {
+    "month": "2024-12",
+    "bet_count": 17,
+    "hit_count": 6,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 21870,
+    "net_profit_yen": 11870,
+    "return_rate": 2.187
+   },
+   {
+    "month": "2025-01",
+    "bet_count": 19,
+    "hit_count": 3,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 8010,
+    "net_profit_yen": -1990,
+    "return_rate": 0.801
+   },
+   {
+    "month": "2025-02",
+    "bet_count": 19,
+    "hit_count": 2,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 4200,
+    "net_profit_yen": -5800,
+    "return_rate": 0.42
+   },
+   {
+    "month": "2025-03",
+    "bet_count": 22,
+    "hit_count": 3,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 17230,
+    "net_profit_yen": 7230,
+    "return_rate": 1.723
+   },
+   {
+    "month": "2025-04",
+    "bet_count": 12,
+    "hit_count": 4,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 18700,
+    "net_profit_yen": 8700,
+    "return_rate": 1.87
+   },
+   {
+    "month": "2025-05",
+    "bet_count": 13,
+    "hit_count": 4,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 11500,
+    "net_profit_yen": 1500,
+    "return_rate": 1.15
+   },
+   {
+    "month": "2025-06",
+    "bet_count": 14,
+    "hit_count": 4,
+    "refund_count": 0,
+    "total_stake_yen": 10000,
+    "total_payout_yen": 8850,
+    "net_profit_yen": -1150,
+    "return_rate": 0.885
+   }
+  ],
+  "summary": {
+   "months": 12,
+   "used": 12,
+   "excluded": 0,
+   "mean": 1.398675346954643,
+   "stdev": 0.08384551096149005,
+   "min": 1.2527795527156549,
+   "min_month": "2025-01",
+   "max": 1.509258043335522,
+   "max_month": "2024-08",
+   "below_105": 0,
+   "below_100": 0
+  }
+ },
+ "checks": [
+  {
+   "name": "I1 EV 帯の和が全体と一致・EV<1.10 なし",
+   "ok": true,
+   "detail": "帯の和 件数 17687/17687、的中 5065/5065、返還 82/82、賭け金 17576200/17576200、払戻 24621670/24621670、EV<1.10 の確定ベット 0"
+  },
+  {
+   "name": "I2 月別の和が全体と一致・12 か月そろう",
+   "ok": true,
+   "detail": "月 2024-07..2025-06"
+  },
+  {
+   "name": "I3 差分の共通+追加/消失が件数と一致",
+   "ok": true,
+   "detail": "15 条件、不一致 []"
+  },
+  {
+   "name": "I4 ev_min だけの差分の性質",
+   "ok": true,
+   "detail": "5 条件、[]"
+  },
+  {
+   "name": "I5 G が evaluate_gate1 と一致・既定の行は既定の結果を使い回す（同一オブジェクト）",
+   "ok": true,
+   "detail": "19 行、既定の行は各掃引で 1 行・値が既定と等しい・既定の結果と同一、[]"
+  },
+  {
+   "name": "§1 s16 の再現",
+   "ok": true,
+   "detail": "45 項目中 不一致 0"
+  },
+  {
+   "name": "オッズの最大値 < 上限なしの表現",
+   "ok": true,
+   "detail": "7554.0"
+  },
+  {
+   "name": "§8 日付の最大が 2025-06-30 以下",
+   "ok": true,
+   "detail": "2025-06-30"
+  },
+  {
+   "name": "§8 sha256 が前後で一致",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "guard": {
+  "read_table": 1825,
+  "read_schema": 6569,
+  "max_by_table": {
+   "before_info": "2025-06-30",
+   "entries": "2025-06-30",
+   "features": "2025-06-30",
+   "odds_win": "2025-06-30",
+   "payouts": "2025-06-30",
+   "races": "2025-06-30",
+   "results": "2025-06-30"
+  },
+  "max_all": "2025-06-30"
+ },
+ "sha256": {
+  "before": {
+   "models/fundamental.txt": "2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc",
+   "models/fundamental.json": "f3ff1439fa7636b1f82c23955738b895da1b83899dc77b91e51a5654b9afb9bf",
+   "models/blend.json": "a3f5ef5627df6f735141642f515510f3d5be95c2c024ce63dcd82e19997c9875",
+   "config.yaml": "7697d558e8a7071de1ebf8a1f9e36ab11b6aa361af070dead6f5427c49b96baa"
+  },
+  "after": {
+   "models/fundamental.txt": "2ac39f5561066fa30eae1dc494662bf7d429c08cc9509ac9fa7f7f47b57ab2dc",
+   "models/fundamental.json": "f3ff1439fa7636b1f82c23955738b895da1b83899dc77b91e51a5654b9afb9bf",
+   "models/blend.json": "a3f5ef5627df6f735141642f515510f3d5be95c2c024ce63dcd82e19997c9875",
+   "config.yaml": "7697d558e8a7071de1ebf8a1f9e36ab11b6aa361af070dead6f5427c49b96baa"
+  }
+ }
+}

@@ -125,6 +125,10 @@ _UNCAPPED_SKIP_REASONS: tuple[str, ...] = (
     betting.SKIP_BELOW_MIN_UNIT,
 )
 
+# 単勝特払い：払戻が 100 円あたり 70 円（通常の単勝の最低は 100 円）。2026-12-21 決定。
+WIN_TOKUBARAI_PER100: int = 70
+MIN_WIN_PAYOUT_PER100: int = 100
+
 _REFUND_STATUSES: frozenset[str] = frozenset({"K", "F", "L"})
 _ALLOWED_STATUSES: frozenset[str | None] = frozenset({None, "K", "F", "L", "S"})
 _WIN_COMBO_TO_BOAT: dict[str, int] = {str(b): b for b in betting.VALID_BOATS}
@@ -352,6 +356,35 @@ def _check_date(value: object, name: str) -> dt.date:
 # ---------------------------------------------------------------- 純粋計算関数
 
 
+def is_win_tokubarai(win_payouts_by_boat: Mapping[int, int]) -> bool:
+    """単勝特払いのレースか判定する（辞書が 1 艇だけで値が 70 なら True）。
+
+    70 が無く全値が 100 以上なら False。70 と他の艇の混在・70 以外の 1〜99・正の整数でない値は
+    ``BacktestDataError``（推測で精算しない）。
+    """
+    if not isinstance(win_payouts_by_boat, Mapping):
+        raise BacktestDataError("win_payouts_by_boat はマッピングである必要があります")
+    values: list[int] = []
+    for boat, raw in win_payouts_by_boat.items():
+        if _is_bool(raw) or not isinstance(raw, numbers.Integral) or int(raw) <= 0:
+            raise BacktestDataError(f"艇 {boat} の単勝払戻額が不正です: {raw!r}")
+        values.append(int(raw))
+    if WIN_TOKUBARAI_PER100 in values:
+        if len(values) != 1:
+            raise BacktestDataError(
+                f"単勝特払い（{WIN_TOKUBARAI_PER100} 円）が他の艇の払戻と混在しています: "
+                f"{dict(win_payouts_by_boat)!r}"
+            )
+        return True
+    if any(v < MIN_WIN_PAYOUT_PER100 for v in values):
+        raise BacktestDataError(
+            f"単勝払戻額が {MIN_WIN_PAYOUT_PER100} 円未満（特払い "
+            f"{WIN_TOKUBARAI_PER100} 円以外）です: "
+            f"{dict(win_payouts_by_boat)!r}"
+        )
+    return False
+
+
 def resolve_win_payout_yen(
     stake_yen: int,
     boat: int,
@@ -363,6 +396,9 @@ def resolve_win_payout_yen(
     """単勝 1 投票の実払戻額を解決し ``(payout_yen, is_hit, is_refund)`` を返す。
 
     - 中止（``race_canceled=True``）または返還欠場（``boat_status in ("K", "F", "L")``）は返還。
+    - 返還対象外かつ単勝特払いのレース（``is_win_tokubarai``）は、買った艇によらず
+      ``stake * 70 // 100`` を払い戻す（返還ではなく通常の精算）。
+      ``is_hit`` は 1 着艇（辞書にある艇）だけ True。
     - 返還対象外かつ ``boat in win_payouts_by_boat``（同着複数 1 着を含む）は的中。
     - それ以外（2 着以下・スタート後失格 ``"S"``）は外れ（0 円）。
     """
@@ -379,6 +415,9 @@ def resolve_win_payout_yen(
 
     if race_canceled or boat_status in _REFUND_STATUSES:
         return stake, False, True
+
+    if is_win_tokubarai(win_payouts_by_boat):
+        return (stake * WIN_TOKUBARAI_PER100) // 100, b in win_payouts_by_boat, False
 
     if b in win_payouts_by_boat:
         raw_pay = win_payouts_by_boat[b]
@@ -649,6 +688,10 @@ def _validate_race_data(race: RaceData) -> None:
             raise BacktestDataError(
                 f"レース {race.race_id} 艇 {k_boat} の単勝払戻額が正の整数ではありません: {pay!r}"
             )
+    try:
+        is_win_tokubarai(race.win_payouts_by_boat)
+    except BacktestDataError as e:
+        raise BacktestDataError(f"レース {race.race_id} の単勝払戻が不正です: {e}") from e
 
     for w in race.won:
         if not _is_bool(w):
@@ -1293,6 +1336,11 @@ def _extract_win_payouts(payouts_table: pa.Table) -> dict[str, dict[int, int]]:
                 f"payouts (win) のキー (race_id, boat) が重複しています: {(r_id, boat)}"
             )
         race_map[boat] = int(pay)
+    for r_id, race_map in by_race.items():
+        try:
+            is_win_tokubarai(race_map)
+        except BacktestDataError as e:
+            raise BacktestDataError(f"payouts (win) ({r_id}): {e}") from e
     return dict(by_race)
 
 

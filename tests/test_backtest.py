@@ -2922,3 +2922,122 @@ def test_test_period_accepts_minimum_bettable_virtual_bankroll(
     assert len(seen) == 1
     assert seen[0].virtual_bankroll_yen == 5_000
     assert backtest.gate1_record_path(cfg.reports_dir).is_file()
+
+
+# -------------------------------- 16. 単勝特払い（s14 W1）
+
+
+def test_resolve_win_payout_tokubarai_pays_70_for_every_boat() -> None:
+    tok = {4: 70}
+    for stake, expected in ((100, 70), (300, 210), (150, 105), (110, 77), (0, 0)):
+        for boat in range(1, 7):
+            # 1 着艇（辞書にある艇）だけ is_hit。他艇・失格 S の艇も 70 円/100 で払い戻す
+            status = "S" if boat == 2 else None
+            got = backtest.resolve_win_payout_yen(
+                stake, boat, win_payouts_by_boat=tok, boat_status=status
+            )
+            assert got == (expected, boat == 4, False), (stake, boat)
+    assert backtest.WIN_TOKUBARAI_PER100 == 70
+    assert backtest.MIN_WIN_PAYOUT_PER100 == 100
+    assert backtest.is_win_tokubarai(tok) is True
+    assert backtest.is_win_tokubarai({1: 100}) is False
+    assert backtest.is_win_tokubarai({1: 120, 4: 310}) is False
+
+
+def test_resolve_win_payout_tokubarai_refund_precedence() -> None:
+    tok = {4: 70}
+    assert backtest.resolve_win_payout_yen(300, 1, win_payouts_by_boat=tok, race_canceled=True) == (
+        300,
+        False,
+        True,
+    )
+    for st in ("K", "F", "L"):
+        for boat in (1, 4):
+            assert backtest.resolve_win_payout_yen(
+                300, boat, win_payouts_by_boat=tok, boat_status=st
+            ) == (300, False, True)
+
+
+def _payouts_table(rows: Sequence[tuple[str, str, int]]) -> pa.Table:
+    return pa.table(
+        {
+            "race_id": [r[0] for r in rows],
+            "bet_type": ["win"] * len(rows),
+            "combo": [r[1] for r in rows],
+            "payout_yen": [r[2] for r in rows],
+        }
+    )
+
+
+def test_win_tokubarai_detection_rejects_ambiguous_payouts() -> None:
+    d = dt.date(2024, 7, 1)
+    race_id = rid(d, 1)
+    bad_cases: list[dict[int, int]] = [
+        {1: 70, 2: 150},
+        {1: 70, 2: 70},
+        {1: 99},
+        {1: 69},
+        {1: 71},
+    ]
+    for bad in bad_cases:
+        # resolve
+        with pytest.raises(backtest.BacktestDataError):
+            backtest.resolve_win_payout_yen(100, 1, win_payouts_by_boat=bad)
+        # _extract_win_payouts（payouts の表から）
+        table = _payouts_table([(race_id, str(b), p) for b, p in bad.items()])
+        with pytest.raises(backtest.BacktestDataError, match=race_id):
+            backtest._extract_win_payouts(table)
+        # simulate_backtest（_validate_race_data 経由）
+        winner = next(iter(bad))
+        race = make_race(race_id, d, winners=(winner,), win_payouts_by_boat=bad)
+        with pytest.raises(backtest.BacktestDataError, match=race_id):
+            run_sim([race])
+
+    # 100 は通常の払戻
+    assert backtest.resolve_win_payout_yen(100, 1, win_payouts_by_boat={1: 100}) == (
+        100,
+        True,
+        False,
+    )
+    assert backtest.resolve_win_payout_yen(100, 2, win_payouts_by_boat={1: 100}) == (
+        0,
+        False,
+        False,
+    )
+    # 特払い 1 行は通る
+    assert backtest._extract_win_payouts(_payouts_table([(race_id, "4", 70)])) == {race_id: {4: 70}}
+    race_ok = make_race(race_id, d, winners=(4,), win_payouts_by_boat={4: 70})
+    run_sim([race_ok])
+
+
+def test_simulate_backtest_tokubarai_race_counts_as_settled() -> None:
+    d = dt.date(2024, 7, 1)
+    race = make_race(
+        rid(d, 1),
+        d,
+        p_star=(0.50, 0.15, 0.125, 0.075, 0.075, 0.075),
+        odds=(3.0, 5.0, 6.0, 10.0, 10.0, 10.0),
+        winners=(4,),
+        win_payouts_by_boat={4: 70},
+    )
+    res = run_sim([race])
+
+    flat = res.strategies["flat_all"]
+    assert flat.bet_count == 6
+    assert flat.refund_count == 0
+    assert len(flat.bets) == 6
+    for b in flat.bets:
+        assert b.payout_yen == b.stake_yen * 70 // 100
+        assert b.is_refund is False
+        assert b.is_hit is (b.boat == 4)
+    assert flat.total_payout_yen == sum(b.stake_yen * 70 // 100 for b in flat.bets)
+    assert flat.total_payout_yen == 6 * flat.bets[0].stake_yen * 70 // 100
+
+    mb = res.strategies["model_blend"]
+    assert len(mb.bets) == 1
+    bet = mb.bets[0]
+    assert bet.boat == 1 and bet.is_hit is False and bet.is_refund is False
+    assert bet.payout_yen == bet.stake_yen * 70 // 100
+    assert bet.bankroll_after_yen == 50_000 + bet.payout_yen - bet.stake_yen
+    assert mb.refund_count == 0
+    assert mb.bet_count == 1

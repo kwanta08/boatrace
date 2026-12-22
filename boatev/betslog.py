@@ -119,7 +119,8 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("status", _STR),  # 買った艇の results.status（K/F/L/S、無ければ null）
             ("race_canceled", _BOOL),
             ("finish", _I32),
-            ("win_payout_per100", _I64),  # 買った艇の単勝払戻（100 円あたり、無ければ null）
+            # 買った艇の単勝払戻（100 円あたり、無ければ null）。単勝特払いのレースは艇によらず 70
+            ("win_payout_per100", _I64),
             ("result", _STR),  # hit / lose / refund（未精算は null）
             ("payout_yen", _I64),  # 推奨額での払戻
             ("placed_payout_yen", _I64),  # 実購入額での払戻
@@ -645,8 +646,9 @@ def _unsettled_reason(row: Mapping[str, Any], outcome: RaceOutcome | None) -> st
     if not outcome.results:
         return UNSETTLED_NO_RESULTS
     if not any(fin == 1 for fin, _ in outcome.results.values()):
-        # backtest は train.label_rows の no_winner として評価から外している。不成立の返還の
-        # 表記は実データで未確認なので推測で精算しない
+        # 1 着の無い中止でないレース。backtest は train.label_rows の no_winner として評価から
+        # 外している。レース不成立は s12 で races.canceled=True になり、上の中止と同じ返還の
+        # 経路に乗るのでここには来ない
         return UNSETTLED_NO_WINNER
     boat = row["boat"]
     got = outcome.results.get(boat)
@@ -669,7 +671,9 @@ def settle_rows(
     買いの行ごとに、払戻を `backtest.resolve_win_payout_yen` で推奨額（`payout_yen`）と
     実購入額（`placed_payout_yen`。placed=True は `placed_stake_yen`、False は 0、未記録は null）
     の 2 回出す（`race_canceled=races.canceled is True`、`boat_status=results.status`、
-    単勝払戻は payouts の win）。的中の行には必ず `win_payout_per100` を書く。
+    単勝払戻は payouts の win の全体）。的中の行には必ず `win_payout_per100` を書く。
+    単勝特払い（`backtest.is_win_tokubarai`）のレースは、艇によらず（1 着艇・他艇・S も）
+    `win_payout_per100` は 70 で、払戻は stake*70//100（K/F/L・中止は従来どおり返還）。
 
     成績が無い（中止でもない）・1 着が無い・買った艇の行が無い・1 着なのに単勝払戻が無い行は
     精算せず、精算の列を null にして `unsettled_reason` を書く。
@@ -694,8 +698,9 @@ def settle_rows(
             continue
         assert outcome is not None
         fin, status = outcome.results.get(boat, (None, None))
-        per100 = outcome.win_payouts.get(boat)
-        pays = {boat: per100} if per100 is not None else {}
+        tokubarai = backtest.is_win_tokubarai(outcome.win_payouts)
+        per100 = backtest.WIN_TOKUBARAI_PER100 if tokubarai else outcome.win_payouts.get(boat)
+        pays = outcome.win_payouts
         stake = _yen(row.get("stake"), f"{rid} の stake")
         pay, hit, refund = backtest.resolve_win_payout_yen(
             stake,

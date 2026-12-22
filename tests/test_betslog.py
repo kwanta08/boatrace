@@ -665,6 +665,58 @@ def test_settle_rows_uses_resolve_win_payout(tmp_path):
         assert back == by_id
 
 
+def test_settle_rows_tokubarai_pays_70_for_every_boat():
+    spec = {
+        # 単勝特払い：4 号艇 1 着、2 号艇 S、5 号艇 K
+        ("04", 1): {"results": six((4,), b2="S", b5="K"), "win": {4: 70}},
+        ("04", 2): {"canceled": True},  # 中止
+    }
+    outcomes = betslog.race_outcomes(*outcome_tables(D, spec))
+    settled_at = now_at(D + dt.timedelta(days=1), 9)
+    # (jcd, rno, 艇) → (result, per100)
+    cases = {
+        ("04", 1, 4): ("hit", 70),
+        ("04", 1, 1): ("lose", 70),
+        ("04", 1, 2): ("lose", 70),  # S は外れ
+        ("04", 1, 5): ("refund", 70),  # K は返還
+        ("04", 2, 1): ("refund", None),
+    }
+    for placed, placed_yen in ((True, 500), (False, 0), (None, None)):
+        rows = [
+            log_row(
+                D,
+                jcd,
+                rno,
+                boat=boat,
+                stake=300,
+                placed=placed,
+                placed_stake_yen=placed_yen,
+                placed_at=None if placed is None else now_at(D, 12),
+            )
+            for (jcd, rno, boat) in cases
+        ]
+        out = betslog.settle_rows(rows, outcomes, {}, settled_at)
+        assert betslog.settle_rows(rows, outcomes, {}, settled_at) == out  # 冪等
+        for r, ((jcd, rno, boat), (want, per100)) in zip(out, cases.items(), strict=True):
+            key = (jcd, rno, boat)
+            assert r["result"] == want, key
+            assert r["unsettled_reason"] is None, key
+            assert r["win_payout_per100"] == per100, key
+            if want == "refund":
+                assert r["payout_yen"] == 300, key
+                want_placed = 500
+            else:
+                # 特払いのレースは 1 着艇も他艇（S を含む）も 70 円/100（result は hit / lose）
+                assert r["payout_yen"] == 210, key
+                want_placed = 350
+            if placed is True:
+                assert r["placed_payout_yen"] == want_placed, key
+            elif placed is False:
+                assert r["placed_payout_yen"] == 0, key
+            else:
+                assert r["placed_payout_yen"] is None, key
+
+
 def test_settle_rows_unsettled_reasons_and_rerun():
     spec = {
         ("04", 1): {"results": {b: (None, None) for b in range(1, 7)}},  # 1 着なし（不成立など）

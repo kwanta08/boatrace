@@ -745,7 +745,10 @@ def _recorded_at_text(at: Any, now: dt.datetime) -> str:
 
 
 def _placed_payout(row: Mapping[str, Any], yen: int) -> int:
-    """精算済みの行の実購入額での払戻（`backtest.resolve_win_payout_yen` の規則）。"""
+    """精算済みの行の実購入額での払戻（`backtest.resolve_win_payout_yen` の規則）。
+
+    単勝特払いのレースの行は per100=70（艇によらず）なので、全艇 70 円/100 で計算される。
+    """
     if yen == 0 or row.get("decision") != betslog.DECISION_BET:
         return 0
     boat = row["boat"]

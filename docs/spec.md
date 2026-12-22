@@ -81,7 +81,8 @@ Oct 23, 2026 · @くゎんた
 | odds\_win | race\_id, boat, snapshot | odds, fetched\_at（snapshotは`final`または`T-5`） | オッズページ |
 | bets\_log | race\_id, boat | p\_model, p\_final, odds\_at\_bet, ev, stake, placed（実際に投票したか）, finish, payout\_yen | システム出力＋本人の記録 |
 
-- 欠場艇はentriesに残し、odds\_winが無いことで判別する
+- 欠場艇はentriesに残す。過去データではresults.status=Kで判別し、当日（締切前）はオッズページの「欠場」表記で判別する（オッズのある艇だけを買い目の対象にする）。odds\_winの行が無いのは欠場艇と単勝の票数0（オッズ表示0.0）の艇（2026-12-22 訂正）
+- 単勝の特払い（payoutsのwinの行が70円）のレースは、どの艇の単勝も100円あたり70円で精算する（返還になる券（欠場・フライング・出遅れ・中止）を除く。返還ではなく通常の精算として数える。2026-12-21 決定）
 - 同じ日のデータを再取得したら上書きする（当日・前日分は確定前の可能性があるため）
 
 ## 特徴量設計

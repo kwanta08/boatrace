@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-22（s13-pageparse-odds-zero 完了）
+updated: 2026-12-22（s14-tokubarai-settle 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -33,8 +33,8 @@ branch: feature/boatev
 | 7 | `train-fundamental` | 実装順序 10、モデル段階 1、検証（期間） | ① LightGBM 二値分類 → レース内 softmax、温度 T を検証期間の対数損失最小で決める ② モデルはテキスト形式、T は JSON で保存（pickle 不使用）③ 検証期間の対数損失と 10 区分の校正表を出す | mid | 6 | 学習は短時間（小データ） | 完了（2026-12-10、`s06-train-fundamental`。実データ学習は検証期間 0 日のためデータ不足で未実施） |
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
-| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ） |
-| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施） |
+| 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ。2026-12-22 `s14-tokubarai-settle` で単勝特払いのレースを全艇 70 円で精算） |
+| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施。2026-12-22 `s14-tokubarai-settle` で `--settle`・`--record` の単勝特払いを全艇 70 円で精算） |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
 
@@ -320,6 +320,31 @@ s13 は s12 の後の全期間 `boatev pageparse` がページ期間（2024-07-0
   - 実サンプル：`tests/fixtures/real/pages/` に 10 ファイル（odds 6・beforeinfo 4、すべてテスト期間外）を追加。`tests/test_parse_pages_real.py::test_real_s13_*` 16 件
   - 退避：書き直し前の page 期間 10 日分（version "1"）を `data/backup/s13-before/processed/` に。不要になったら利用者が消す
 
+## s14-tokubarai-settle で済んだこと・後続への申し送り（2026-12-22、実行PC）
+
+s14 は、s12 で payouts に 1 着艇の 1 行（`payout_yen` 70）として記録した単勝「特払い 70」の精算を、利用者の決定（2026-12-21、s12 要判断 2 の (b)）どおり「単勝特払いのレースは買った艇によらず 100 円あたり 70 円」に直した。あわせて s13 要判断の決定（2026-12-22）を記録し、spec.md:84 の欠場の判別の文言を実態に直した。作業記録は `.claude/loop/s14-tokubarai-settle/`（`brief.md`・`plan.md`（revision 2）・`review-plan-1〜2.md`・`review-code-W1-1.md`・`W2-1`・`W3-1`・`all-1`・`report.md`・`state.md`・`vault-notes.md`）。
+
+- **結果**：ruff check・ruff format --check exit 0、pytest **1,282 passed / 1 skipped**（開始時 1,273 / 1）。実データの CLI（features / train / backtest / today / 取得）は実行していない
+- **済み**：
+  - `boatev/backtest.py`：定数 `WIN_TOKUBARAI_PER100 = 70`・`MIN_WIN_PAYOUT_PER100 = 100`、公開 helper `is_win_tokubarai(win_payouts_by_boat)`（win 払戻の辞書が 1 艇だけで値が 70 なら True、70 が無く全値 100 以上なら False、70 と他艇の混在・70 以外の 1〜99・正の整数でない値は `BacktestDataError`）。`resolve_win_payout_yen` は返還（中止・K/F/L）の判定の後、特払いなら買った艇によらず `stake * 70 // 100`（`is_hit` は 1 着艇だけ True、`is_refund` False）。`_extract_win_payouts`・`_validate_race_data` も同じ helper で検査する（混在・1〜99 は race_id 付きの `BacktestDataError`。today の `--settle` では「成績が不正」で終了 1）
+  - `boatev/betslog.py` `settle_rows`：`resolve_win_payout_yen` にレースの win 払戻の全体を渡す（前は買った艇の分だけ）。行の `win_payout_per100` は特払いのレースなら艇によらず 70（返還の艇も。払戻は返還が先）。`today._placed_payout`（`--record` の再計算）は行の per100=70 から特払いとして計算される（コードは変えず docstring だけ）。`_unsettled_reason` の古いコメント（s12 の申し送り）を直した
+  - テスト：`tests/test_backtest.py` 4 件・`test_betslog.py` 1 件・`test_today.py` 1 件（合成）、実サンプル `tests/test_tokubarai_real.py` 3 件（既存の `tests/fixtures/real/lzh/b200106.lzh`・`k200106.lzh`、2020-01-06 児島 1R `202001061601`：1 着 4 号艇・単勝特払い 70。backtest 経路と、today の `run_settle`（download だけモック）→ `run_record` の通し。1 号艇・4 号艇とも 300 円 → 210 円）
+  - `docs/spec.md:84`：欠場の判別を実態に（過去データは results.status=K、当日はオッズページの「欠場」表記。odds_win の行が無いのは欠場艇と単勝 0.0＝票数 0 の艇）。次の行に単勝特払いの精算規則を足した
+- **実データの件数**（`data/processed/payouts/` 全 2,535 日。テスト期間は件数だけ数えた）：単勝特払い 282 レース（2024-07-01 前 214・検証 28・テスト 28・2026-07 以降 12）、70 の win 行と他の win 行の混在 0、70 以外の 100 円未満 0、null 0 → 新しい検査で既存データは止まらない
+- **数値への影響**：2024-07-01 以降の特払い 68 レースはすべて 1 着艇の単勝が 0.0（odds_win の行なし）なので、backtest では `incomplete_odds` で除外される（s13 要判断 1 の決定で現状維持）。よって **valid / test のバックテストの数値は本修正では変わらない見込み**。today も T-5 の 0.0 で「読めない」ので、効くのは下の別タスク（0.0 の艇を候補から外す）の後
+- **決定（ADR の代わり。理由と却下した案は vault-notes）**：
+  - `is_hit`（today の `result`）は 1 着艇だけ hit、他艇は lose（払戻 70 円あり）。理由：的中率は「買った艇が 1 着だったか」の指標のまま。却下：全艇を外れ（特払い＝的中者なし）、全艇を的中（的中率が実態より上がる）
+  - 判別は「win 払戻の辞書が 1 艇だけで値が 70」。70 と他艇の混在・70 以外の 100 円未満は推測で精算せず `BacktestDataError`（parse は単勝特払いを 1 着艇の 1 行で書き、1 着が決まらない特払いは ParseError なので、混在は上流の誤り）
+  - bets_log の `win_payout_per100` は特払いのレースでは返還の艇も含めて 70。却下：返還の艇だけ null（返還の判定を settle_rows に重複して持つことになる）。`result="refund"` で区別できる
+- **s13 要判断の決定（2026-12-22 利用者、全部推奨どおり）**：① 単勝 0.0（票数 0）の艇の下流は今のまま（odds_win の行なし → そのレースは `incomplete_odds` で除外。コード変更なし）② today（T-5）で 0.0 の艇があったときは、ペーパートレード前の別タスクで「0.0 の艇を候補から外して判定」に直す（未実施）③ Windows Defender の除外設定はしない ④ 退避データ（`data/backup/s12-before/`・`s13-before/` など）は features の確認後に利用者が削除
+- **要判断（利用者）**：なし
+- **後続への申し送り**：
+  - **次に実行するもの（利用者）**：`boatev features`（版が変わった before_info を読むので全日が作り直し）→ `boatev train` → valid のバックテスト（s10・s11 節の手順）。特払いの精算修正は済み
+  - today T-5 の 0.0 対応（上の ②、別タスク）：0.0 の艇を候補から外すと、特払いになるレース（1 着艇が 0.0）で他艇を買うことがありうる。その精算は s14 の規則で 70 円/100（`tests/test_today.py::test_settle_and_record_tokubarai_other_boat_pays_70` で固定）
+  - pagecheck (a)：単勝特払いのレースは引き続き「説明なし」に数えられうる（診断用、変更なし）
+  - 実サンプルのテスト（`test_parse_real`・`test_today_real`・`test_tokubarai_real`）は 7-Zip の場所を `config.yaml`（無ければ `config.example.yaml`）の `tools.sevenzip` から探し、見つからなければ skip する
+  - `tests/test_lzh.py::test_extract_overwrites_same_name_and_returns_it` の `os.replace` の WinError 5：s14 でも implementer の全体実行で 1 回（再実行で通過、lzh.py は無変更）。s11・s12 に続き 3 回目
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
@@ -329,9 +354,10 @@ s13 は s12 の後の全期間 `boatev pageparse` がページ期間（2024-07-0
 - ゲート 1 の判定（実装順序 13）：**未実行**。仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
 - ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
-- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。次は `boatev features` → `boatev train` → valid のバックテスト（その前に特払いの精算修正）
+- 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。次は `boatev features` → `boatev train` → valid のバックテスト（特払いの精算修正は 2026-12-22 `s14-tokubarai-settle` で済み）
 - データ未登録の場の当日運用での扱い（s12 要判断 1）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 1
-- 特払いの backtest・today での扱い（s12 要判断 2）：**決定済み（2026-12-21 利用者）**。単勝特払いのレースは全艇 70 円として精算する（s12 の選択肢 (b)）。実装は valid のバックテストの前の別タスク（未実施）
-- 単勝 0.0（票数 0）の艇の下流での扱い（s13 要判断 1）：**未決**。選択肢は「s13-pageparse-odds-zero で済んだこと」の要判断 1
-- today（T-5）で 0.0 の艇があったときの扱い（s13 要判断 2）：**未決**。同 要判断 2
-- Windows Defender の除外設定（s13 要判断 3）：**未決**。同 要判断 3
+- 特払いの backtest・today での扱い（s12 要判断 2）：**決定済み（2026-12-21 利用者）**。単勝特払いのレースは全艇 70 円として精算する（s12 の選択肢 (b)）。**実施済み（2026-12-22、`s14-tokubarai-settle`）**
+- 単勝 0.0（票数 0）の艇の下流での扱い（s13 要判断 1）：**決定済み（2026-12-22 利用者）**。今のまま（odds_win の行なし → そのレースは `incomplete_odds` で除外、コード変更なし）
+- today（T-5）で 0.0 の艇があったときの扱い（s13 要判断 2）：**決定済み（2026-12-22 利用者）**。ペーパートレード前の別タスクで「0.0 の艇を候補から外して判定」に直す（**未実施**）
+- Windows Defender の除外設定（s13 要判断 3）：**決定済み（2026-12-22 利用者）**。除外しない
+- 退避データ（`data/backup/s12-before/`・`s13-before/` など）：**決定済み（2026-12-22 利用者）**。features の確認後に利用者が削除（未実施）

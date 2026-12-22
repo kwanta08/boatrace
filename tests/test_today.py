@@ -1964,6 +1964,43 @@ def test_settle_updates_log_and_prints_summary(tmp_path, no_download, no_page_fe
     assert log_rows(cfg)["202601150401"]["placed_payout_yen"] == 1050
 
 
+def test_settle_and_record_tokubarai_other_boat_pays_70(
+    tmp_path, no_download, no_page_fetch, capsys
+):
+    cfg = make_cfg(tmp_path)
+    write_log(
+        cfg,
+        [
+            # 特払いのレースの 1 着でない艇（投票 500）
+            log_row(
+                D, "04", 1, boat=1, stake=300, placed=True, placed_stake_yen=500, placed_at=NOON
+            ),
+            # 特払いのレースの 1 着艇
+            log_row(D, "04", 2, boat=4, stake=200),
+        ],
+    )
+    # 単勝特払い：4 号艇 1 着、払戻 70 円（艇によらず）
+    spec = {
+        ("04", 1): {"canceled": False, "results": finishes(4, 1, 2, 3, 5, 6), "win": {4: 70}},
+        ("04", 2): {"canceled": False, "results": finishes(4, 1, 2, 3, 5, 6), "win": {4: 70}},
+    }
+    place_tables(cfg, D, settle_tables(D, spec))
+    code, out = settle(cfg, capsys)
+    assert code == 0, out
+    rows = log_rows(cfg)
+    other, win = rows["202601150401"], rows["202601150402"]
+    assert (other["result"], other["finish"], other["win_payout_per100"]) == ("lose", 2, 70)
+    assert (other["payout_yen"], other["placed_payout_yen"]) == (210, 350)
+    assert other["unsettled_reason"] is None
+    assert (win["result"], win["win_payout_per100"], win["payout_yen"]) == ("hit", 70, 140)
+
+    # 購入額を記録し直すと 70 円/100 で計算し直す
+    assert today.run_record(cfg, "04", 1, 200, date=D, now=SETTLE_NOW) == 0
+    assert log_rows(cfg)["202601150401"]["placed_payout_yen"] == 200 * 70 // 100
+    assert today.run_record(cfg, "04", 2, 300, date=D, now=SETTLE_NOW) == 0
+    assert log_rows(cfg)["202601150402"]["placed_payout_yen"] == 300 * 70 // 100
+
+
 def test_settle_missing_results_keeps_unsettled_exit_1_then_rerun(
     tmp_path, no_download, no_page_fetch, capsys
 ):

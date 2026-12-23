@@ -5,6 +5,7 @@ import pytest
 from today_helpers import FINAL_MARK, PRE_CLOSE_MARK
 
 from boatev.parse_pages import (
+    BeforeExhibitionError,
     day_canceled,
     decode_page,
     parse_beforeinfo_page,
@@ -501,11 +502,69 @@ def test_beforeinfo_start_exhibition_blank():
     for t in ("6.70", "6.81", "6.75", "6.77", "6.90"):
         one = sub(one, f'<td rowspan="4">{t}</td>', '<td rowspan="4">&nbsp;</td>')
     assert [b.exhibition_time for b in before(one).boats] == [None] * 5 + [6.66]
-    # 展示タイムも全艇空（中止レース）なら従来どおりエラー
+    # 展示タイムも全艇空（展示前・中止レース）なら BeforeExhibitionError（ParseError の子）
     none = one
     none = sub(none, '<td rowspan="4">6.66</td>', '<td rowspan="4">&nbsp;</td>')
-    with pytest.raises(ParseError, match="スタート展示の並びが不正"):
+    assert issubclass(BeforeExhibitionError, ParseError)
+    with pytest.raises(BeforeExhibitionError, match="展示の掲載が無い"):
         before(none)
+
+
+def _before_exhibition_page() -> str:
+    page = BEFORE
+    for n in (2, 1, 3, 5, 4, 6):
+        page = sub(page, f'<span class="table1_boatImage1Number is-type{n}">{n}</span>', "")
+    for t in ("6.70", "6.81", "6.75", "6.77", "6.90", "6.66"):
+        page = sub(page, f'<td rowspan="4">{t}</td>', '<td rowspan="4">&nbsp;</td>')
+    return page
+
+
+def test_beforeinfo_before_exhibition_requires_valid_rows():
+    page = _before_exhibition_page()
+    with pytest.raises(BeforeExhibitionError):
+        before(page)
+    # 6 艇の行の形が壊れていれば、展示前とは言わず一般の ParseError
+    broken = {
+        "チルトの形": sub(page, '<td rowspan="4">-0.5</td>', '<td rowspan="4">x</td>'),
+        "展示タイムの形": page.replace('<td rowspan="4">&nbsp;</td>', '<td rowspan="4">x</td>', 1),
+        "艇番の重複": sub(
+            page,
+            '<td class="is-boatColor6 is-fs14" rowspan="4">6</td>',
+            '<td class="is-boatColor5 is-fs14" rowspan="4">5</td>',
+        ),
+    }
+    for name, bad in broken.items():
+        with pytest.raises(ParseError) as ei:
+            before(bad)
+        assert not isinstance(ei.value, BeforeExhibitionError), name
+
+
+def test_beforeinfo_not_before_exhibition_shapes():
+    page = _before_exhibition_page()
+    empty = '<span class="table1_boatImage1Number"> </span>'
+
+    def _not_before(bad: str) -> None:
+        with pytest.raises(ParseError) as ei:
+            before(bad)
+        assert not isinstance(ei.value, BeforeExhibitionError)
+
+    # スタート展示のスパンが空文字で並ぶ（艇番入りが 1 つも無い）
+    _not_before(sub(page, '<tbody class="is-p10-0">', '<tbody class="is-p10-0">' + empty * 6))
+    # 艇番の重複・7 個以上
+    dup = "".join(
+        f'<span class="table1_boatImage1Number is-type{n}">{n}</span>' for n in (1, 1, 2, 3, 4, 5)
+    )
+    _not_before(sub(page, '<tbody class="is-p10-0">', '<tbody class="is-p10-0">' + dup))
+    seven = "".join(
+        f'<span class="table1_boatImage1Number is-type{n}">{n}</span>'
+        for n in (1, 2, 3, 4, 5, 6, 1)
+    )
+    _not_before(sub(page, '<tbody class="is-p10-0">', '<tbody class="is-p10-0">' + seven))
+    # スタート展示 0 個でも展示タイムが 1 艇でもあれば受ける
+    one = page.replace('<td rowspan="4">&nbsp;</td>', '<td rowspan="4">6.70</td>', 1)
+    p = before(one)
+    assert [b.exhibition_course for b in p.boats] == [None] * 6
+    assert [b.exhibition_time for b in p.boats] == [6.70] + [None] * 5
 
 
 def test_odds_four_digit_integer():

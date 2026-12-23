@@ -10,7 +10,12 @@ from boatev.config import load_config
 from boatev.pageparse import run_pageparse
 from boatev.pages import page_path
 from boatev.parse import read_processed
-from boatev.parse_pages import ParseError, parse_beforeinfo_page, parse_odds_page
+from boatev.parse_pages import (
+    BeforeExhibitionError,
+    ParseError,
+    parse_beforeinfo_page,
+    parse_odds_page,
+)
 
 REAL = Path(__file__).resolve().parent / "fixtures" / "real" / "pages"
 
@@ -168,8 +173,16 @@ def test_real_s13_start_exhibition_blank():
 
 
 def test_real_s13_canceled_beforeinfo_still_error():
-    with pytest.raises(ParseError, match="スタート展示の並びが不正"):
+    assert issubclass(BeforeExhibitionError, ParseError)
+    with pytest.raises(BeforeExhibitionError):
         _parse("beforeinfo", "20240705", "11_12")
+
+
+# s22：展示前の実ページ（締切 9 分前の唐津 10R、約 10.5 時間前の若松 12R）。テスト期間外
+@pytest.mark.parametrize("name", ["23_10", "20_12"])
+def test_real_s22_before_exhibition(name):
+    with pytest.raises(BeforeExhibitionError):
+        _parse("beforeinfo_pre_exhibition", "20261223", name)
 
 
 def test_real_s13_pageparse_zero_votes(tmp_path, capsys):

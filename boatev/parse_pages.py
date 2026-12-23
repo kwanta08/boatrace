@@ -17,6 +17,15 @@ from urllib.parse import parse_qs, urlsplit
 
 from boatev.textnorm import ParseError
 
+
+class BeforeExhibitionError(ParseError):
+    """直前情報ページに展示が載っていない形（展示タイムが全艇空でスタート展示の艇番が 0 個）。
+
+    締切前は展示前、中止・展示なしのレースも同じ形になる（ページでは見分けられない）。
+    ParseError の子なので、既存の ``except ParseError`` の扱いは変わらない。
+    """
+
+
 _VOID = frozenset(
     "area base br col embed hr img input link meta param source track wbr".split()
 )  # 閉じタグを持たない要素
@@ -488,7 +497,12 @@ def parse_beforeinfo_page(page: str, date: dt.date, jcd: str, rno: int) -> Befor
         order.append(int(t))
     if not order and any(r[0] is not None for r in rows.values()):
         course: dict[int, int] = {}  # スタート展示が丸ごと空（展示タイムはある）
-    elif not order or len(order) > 6 or len(set(order)) != len(order):
+    elif not order:
+        raise BeforeExhibitionError(
+            "展示の掲載が無い（展示タイムが全艇空で、スタート展示も無い。"
+            "締切前は展示前、中止・展示なしのレースも同じ形）"
+        )
+    elif len(order) > 6 or len(set(order)) != len(order):
         raise ParseError(f"スタート展示の並びが不正: {order}")
     else:
         course = {b: i for i, b in enumerate(order, start=1)}

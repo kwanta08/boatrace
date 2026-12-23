@@ -435,6 +435,56 @@ def test_canceled_race_bad_page_is_skipped(tmp_path, capsys):
     assert "2026-01-16 エラー 1 件" in out
 
 
+def _before_exhibition_page() -> str:
+    text = BEFORE
+    for n in (2, 1, 3, 5, 4, 6):
+        old = f'<span class="table1_boatImage1Number is-type{n}">{n}</span>'
+        assert old in text
+        text = text.replace(old, "")
+    for t in ("6.70", "6.81", "6.75", "6.77", "6.90", "6.66"):
+        old = f'<td rowspan="4">{t}</td>'
+        assert old in text
+        text = text.replace(old, '<td rowspan="4">&nbsp;</td>')
+    return text
+
+
+def test_canceled_race_before_exhibition_page_is_skipped(tmp_path, capsys):
+    cfg = make_cfg(tmp_path)
+    place_k(
+        cfg,
+        D1,
+        [race(D1, 3), race(D1, 5, canceled=True)],
+        [result(D1, r, b) for r in (3, 5) for b in range(1, 7)],
+    )
+    place_page(cfg, "odds", D1, 3)
+    place_page(cfg, "beforeinfo", D1, 3)
+    place_page(cfg, "beforeinfo", D1, 5, _before_exhibition_page())
+    code, out = run(cfg, capsys)
+    assert code == 0
+    assert "中止レースのページを飛ばした: beforeinfo/20260115/04_05.html" in out
+    assert "中止レースのページ 1 件" in out
+    assert "展示の掲載が無い" in out  # 飛ばした理由は展示前の例外
+    assert {r["race_id"] for r in rows(cfg, "before_info")} == {rid(D1, 3)}
+
+    # 中止でないレース（parse 前で races が無い日）は通常のエラー
+    place_page(cfg, "beforeinfo", D2, 5, _before_exhibition_page())
+    code, out = run(cfg, capsys, D2, D2)
+    assert code == 1
+    assert "2026-01-16 エラー 1 件" in out
+
+    # K に登録済みで canceled=False のレースに置いても、その日のエラー
+    place_k(
+        cfg,
+        D2,
+        [race(D2, 3), race(D2, 5)],
+        [result(D2, r, b) for r in (3, 5) for b in range(1, 7)],
+    )
+    code, out = run(cfg, capsys, D2, D2)
+    assert code == 1
+    assert "2026-01-16 エラー 1 件" in out
+    assert "中止レースのページを飛ばした" not in out
+
+
 def test_canceled_race_good_page_is_kept(tmp_path, capsys):
     cfg = make_cfg(tmp_path)
     place_k(cfg, D1, [race(D1, 3, canceled=True)], [])

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-23（s21-paper-prep-today-smoke 完了）
+updated: 2026-12-23（s22-paper-prep-gate2-criterion2 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -34,7 +34,7 @@ branch: feature/boatev
 | 8 | `train-blend` | 実装順序 11、モデル段階 2 | ① q = 正規化した 1/o、p* = 対数重み付け合成、α・β を条件付き最尤で推定（欠場艇を除いて正規化）② 合成後・モデル単体・市場だけの対数損失を比較表に出す ③ α・β を JSON 保存 | mid | 7 | なし | 完了（2026-12-11、`s08-train-blend`。実データ推定は検証期間 0 日のためデータ不足で未実施）。2026-12-22 `s16-train-valid`：実データで推定。α = 0.7563・β = 0.2999、合成 1.1935 / モデル 1.2008 / 市場 1.2602） |
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ。2026-12-22 `s14-tokubarai-settle` で単勝特払いのレースを全艇 70 円で精算）。2026-12-22 `s16-train-valid`：実データの valid バックテストを実施（上限なし 140.1%・17,687 件、要判断あり。s16 節）） |
-| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施。2026-12-22 `s14-tokubarai-settle` で `--settle`・`--record` の単勝特払いを全艇 70 円で精算。2026-12-23 `s19-paper-prep-candidate-log`：上限・100 円未満で見送った行に候補艇・p*・EV・オッズを記録（bets_log に列 `candidate_boat`）。2026-12-23 `s21-paper-prep-today-smoke`：実データのスモークを実施（`--prepare`・`--race`・`--record`・`--status` が実データで最後まで動き記録された。締切前のオッズページの形に parse を合わせた）） |
+| 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施。2026-12-22 `s14-tokubarai-settle` で `--settle`・`--record` の単勝特払いを全艇 70 円で精算。2026-12-23 `s19-paper-prep-candidate-log`：上限・100 円未満で見送った行に候補艇・p*・EV・オッズを記録（bets_log に列 `candidate_boat`）。2026-12-23 `s21-paper-prep-today-smoke`：実データのスモークを実施（`--prepare`・`--race`・`--record`・`--status` が実データで最後まで動き記録された。締切前のオッズページの形に parse を合わせた）。2026-12-23 `s22-paper-prep-gate2-criterion2`：直前情報に展示が無いと `--race` は「展示前」と出して終了 3・何も記録しない（オッズは取らない）） |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
 
@@ -225,7 +225,7 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
   - **W3 bets_log と予算**：`data/today/bets_log/<YYYYMMDD>.parquet`（1 行 = 1 レースの判定、買い・見送りとも）と `data/today/odds_t5/<YYYYMMDD>.parquet`（odds_win と同じ列、`snapshot="T-5"`）。書き込みは検証 → 一時ファイル → fsync → `os.replace`、排他は `data/today/.locks/bets_log.lock`。予算の状態は当月の行から作る（過去の行は今のルールで検証し直さない）。`--record <場> <R> <購入額>`（0 は買わなかった、既存の記録を置き換えるときは前の記録を表示）、`--status`（当月の推奨累計・実購入累計・残り・当日の損益・損切り停止・当月の過去日の未精算）
   - **W4 `today --race <場> <R>`**：role=exec のときだけ、モデル（段階 1・段階 2 を `model_sha256` で照合）・`prepared.json`・番組表・締切・bets_log 全体を取得前に検査してから、page ロックの中で直前情報 → オッズを 1 回ずつ取得（ロックを取った直後と放す前に 3 秒待つ＝長期の `odds`・`beforeinfo`・別の `--race` と起動をまたいでも 3 秒間隔。失敗の終了でも待つ）。ページは `data/today/pages/{beforeinfo,odds}/<日>/` に保存（長期取得の保存先には置かない）。`betting.decide_bet -> apply_bet` で p・q・p*・EV・賭け金か「見送り（理由）」を表示し、bets_log と odds_t5 に記録。締切時オッズのページ・締切後・HTTP エラー・パースエラーは記録せず終了 1。投票済み（placed=True）のレースはやり直さない
   - **W5 `today --settle`（既定は前日、`--date`）**：`run_download(D, D, pace_edges=True)` → `run_parse` で K を取り込み、`backtest.resolve_win_payout_yen` で推奨額と実購入額の払戻を出す。精算できない行は推測せず未精算（`no_results`・`no_winner`・`no_result_row`・`no_payout`）で残し終了 1（再実行で精算）。確定オッズは `data/processed/odds_win/<D>.parquet` の final を読むだけ（無ければ取るコマンドを表示して終了 0）。日次の件数・推奨額ベースと実購入ベースの収支・回収率、買い目の艇の「T-5 − 確定」（T-5 は `bets_log.odds_at_bet`）の平均・中央値・変化率の中央値・確定オッズで EV ≥ 1.0 を保つ割合、全艇の変化率の中央値を表示
-  - **W6 CLI `boatev today`**：`--prepare` / `--race JCD R` / `--record JCD R YEN` / `--status` / `--settle` の排他・必須、`--date` は `--record`・`--settle` だけ。終了コード 0 / 1 / 2 / 130。`cli.py` は today・betslog・backtest をモジュールの先頭で読まない（長期取得の `beforeinfo` 段が読み込むモジュールを増やさない）
+  - **W6 CLI `boatev today`**：`--prepare` / `--race JCD R` / `--record JCD R YEN` / `--status` / `--settle` の排他・必須、`--date` は `--record`・`--settle` だけ。終了コード 0 / 1 / 2 / 130（2026-12-23 `s22-paper-prep-gate2-criterion2` で `--race` の 3＝展示前（何も記録しない・再実行）を追加）。`cli.py` は today・betslog・backtest をモジュールの先頭で読まない（長期取得の `beforeinfo` 段が読み込むモジュールを増やさない）
 - **検証**：全スイート 963 → **1158 passed / 1 skipped**（skip は既存の `tests/test_precheck.py:530`）。ruff 2 本緑。実サンプル E2E（`tests/test_today_real.py`：2026-12-08 の実 LZH を 7-Zip で解凍し、実ページで prepare → race 03 1R → record → settle、合成モデル）はこのPCで実際に走って通過。実サンプルの無い環境でも、合成 B/K を本物の `run_parse` に通す settle の通しと、`run_race` → `run_settle` の合成の通しが常に走る。評価：plan 2 周、W1〜W4 は各 2 周、W5・W6・全体差分は 1 周で APPROVE
 - **実データでの実行可否（2026-12-14）**：**today の実データ取得スモークは未実施**（長期取得 BoatEvFetchLong の `odds` 段が実行中で、page ロック・LZH の取得と競合するため。ループでは取得コマンドを実行しない）。**実データで買い目候補が出ることの確認も未実施**（段階 1・2 のモデルが未学習のためデータ不足。期間をずらして実行していない）。ゲート 1 も未実行
 - **ゲート 1 の実行手順（s11 で更新。実行PC、利用者が一度だけ）**：s10 節の手順 1〜7 のうち、
@@ -234,7 +234,7 @@ s11 はフェーズ 11（`today`、spec 実装順序 14・「当日の運用フ�
 - **ペーパートレード（ゲート 2）の開始手順（実行PC、ゲート 1 PASS の後）**：
   1. 長期取得（BoatEvFetchLong）の終了か停止を待つ。実行中は page ロックを持つので `--race` は毎回「ロック中」で終了 1
   2. 毎朝：前日分の精算 `boatev today --settle`（前日の K を取り込んで照合）→ 当日の準備 `boatev today --prepare`（B(D) と K(D−1)。B(D) が未公開なら終了 1、時間をおいて再実行）
-  3. 各レースの締切 10〜5 分前（展示の後）：`boatev today --race <場> <R>`。「買い：N 号艇 X 円」か「見送り（理由）」が出る
+  3. 各レースの展示の掲載後（締切 7〜5 分前が目安。2026-12-23 s21 決定②の読み替え。spec の「展示後、締切10〜5分前」の範囲内）：`boatev today --race <場> <R>`。「買い：N 号艇 X 円」か「見送り（理由）」が出る。「展示前」（終了 3、何も記録していない）と出たら時間をおいて同じコマンドを再実行する（締切まで変わらなければ中止・展示なしのレースの可能性。s22）
   4. 実際に投票したら `boatev today --record <場> <R> <購入額>`、買わなかったら 0（投票サイトの操作はシステムの外）。ペーパートレード中は推奨額での収支（`stake`・`payout_yen`）が bets_log に残るので記録は要らない
   5. 随時 `boatev today --status` で当月の予算・当日の損益・損切り停止・未精算を確かめる
   6. 確定オッズとの差を集計するには、長期取得と同じ手順で `boatev odds --from D --to D` → `boatev pageparse --from D --to D` → `boatev today --settle --date D` を再実行する（settle はページを取りに行かない）
@@ -498,7 +498,7 @@ s19 はペーパートレード準備①。2026-12-15 の利用者決定（s11 �
 
 ## s20-paper-prep-odds-zero で済んだこと・後続への申し送り（2026-12-23、実行PC）
 
-s20 はペーパートレード準備②。2026-12-22 の利用者決定（s13 要判断 2 の (b)）どおり、today の T-5 で単勝 0.0（票数 0）の艇を買い目の候補から外し、p は出走艇で計算して判定する。2026-12-23 に利用者が指示した（`brief.md`）。作業記録は `.claude/loop/s20-paper-prep-odds-zero/`（`brief.md`・`plan.md`（revision 3）・`review-plan-1〜2.md`・`review-code-W1-1.md`・`review-code-W2-1.md`・`review-code-all-*.md`・`report.md`・`state.md`・`vault-notes.md`）。
+s20 はペーパートレード準備②。2026-12-22 の利用者決定（s13 要判断 2 の (b)）どおり、today の T-5 で単勝 0.0（票数 0）の艇を買い目の候補から外し、p は出走艇で計算して判定する。2026-12-23 に利用者が指示した（`brief.md`）。作業記録は `.claude/loop/s20-paper-prep-odds-zero/`（`brief.md`・`plan.md`（revision 3）・`review-plan-1〜2.md`・`review-code-W1-1.md`・`review-code-W2-1.md`・`review-code-all-1.md`・`report.md`・`state.md`・`vault-notes.md`）。
 
 - **済み（`boatev/parse_pages.py`・`boatev/today.py`・`tests/`）**：
   - **W1 parse_pages**：`parse_odds_page(..., accept_all_zero_votes=False)`。`accept_zero_votes=True` と一緒のときだけ、数値のオッズが 1 艇も無いページ（全艇 0.0、0.0 と欠場だけ）を `odds == {}` で返す（`accept_zero_votes=False` との組は ValueError）。pageparse の呼び方と挙動は変えていない（数値が 1 艇も無いページはその日ごとエラーのまま）
@@ -543,13 +543,35 @@ s21 はペーパートレード準備③。today を実データで最後まで�
   - 締切 9〜2 分前の単勝オッズは、26 ページ中 16 に 0.0 の艇（確定オッズでは 2026-11-30〜12-08 の 1,307 レース中 6.7%）。同じレースで大きく動く（児島 6R 4 号艇 12.7 → 2.5、徳山 12R 5 号艇 108.7 → 9.8）。欠場・全艇 0.0・日次損切り・月予算の見送りは未観測
 - **検証**：ruff 2 本 exit 0、pytest **1,341 passed / 1 skipped**（s20 の 1,330 から新規 11 件。skip は既存の `tests/test_precheck.py:530`）。評価：plan 2 周（R1 MAJOR 2：締め付けで落ちる既存テスト 2 本、W3 の合格条件と分岐）、W1 1 周 APPROVE、全体差分 1 周 APPROVE。`models/`・`reports/gate1_judgment.json`・`config.yaml`・閾値・`betting.py`・`backtest.py`・`today.py`・`pageparse.py` は変えていない（sha256 一致）
 - **決定**（ADR の代わり。理由と却下した案は vault-notes の ADR 0042）：オッズページの時点の表示は 2 形だけを受け、それ以外は ParseError
-- **要判断（利用者。ペーパートレード開始前に）**：
+- **要判断（利用者。ペーパートレード開始前に）**（→ **2 件とも 2026-12-23 利用者が推奨どおりに決定**：① (a) 手順を変えずに始め、最初の 1〜2 週の `--settle` で T-5→確定の差を測る（規則は測ってから足す）② (a)＋(b)：手順は「展示の掲載後（締切 7〜5 分前が目安）」に読み替え、「展示前」と判別して出す小さな修正を別タスクで入れる（→ 2026-12-23 `s22-paper-prep-gate2-criterion2` で実施。s22 節））：
   1. 締切 10〜2 分前の単勝オッズは票がほとんど入っていない（0.0 が多い、小さな整数比、同じレースで大きく動く）。今日の買い 5 件（EV 1.14〜5.65）はこの薄いオッズから出ている。選択肢 (a) 手順を変えずに始め、`--settle` の「T-5 − 確定」を最初の 1〜2 週で見る (b) `--race` を締切 3〜2 分前に寄せる (c) 薄いオッズのレースを見送る規則を足す。本体の推奨は (a)（ゲート 2 の基準 2 が測る設計。差が大きければ (b)(c) を別タスクで）
   2. 締切 10 分前では展示がまだの場がある（唐津 10R、締切 9 分前に展示が空で直前情報が読めず終了 1・記録なし）。選択肢 (a) 手順を「展示の掲載後（締切 7〜5 分前の目安）」に読み替える (b) 展示前を見分けて「展示前」と出す小さな修正。本体の推奨は (a)＋(b)（(b) は別タスク）
 - **後続への申し送り**：
   - スモークの買い 5 件の答え合わせは、12/24 以降に 12/23 の K・確定オッズを取り込んで `data/smoke/s21-20261223/today/odds_t5/` と突き合わせる（`--settle` は `data/today/` しか読まない。手順は report.md「次の手順」3）
   - 小さな改善の候補：展示前の文言、K(D) プレースホルダの警告の抑止、`--prepare` の当日中の再実行（B(D) の更新の反映）を手順に入れるか
   - `--prepare` は D−1 しか取らないので、ペーパートレード中に 1 日でも飛ばすと K の窓に欠けができる（警告で気付ける）
+
+## s22-paper-prep-gate2-criterion2 で済んだこと・後続への申し送り（2026-12-23、実行PC）
+
+s22 はペーパートレード準備④。ゲート 2 基準 2 の「補正値」を運用できる形にする文言案を出し、基準 1 の集計に要る記録が揃うかを確かめ、today `--race` が展示前を「展示前」と見分けて出す小さな修正を入れた。あわせて s21 要判断 2 件の決定（2026-12-23 利用者、推奨どおり）を記録した。作業記録は `.claude/loop/s22-paper-prep-gate2-criterion2/`（`brief.md`・`plan.md`（revision 3）・`review-plan-1〜2.md`・`review-code-W1-1.md`・`review-code-W2-1.md`・`review-code-all-1.md`・`report.md`・`state.md`・`vault-notes.md`・`logs/`）。
+
+- **済み**：
+  - **W1 `boatev/parse_pages.py`**：直前情報ページの「展示の掲載が無い形」（展示タイムが全艇空・スタート展示の艇番 0 個）を `BeforeExhibitionError`（`ParseError` の子）で返す。文言は中立（締切前は展示前、中止・展示なしのレースも同じ形。ページでは見分けられない）。判別は 6 艇の行の検査の後・気象の前。長期の pageparse の結果は不変（中止レースの飛ばしは `except ParseError` のまま、ログの文言だけ変わる。`PAGEPARSE_VERSION` は "2" のまま）。実ページ 2 件（s21 の唐津 10R・若松 12R）を `tests/fixtures/real/pages/beforeinfo_pre_exhibition/20261223/`（git 外）に置いて照合
+  - **W2 `boatev/today.py`**：`--race` は直前情報が `BeforeExhibitionError`、または parse は通ったが 6 艇とも展示タイムが空（スタート展示だけ先に載った途中の形。未観測）なら「展示前」と表示して **終了 3**（`EXIT_NOT_EXHIBITED`）。オッズは取らない（要求は直前情報の 1 件）。bets_log・odds_t5 は書かない（記録しない・再実行を促す。根拠は report.md）。保存した直前情報ページは残る。展示タイムが 1 艇でもあれば従来どおり判定。締切 10 分より前の警告と `--prepare` の案内を「展示の掲載後（締切 7〜5 分前が目安）」に。モジュールと `run_race` の docstring に終了コード 3
+  - **W3 実データの最小確認**（15:35〜15:37）：`--prepare`（終了 0）→ `--race 20 12`（若松 12R、締切 22:50）が終了 3・「展示前」・ページ要求 1 件・記録なし。`data/today/` は `data/smoke/s22-20261223/today/` に退避（消していない。退避後の `--status` は 0 行・残り 10,000 円）
+  - **記録**：s21 要判断 2 件の決定（s21 節）、s11 の開始手順 3（展示の掲載後・締切 7〜5 分前が目安、「展示前」は再実行）と W6 の終了コード
+- **基準 1 の記録の確認**：「確定オッズで計算し直した EV」を s11 の実装どおり「判定時の p\* × 確定オッズ」と読めば、bets_log（`candidate_boat_of`・`p_final`・`odds_at_bet`・`ev`・`rules_json` の `ev_min`・`decided_at`・`close_time`・`model_sha256`）＋ odds_t5 ＋ processed の odds_win（final）で揃っている。コードの変更なし（対応表は report.md）
+- **検証**：ruff 2 本 exit 0、pytest **1,349 passed / 1 skipped**（s21 の 1,341 から新規 8 件。skip は既存の `tests/test_precheck.py:530`）。評価：plan 2 周（R1 MAJOR 1：推奨案 A の判定式が件数で合否が決まる → 四分位範囲の形に替えて R2 APPROVE）、W1・W2 各 1 周 APPROVE（W2 の参考：`--prepare` の案内の旧手順 → 直した）、全体差分 1 周 APPROVE（参考：書きかけの欄・文言の精度 → 直した）。`models/`・`reports/gate1_judgment.json`・`config.yaml`・閾値・`betting.py`・`backtest.py`・`betslog.py`・`pageparse.py`・spec は変えていない（sha256 一致）
+- **決定**（ADR の代わり。理由と却下した案は vault-notes の ADR 0043）：展示前は記録しない（見送りの行にしない）・終了 3
+- **要判断（利用者）**：
+  1. ゲート 2 基準 2 の文言（spec :194 の差し替え）。案 A（測定期間＝最初の 14 日・50 件以上の変化率の中央値を補正値、第 1〜第 3 四分位を補正値の範囲として固定し、後の期間の中央値がその範囲に入る）・A′（等価性 ±0.05）・B（記録・報告のみ）・C（中央値 ≥ −9.1%）・D（補正値でバックテストをやり直す）。本体の推奨は A ＋ B の報告の併記（次点 A ＋ C）。全文と根拠は report.md、提案の記録は vault-notes の ADR 0044（proposed）。決まったら spec を差し替える小タスクを立てる
+  2. 基準 1 の読み方。推奨は「判定時の p\* × 確定オッズ」のまま（記録の追加なし）。「q と p\* も確定で計算し直す」を採るなら、出走艇ごとの段階 1 の p の記録を開始前に足す必要がある（再学習後は再現できない）
+- **後続への申し送り**：
+  - 基準 2 の測定期間（A・A′ を採るなら）：開始から 14 日（50 件以上）の変化率の中央値・四分位・件数・期間・`--race` の締切までの分数の目安を ROADMAP に固定する。手順の時刻を変えたら測定をやり直す
+  - 基準 1・2 の集計は評価のときの別タスク（s19 決定②）。候補つき見送りの確定オッズは processed の odds_win から引く
+  - 展示前の試行は保存ページ（`data/today/pages/beforeinfo/<日>/`）で数えられる。bets_log には残らない
+  - 展示タイムが一部の艇だけ載った形は未観測で、従来どおり判定・記録まで進む
+  - 直前情報ページに「締切予定時刻が変更されております」が出ることがある（s21 の唐津 10R）。today の締切の検査と bets_log の `close_time` は B の締切予定のまま（締切までの分数の集計に効く）。必要になればページの締切時刻を読む
 
 ## ループ外（利用者が実行・決定する）
 
@@ -558,7 +580,7 @@ s21 はペーパートレード準備③。today を実データで最後まで�
 - races.grade の出典：**決定・実施済み（2026-12-10、`s07-decisions`）**。`event_name` からの推定を `parse_b` に実装（特徴量 `MODEL_FEATURES` への追加は後続申し送り → **2026-12-22 利用者決定・`s15-grade-features` で実施**：順序の符号 一般=0〜SG=4、推定不能は null）
 - 欠場の表記の確認（s04）：**実施済み（2026-12-10、`s07-decisions`）**。欠場 3 レース 6 ページを `tests/fixtures/real/pages/` に保存し、オッズ表記「欠場」・直前情報表記の実物確認と受け口テスト 3 件通過を完了
 - ゲート 1 の判定（実装順序 13）：**実施済み・PASS（2026-12-22 23:28、利用者が実行PCで一度だけ）**。テスト期間（2025-07-01〜2026-06-30）、`model_blend_uncapped`・仮想資金 50,000 円・既定の閾値（EV 1.10・p* 0.05・オッズ 50・ケリー 0.25）で、上限なし 17,261 件・回収率 126.94%・95%CI 121.89〜132.03%。参考（月 1 万円上限あり）399 件・143.43%（数値は s19 の brief より。判定記録 `reports/gate1_judgment.json` は削除禁止・変更禁止）。以下は実行前の記述：仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
-- ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提。**準備を 1 つずつ進める（2026-12-22 利用者決定）**：準備①（上限で見送った行への候補記録）は **実施済み（2026-12-23、`s19-paper-prep-candidate-log`）**。準備②（today の T-5 の 0.0 対応）は **実施済み（2026-12-23、`s20-paper-prep-odds-zero`）**。準備③（today の実データのスモーク）は **実施済み（2026-12-23、`s21-paper-prep-today-smoke`）**。開始前に s21 要判断 2 件（締切前の単勝オッズの薄さ、展示前の場）を決める。開始時期・基準 2 の補正値は別途決定
+- ペーパートレード（ゲート 2）：**未開始**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提。**準備を 1 つずつ進める（2026-12-22 利用者決定）**：準備①（上限で見送った行への候補記録）は **実施済み（2026-12-23、`s19-paper-prep-candidate-log`）**。準備②（today の T-5 の 0.0 対応）は **実施済み（2026-12-23、`s20-paper-prep-odds-zero`）**。準備③（today の実データのスモーク）は **実施済み（2026-12-23、`s21-paper-prep-today-smoke`）**。s21 要判断 2 件（締切前の単勝オッズの薄さ、展示前の場）は **2026-12-23 利用者が推奨どおりに決定**（s21 節）。準備④（基準 2 の補正値の文言案・基準 1 の記録の確認・today の「展示前」判別）は **実施済み（2026-12-23、`s22-paper-prep-gate2-criterion2`）**。基準 2 の文言（s22 要判断 1）と基準 1 の読み方（s22 要判断 2）は利用者の決定待ち。開始時期は別途決定
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる
 - 長期取得（実装順序 5）：**完了（2026-12-21 06:47、B/K 各 2,535 日、odds/beforeinfo 各 891 日）**。全期間の parse は s12 でエラー 0（2026-12-21）、全期間の pageparse は s13 でエラー 0（2026-12-22、`PAGEPARSE_VERSION` "2"）。全期間の features は s15 でエラー 0（2026-12-22、`FEATURES_VERSION` "2"、grade を追加）。学習（段階 1・2）と valid のバックテストは s16 で実施（2026-12-22）。次は s16 要判断 1（valid の回収率 140% の点検をゲート 1 の前にするか）と、閾値の決定
 - データ未登録の場の当日運用での扱い（s12 要判断 1）：**未決**。選択肢は「s12-parse-k-fix で済んだこと」の要判断 1

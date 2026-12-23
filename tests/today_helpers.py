@@ -308,6 +308,32 @@ def beforeinfo_page(date: dt.date = D, jcd: str = "04", rno: int = 3) -> bytes:
     return _for_race(text, date, jcd, rno).encode("utf-8")
 
 
+_EXH_TIMES = ("6.70", "6.81", "6.75", "6.77", "6.90", "6.66")  # 1〜6 号艇の展示タイム
+_START_EXH_SPANS = tuple(
+    f'<span class="table1_boatImage1Number is-type{n}">{n}</span>' for n in (2, 1, 3, 5, 4, 6)
+)
+
+
+def blank_beforeinfo_page(
+    *, blank_times: int = 6, start_exhibition: bool = False, jcd: str = "04", rno: int = 3
+) -> bytes:
+    """展示が載る前の合成の直前情報ページ。
+
+    展示タイムを先頭から blank_times 艇ぶん空（&nbsp;）にする。
+    start_exhibition=False ならスタート展示の艇番のスパンも消す（6・False が展示前の形）。
+    """
+    text = (FIX_PAGES / "beforeinfo.html").read_text(encoding="utf-8")
+    for t in _EXH_TIMES[:blank_times]:
+        old = f'<td rowspan="4">{t}</td>'
+        assert text.count(old) == 1, old
+        text = text.replace(old, '<td rowspan="4">&nbsp;</td>')
+    if not start_exhibition:
+        for old in _START_EXH_SPANS:
+            assert text.count(old) == 1, old
+            text = text.replace(old, "")
+    return _for_race(text, D, jcd, rno).encode("utf-8")
+
+
 def odds_page(
     date: dt.date = D,
     jcd: str = "04",

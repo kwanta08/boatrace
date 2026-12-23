@@ -30,6 +30,7 @@ from today_helpers import (
     FakeResponse,
     PageSession,
     beforeinfo_page,
+    blank_beforeinfo_page,
     log_row,
     make_cfg,
     now_at,
@@ -267,7 +268,9 @@ def test_prepare_features_base_encodes_grade(tmp_path, no_download, capsys):
 
 def test_prepare_does_not_touch_longterm_outputs(tmp_path, no_download, capsys):
     cfg = prepared_world(tmp_path)
-    assert prepare(cfg, capsys)[0] == 0
+    code, out = prepare(cfg, capsys)
+    assert code == 0
+    assert "締切 7〜5 分前" in out
     processed = cfg.data_dir / "processed"
     assert not (processed / "features").exists()
     assert not (processed / "before_info").exists()
@@ -2020,6 +2023,7 @@ def test_race_warns_before_exhibition_window(rw, capsys):
     code, out, s = run_race(rw, capsys, now=now_at(D, 11, 33))
     assert code == 0, out
     assert "展示前の可能性" in out
+    assert "締切 7〜5 分前" in out
     assert len(s.calls) == 2
     # 締切 10 分以内なら警告しない
     code, out, _ = run_race(rw, capsys, now=now_at(D, 11, 34))
@@ -2122,6 +2126,64 @@ def test_race_parse_error(rw, capsys, lock_spy, handler, n_calls):
     assert len(s.calls) == n_calls
     assert no_log(rw)
     assert_released_after_interval(events, s)
+
+
+def _beforeinfo_handler(body: bytes):
+    def handler(url, kind, n):
+        return FakeResponse(url, content=body) if kind == "beforeinfo" else None
+
+    return handler
+
+
+def _saved_beforeinfo(cfg) -> list[Path]:
+    return sorted((cfg.data_dir / "today" / "pages" / "beforeinfo").rglob("*.html"))
+
+
+def test_race_before_exhibition_exit3_no_record(rw, capsys, lock_spy):
+    """スタート展示も展示タイムも無い直前情報：終了 3、オッズは取らず、何も記録しない。"""
+    clock = FakeClock()
+    events = lock_spy(clock)
+    handler = _beforeinfo_handler(blank_beforeinfo_page())
+    code, out, s = run_race(rw, capsys, clock=clock, handler=handler)
+    assert code == today.EXIT_NOT_EXHIBITED == 3
+    assert "展示前" in out
+    assert "boatev today --race 04 3" in out
+    assert len(s.calls) == 1 and "oddstf" not in s.calls[0][0]
+    assert no_log(rw)
+    assert len(_saved_beforeinfo(rw)) == 1
+    assert_released_after_interval(events, s)
+
+    # 展示前でない壊れた直前情報（スタート展示の見出しが無い）は従来どおり終了 1「読めない」
+    clock = FakeClock()
+    events = lock_spy(clock)
+    events.clear()
+    code, out, s = run_race(rw, capsys, clock=clock, handler=_bad_beforeinfo)
+    assert code == 1
+    assert "読めない" in out and "展示前" not in out
+    assert len(s.calls) == 1
+    assert no_log(rw)
+
+
+def test_race_exhibition_times_blank_is_before_exhibition(rw, capsys, lock_spy):
+    """スタート展示はあるが展示タイムが全艇空：展示前。1 艇でも展示タイムがあれば従来どおり。"""
+    clock = FakeClock()
+    events = lock_spy(clock)
+    body = blank_beforeinfo_page(start_exhibition=True)
+    code, out, s = run_race(rw, capsys, clock=clock, handler=_beforeinfo_handler(body))
+    assert code == 3
+    assert "展示前" in out and "boatev today --race 04 3" in out
+    assert len(s.calls) == 1
+    assert no_log(rw)
+    assert len(_saved_beforeinfo(rw)) == 1
+    assert_released_after_interval(events, s)
+
+    # 5 艇だけ空（1 艇に展示タイムがある）なら従来どおり判定する
+    body = blank_beforeinfo_page(blank_times=5, start_exhibition=True)
+    code, out, s = run_race(rw, capsys, handler=_beforeinfo_handler(body))
+    assert code == 0, out
+    assert "展示前（" not in out
+    assert len(s.calls) == 2
+    assert log_rows(rw)[RID]["decision"] in ("bet", "skip")
 
 
 def test_race_rerun_replaces_unplaced_and_keeps_placed(rw, capsys):

@@ -19,7 +19,8 @@ bets_log と odds_t5 に書く）、翌日の照合 `--settle`（W5。成績 K �
 prepared.json は features_base.parquet の後に書く（prepared.json があれば準備済みの合図）。
 書き込みはどちらも同じディレクトリの一時ファイル → `os.replace`。
 
-時刻は日本時間（`pageparse.JST`）。終了コード：0 成功 / 1 エラー / 2 使い方・設定 / 130 Ctrl-C。
+時刻は日本時間（`pageparse.JST`）。
+終了コード：0 成功 / 1 エラー / 2 使い方・設定 / 3 展示前（--race のみ）/ 130 Ctrl-C。
 """
 
 from __future__ import annotations
@@ -66,6 +67,7 @@ JST = pageparse.JST
 EXIT_OK = 0
 EXIT_ERRORS = 1
 EXIT_USAGE = 2
+EXIT_NOT_EXHIBITED = 3  # 展示前（何も記録していない。展示の後に再実行する）
 EXIT_INTERRUPTED = 130
 
 PREPARED_FORMAT = "boatev.today_prepared/1"
@@ -534,7 +536,10 @@ def _print_summary(
         f"窓 {lo.isoformat()}〜{hi.isoformat()}）"
     )
     print(f"出力：{out_dir}")
-    print("次の手順：各レースの締切 10〜5 分前に boatev today --race <場> <R>")
+    print(
+        "次の手順：各レースの展示の掲載後（締切 7〜5 分前が目安）に boatev today --race <場> <R>"
+        "（展示前と出たら時間をおいて再実行）"
+    )
 
 
 def run_prepare(
@@ -1167,6 +1172,7 @@ def run_race(
        から page ロックを放す（Ctrl-C のときは待たない）。起動をまたいでもページの間隔を保つため
 
     自動投票はしない（表示と記録だけ）。終了コード：0 買い・見送り / 1 エラー / 2 使い方・role /
+    3 展示前（直前情報に展示タイムが無い。オッズは取らず何も記録しない。展示の後に再実行）/
     130 Ctrl-C。
     """
     if not isinstance(jcd, str) or jcd not in VENUES:
@@ -1226,7 +1232,7 @@ def run_race(
             if at < close_at - EXHIBITION_WINDOW:
                 print(
                     f"警告：締切 {_fmt_time(close_time)} の 10 分より前（展示前の可能性）。"
-                    "展示の後、締切 10〜5 分前に実行するのが本来の手順"
+                    "展示の掲載後（締切 7〜5 分前が目安）に実行するのが本来の手順"
                 )
         # bets_log の異常（読めない日・今日より後の行など）は取得の前に止める
         try:
@@ -1276,6 +1282,19 @@ def run_race(
         else:
             print("中断した（記録していない）。締切前なら boatev today --race を再実行する")
         return EXIT_INTERRUPTED
+
+
+def _not_exhibited(label: str, jcd: str, rno: int, close_time: dt.time | None, path: Path) -> int:
+    """直前情報に展示タイムがまだ無い。オッズは取らず、何も記録せず、再実行を促す。"""
+    close = f"締切 {_fmt_time(close_time)}。" if close_time is not None else ""
+    print(
+        f"{label} は展示前（直前情報に展示タイムがまだ無い）。"
+        "オッズは取っていない・記録していない。"
+        f"展示の掲載後（締切 7〜5 分前が目安）に boatev today --race {jcd} {rno} を"
+        "もう一度実行する。締切まで変わらなければ中止・展示なしのレースの可能性"
+        f"（{close}保存した {path}）"
+    )
+    return EXIT_NOT_EXHIBITED
 
 
 def _race_locked(
@@ -1343,12 +1362,16 @@ def _race_locked(
                         accept_zero_votes=True,
                         accept_all_zero_votes=True,
                     )
+            except parse_pages.BeforeExhibitionError:
+                return _not_exhibited(label, jcd, rno, close_time, path)
             except ParseError as e:
                 print(
                     f"{label} の{_KIND_TEXT[kind]}ページを読めない: {e}"
                     f"（保存した {path}。記録していない）"
                 )
                 return EXIT_ERRORS
+            if kind == "beforeinfo" and all(b.exhibition_time is None for b in parsed[kind].boats):
+                return _not_exhibited(label, jcd, rno, close_time, path)
             if kind == "odds" and parsed[kind].final:
                 print(f"{label} のオッズは締切時オッズ（締切後）。記録しない")
                 return EXIT_ERRORS

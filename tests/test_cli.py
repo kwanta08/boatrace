@@ -1166,6 +1166,15 @@ def test_today_race_dispatch_and_validation(
     assert recorded_today == []
 
 
+def test_today_race_passes_through_exit_3(valid_config, recorded_today, no_network, monkeypatch):
+    """run_race が展示前（3）を返したら、CLI はそのまま 3 を返す。"""
+    from boatev import today
+
+    assert today.EXIT_NOT_EXHIBITED == 3
+    monkeypatch.setattr(today, "run_race", lambda *a, **k: 3)
+    assert main(["today", "--race", "4", "3", "--config", str(valid_config)]) == 3
+
+
 def test_today_record_and_status_dispatch(
     valid_config, recorded_today, tmp_path, no_network, capsys
 ):

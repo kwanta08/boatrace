@@ -35,7 +35,7 @@ updated: 2026-12-23 14:50
 - [x] W3 スモーク後半：--race 27 回（第 1〜3 バッチ＋単発）、--record 02 6 0、--status、bets_log 15 行・odds_t5 69 行を確認 → data/today を data/smoke/s21-20261223/today に退避、race ログも data/smoke/s21-20261223/logs に
 - [x] 全体のテスト（1,341 passed / 1 skipped、ruff 2 本緑）と全体差分の評価（1/3 周 APPROVE）
 - [x] report.md・vault-notes.md・ROADMAP 更新、保護ファイルの sha256 一致を確認
-- [ ] コミット・push（feature/boatev）
+- [x] コミット・push（feature/boatev、fcb9acd）
 
 ## スモークの観察（logs/ に生ログ）
 - 12:15 prepare-1：B(12/22,12/23)・K(12/22,12/23) を取得。K(12/23) は「データは、この場の全レース終了後に登録されます」のプレースホルダ（321 バイト）→ parse が 14 場とも「データ未登録の場」警告。窓の K 欠け 12/10〜12/21 の警告と取り込みコマンドが出た
@@ -47,7 +47,7 @@ updated: 2026-12-23 14:50
 - parse の飛ばしは元 TXT の sha256（parse.py:112-113）→ K(D) が完成すれば再 parse される
 
 ## 次にやること
-コミットして feature/boatev に push する。その後は利用者の要判断待ち（report.md 要判断 1・2）。
+完了。利用者の要判断待ち（report.md 要判断 1・2）。
 
 ## 要判断
 1. 締切 10〜2 分前の単勝オッズが薄い（0.0 が多い、整数比、同一レースで大きく動く）。推奨 (a) そのまま開始し settle の T-5−確定で測る

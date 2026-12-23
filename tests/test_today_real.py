@@ -15,7 +15,16 @@ import shutil
 from pathlib import Path
 
 import pytest
-from today_helpers import FakeClock, FakeResponse, PageSession, now_at, race_cfg, save_synth_models
+from today_helpers import (
+    FINAL_MARK,
+    PRE_CLOSE_MARK,
+    FakeClock,
+    FakeResponse,
+    PageSession,
+    now_at,
+    race_cfg,
+    save_synth_models,
+)
 
 from boatev import betslog, download, pageparse, pages, parse, today
 from boatev.lzh import extract_lzh, lzh_path
@@ -26,7 +35,6 @@ D = dt.date(2026, 12, 8)
 HISTORY_DAYS = (dt.date(2026, 12, 2), dt.date(2026, 12, 6))
 JCD, RNO = "03", 1
 RID = f"{D:%Y%m%d}{JCD}{RNO:02d}"
-_FINAL_MARK = '<p class="tab4_time">締切時オッズ</p>'
 
 
 def _lzh_name(kind: str, date: dt.date) -> str:
@@ -53,10 +61,10 @@ def _place_lzh(cfg, kind: str, date: dt.date) -> None:
 
 
 def _pre_close_odds(body: bytes) -> bytes:
-    """締切時オッズのページの「締切時オッズ」の文字だけを締切前の表記に置き換える。"""
+    """締切時オッズのページの時点の表示だけを、締切前の実ページの形に置き換える。"""
     text = body.decode("utf-8")
-    assert text.count(_FINAL_MARK) == 1
-    return text.replace(_FINAL_MARK, '<p class="tab4_time">16:00現在</p>').encode("utf-8")
+    assert text.count(FINAL_MARK) == 1
+    return text.replace(FINAL_MARK, PRE_CLOSE_MARK).encode("utf-8")
 
 
 def test_real_sample_prepare_race_record_settle(tmp_path, monkeypatch, sevenzip_exe, capsys):

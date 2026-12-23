@@ -2,6 +2,7 @@ import datetime as dt
 from pathlib import Path
 
 import pytest
+from today_helpers import FINAL_MARK, PRE_CLOSE_MARK
 
 from boatev.parse_pages import (
     day_canceled,
@@ -71,12 +72,67 @@ def test_odds_absent_boat():
 
 
 def test_odds_not_final():
-    # 締切時オッズ以外の表示は final=False で返す（ParseError にするかは呼び出し側）
-    p = odds(sub(ODDS, "締切時オッズ", "オッズ締切前"))
+    # 締切前は実ページの形（tab4_time 無し・tab4_refreshText）で final=False
+    p = odds(sub(ODDS, FINAL_MARK, PRE_CLOSE_MARK))
     assert p.final is False
+    assert odds().final is True
     # 表示そのものが無いのは形違い
     with pytest.raises(ParseError, match="tab4_time"):
-        odds(sub(ODDS, '<p class="tab4_time">締切時オッズ</p>', ""))
+        odds(sub(ODDS, FINAL_MARK, ""))
+
+
+def test_odds_pre_close_refresh_text():
+    p = odds(sub(ODDS, FINAL_MARK, PRE_CLOSE_MARK))
+    q = odds()
+    assert p.final is False
+    assert p.odds == q.odds
+    assert p.absent == q.absent
+    assert sorted(p.odds) == [1, 2, 3, 4, 5, 6]
+
+
+REAL_PRE_CLOSE = (
+    Path(__file__).resolve().parent / "fixtures/real/pages/odds_pre_close/20261223/09_05.html"
+)
+
+
+def test_odds_pre_close_real_sample():
+    if not REAL_PRE_CLOSE.is_file():
+        pytest.skip(f"実サンプルが無い: {REAL_PRE_CLOSE}")
+    page = REAL_PRE_CLOSE.read_text(encoding="utf-8")
+    d = dt.date(2026, 12, 23)
+    p = parse_odds_page(page, d, "09", 5, accept_zero_votes=True)
+    assert p.final is False
+    assert p.odds == {1: 1.3, 2: 14.2, 3: 7.1, 4: 2.8, 6: 28.5}
+    assert p.zero_votes == (5,)
+    assert p.absent == ()
+    with pytest.raises(ParseError, match="0.0"):
+        parse_odds_page(page, d, "09", 5)
+
+
+def _refresh(text: str) -> str:
+    return f'<div class="tab4_refresh"><p class="tab4_refreshText">{text}</p></div>'
+
+
+@pytest.mark.parametrize(
+    ("page", "match"),
+    [
+        (sub(ODDS, FINAL_MARK, ""), "tab4_time が 0 個"),
+        (sub(ODDS, FINAL_MARK, FINAL_MARK + PRE_CLOSE_MARK), "両方ある"),
+        (sub(ODDS, FINAL_MARK, FINAL_MARK * 2), "tab4_time が 2 個"),
+        (sub(ODDS, FINAL_MARK, PRE_CLOSE_MARK * 2), "tab4_refreshText が 2 個"),
+        (sub(ODDS, FINAL_MARK, _refresh("オッズ更新時間")), "オッズ更新時間の表示が未知"),
+        (sub(ODDS, FINAL_MARK, _refresh("発売前")), "オッズ更新時間の表示が未知"),
+        (
+            sub(ODDS, FINAL_MARK, _refresh("オッズ更新時間 12:17 以降")),
+            "オッズ更新時間の表示が未知",
+        ),
+        (sub(ODDS, FINAL_MARK, '<p class="tab4_time">11:30現在</p>'), "tab4_time の表示が未知"),
+        (sub(ODDS, FINAL_MARK, '<p class="tab4_time">オッズ締切前</p>'), "tab4_time の表示が未知"),
+    ],
+)
+def test_odds_time_marker_errors(page, match):
+    with pytest.raises(ParseError, match=match):
+        odds(page)
 
 
 def test_beforeinfo_synthetic_values():

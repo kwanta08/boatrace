@@ -1,0 +1,17 @@
+race_id      close  decided   decision skip_reason              boat cand p_final odds  ev    kelly_f  stake placed odds_t5_rows
+202612231106 12:48 12:39:07 skip     below_min_unit           - 5 0.080 15.7 1.25 0.0043 0 None 3
+202612231605 12:54 12:45:47 skip     no_qualifying_candidate  - - - - - - 0 None 3
+202612230906 12:56 12:47:45 skip     below_min_unit           - 5 0.060 30.0 1.79 0.0068 0 None 4
+202612230206 13:00 12:51:45 bet      -                        2 - 0.149 18.0 2.69 0.0248 200 False 5
+202612230606 13:04 12:55:48 bet      -                        1 - 0.363 9.5 3.45 0.0721 100 None 6
+202612231306 13:07 12:58:48 skip     no_qualifying_candidate  - - - - - - 0 None 2
+202612231810 13:09 13:00:47 skip     below_min_unit           - 3 0.089 12.7 1.13 0.0027 0 None 6
+202612230807 13:11 13:02:45 skip     no_qualifying_candidate  - - - - - - 0 None 4
+202612231107 13:15 13:13:16 skip     no_qualifying_candidate  - - - - - - 0 None 4
+202612232110 13:17 13:15:15 skip     no_qualifying_candidate  - - - - - - 0 None 6
+202612231606 13:22 13:20:17 bet      -                        2 - 0.207 6.7 1.39 0.0169 100 None 4
+202612230907 13:24 13:22:17 bet      -                        5 - 0.168 33.7 5.65 0.0355 100 None 6
+202612232312 14:14 14:12:16 skip     no_qualifying_candidate  - - - - - - 0 None 4
+202612231812 14:20 14:18:17 bet      -                        1 - 0.815 1.4 1.14 0.0883 100 None 6
+202612232112 14:28 14:26:18 skip     no_qualifying_candidate  - - - - - - 0 None 6
+bets_log rows 15 odds_t5 rows 69 snapshots {'T-5'} decisions Counter({'skip': 10, 'bet': 5}) reasons Counter({'no_qualifying_candidate': 7, None: 5, 'below_min_unit': 3})

@@ -1,0 +1,2 @@
+final pages 1307  races with any 0.0: 87
+ticket lower bound (odds_max/0.75): min 9 p10 19 median 42 p90 118 max 456

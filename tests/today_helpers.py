@@ -18,6 +18,16 @@ from boatev.features import WIND_CODES
 from boatev.parse_b import parse_b
 from boatev.textnorm import decode_official
 
+# 締切後（確定）オッズページの時点の表示と、締切前の実ページの形（2026-12-23 に観測した
+# tab4_refresh。tab4_time は無く、改行・タブを挟んで「オッズ更新時間」と HH:MM が入る）
+FINAL_MARK = '<p class="tab4_time">締切時オッズ</p>'
+PRE_CLOSE_MARK = (
+    '<div class="tab4_refresh">\n\t<p class="tab4_refreshText">\n'
+    "\t\tオッズ更新時間\n\t\t11:30\n\t</p>\n"
+    "\t</div>"
+)
+
+
 ROOT = Path(__file__).resolve().parent.parent
 FIX_B = ROOT / "tests" / "fixtures" / "parse" / "B260115.TXT"
 D = dt.date(2026, 1, 15)
@@ -314,9 +324,8 @@ def odds_page(
         new_v = "欠場" if v is None else f"{v:.1f}"
         text = text.replace(old, f'<td class="oddsPoint ">{new_v}</td>')
     if not final:
-        text = text.replace(
-            '<p class="tab4_time">締切時オッズ</p>', '<p class="tab4_time">11:30現在</p>'
-        )
+        assert text.count(FINAL_MARK) == 1
+        text = text.replace(FINAL_MARK, PRE_CLOSE_MARK)
     return _for_race(text, date, jcd, rno).encode("utf-8")
 
 

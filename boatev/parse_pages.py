@@ -214,6 +214,30 @@ class OddsPage:
     zero_votes: tuple[int, ...] = ()
 
 
+_REFRESH_TEXT = re.compile(r"^オッズ更新時間\s+\d{1,2}:\d{2}$")
+
+
+def _odds_is_final(root: _Node) -> bool:
+    """時点の表示を読む。締切後は tab4_time、締切前は tab4_refreshText（オッズ更新時間 HH:MM）。"""
+    tabs = _find(root, "p", "tab4_time")
+    refs = _find(root, "p", "tab4_refreshText")
+    if tabs and refs:
+        raise ParseError("tab4_time と tab4_refreshText が両方ある")
+    if len(tabs) > 1:
+        raise ParseError(f"tab4_time が {len(tabs)} 個（1 個のはず）")
+    if len(refs) > 1:
+        raise ParseError(f"tab4_refreshText が {len(refs)} 個（1 個のはず）")
+    if tabs:
+        if _text(tabs[0]) != "締切時オッズ":
+            raise ParseError(f"tab4_time の表示が未知: {_text(tabs[0])!r}")
+        return True
+    if refs:
+        if not _REFRESH_TEXT.match(_text(refs[0])):
+            raise ParseError(f"オッズ更新時間の表示が未知: {_text(refs[0])!r}")
+        return False
+    raise ParseError("tab4_time が 0 個（締切時オッズか締切前のオッズ更新時間が 1 個のはず）")
+
+
 def parse_odds_page(
     page: str,
     date: dt.date,
@@ -229,10 +253,7 @@ def parse_odds_page(
     _check_title(root, "オッズ(単勝・複勝)")
     race_id = _check_race(root, date, jcd, rno)
 
-    tabs = _find(root, "p", "tab4_time")
-    if len(tabs) != 1:
-        raise ParseError(f"tab4_time が {len(tabs)} 個（1 個のはず）")
-    final = _text(tabs[0]) == "締切時オッズ"
+    final = _odds_is_final(root)
 
     nodes = list(_walk(root))
     labels = [

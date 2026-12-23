@@ -6,6 +6,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from today_helpers import FINAL_MARK, PRE_CLOSE_MARK
 
 from boatev import pageparse, parse
 from boatev.config import load_config
@@ -219,7 +220,7 @@ def test_pageparse_version_is_2(tmp_path, capsys):
 
 def test_odds_not_final_is_error(tmp_path, capsys):
     cfg = make_cfg(tmp_path)
-    place_page(cfg, "odds", D1, 3, ODDS.replace("締切時オッズ", "オッズ締切前"))
+    place_page(cfg, "odds", D1, 3, ODDS.replace(FINAL_MARK, PRE_CLOSE_MARK))
     code, out = run(cfg, capsys)
     assert code == 1
     assert "締切時オッズではない" in out

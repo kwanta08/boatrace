@@ -40,7 +40,7 @@ updated: 2026-12-24 00:25
 - [x] W4 スモークの答え合わせ — W4a ツール implementer DONE / コード評価 2/3 周（R1 MAJOR 2：回収率の分母・cp932 のリダイレクト → R2 APPROVE）。W4b（12/24 00:05〜00:15）：download（LZH 2）→ parse（results 1,008）→ odds（168/168・エラー 0・平均 3.1 秒）→ pageparse → ツール（終了 0、買い 5：的中 2・外れ 3、600 → 380 円、買いの変化率中央値 −72.6%、EV 保持 買い 1/5・候補込み 1/8）。logs/w4b-*.txt・smoke-settle-check.txt・status-after-w4b.txt（data/today なし・--status 0 行）
 
 ## 次にやること
-コミット #2・push（W3-3・W4b の結果と記録の仕上げ）。その後は完了。12/24 05:40 の初回は利用者が翌朝のログで確かめる。
+完了（コミット #1 3da7f82・#2 97eefc5、feature/boatev に push 済み）。12/24 05:40 の初回は利用者が翌朝のログ（data/today/autorun/20261224.log）と Get-ScheduledTaskInfo で確かめる。要判断 2 件（バックアップ先・ログオンの種類）は開始を止めない。
 
 ## 要判断
 - バックアップ先（data/today）：自動化していない。推奨は週 1 回の手動コピーから

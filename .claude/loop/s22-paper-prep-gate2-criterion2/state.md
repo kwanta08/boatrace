@@ -1,6 +1,6 @@
 ---
 task: s22-paper-prep-gate2-criterion2
-updated: 2026-12-23 16:10
+updated: 2026-12-23 16:20
 ---
 
 # s22-paper-prep-gate2-criterion2
@@ -35,7 +35,7 @@ updated: 2026-12-23 16:10
 - [x] W3 実データの最小確認 — 15:35 prepare 終了 0、15:36 race 20 12（若松 12R）終了 3・展示前・要求 1 件・記録なし → data/today を data/smoke/s22-20261223/today に退避、status 0 行
 - [x] W4 記録：report.md・ROADMAP（s21 決定・s11 手順 3・W6 終了コード・表 11・s22 節・ループ外・frontmatter）・vault-notes.md（session の結果は全体評価の後に）
 - [x] 全体のテスト（1,349 passed / 1 skipped）と全体差分の評価（1/3 周 APPROVE、参考 MINOR 3：書きかけの欄・文言を直した、テストの余分な行 1 つは残した）
-- [ ] コミット・push
+- [x] コミット・push（feature/boatev、90f2b43）
 
 ## 偵察の要点
 - 展示前の実ページ（s21 スモークで保存、git 外）：
@@ -46,7 +46,7 @@ updated: 2026-12-23 16:10
 - 基準 1 の記録：bets_log（candidate_boat_of・p_final・odds_at_bet・ev・rules_json・decided_at・close_time・model_sha256）＋ processed odds_win の final で集計できる（s11 の `EV_KEEP_THRESHOLD`・`summarize_day.ev_kept_share` は p_final × 確定オッズ）。候補つき見送りの final_odds は settle が書かない（s19 決定②：集計は評価のときの別タスク）
 
 ## 次にやること
-コミット・push（feature/boatev）→ state.md に結果を書く。
+完了。利用者の要判断待ち（report.md 要判断 1・2）。
 
 ## 要判断
 1. ゲート 2 基準 2 の文言（report.md の案 A・A′・B・C・D。推奨 A ＋ B の報告、次点 A ＋ C）

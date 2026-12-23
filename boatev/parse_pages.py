@@ -209,12 +209,22 @@ class OddsPage:
     final: bool
     odds: dict[int, float]  # 欠場艇を含まない
     absent: tuple[int, ...]
-    zero_votes: tuple[int, ...] = ()  # 単勝の表示が 0.0（票数 0）の艇。odds・absent には入れない
+    # 単勝の表示が 0.0（票数 0）の艇。odds・absent には入れない。
+    # accept_all_zero_votes=True のときだけ、数値のオッズが 1 艇も無い（odds == {}）ページでも入る
+    zero_votes: tuple[int, ...] = ()
 
 
 def parse_odds_page(
-    page: str, date: dt.date, jcd: str, rno: int, *, accept_zero_votes: bool = False
+    page: str,
+    date: dt.date,
+    jcd: str,
+    rno: int,
+    *,
+    accept_zero_votes: bool = False,
+    accept_all_zero_votes: bool = False,
 ) -> OddsPage:
+    if accept_all_zero_votes and not accept_zero_votes:
+        raise ValueError("accept_all_zero_votes は accept_zero_votes=True と一緒に指定する")
     root = _parse_dom(page)
     _check_title(root, "オッズ(単勝・複勝)")
     race_id = _check_race(root, date, jcd, rno)
@@ -275,7 +285,7 @@ def parse_odds_page(
             raise ParseError(f"{boat} 号艇のオッズが未知の値: {val!r}")
     if sorted(seen) != [1, 2, 3, 4, 5, 6]:
         raise ParseError(f"単勝の表の艇番が 1〜6 を 1 行ずつではない: {seen}")
-    if zero and not odds:
+    if zero and not odds and not accept_all_zero_votes:
         raise ParseError(f"単勝の数値のオッズが 1 艇も無い（0.0 の艇 {sorted(zero)}）")
     return OddsPage(race_id, final, odds, tuple(sorted(absent)), tuple(sorted(zero)))
 

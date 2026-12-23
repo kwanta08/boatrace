@@ -1187,7 +1187,13 @@ def no_log(cfg) -> bool:
 
 
 def expected_race(cfg, odds_map, prior_rows):
-    """--race と同じ入力から、公開関数を直接呼んで p・q・p*・判定を作る（比べる相手）。"""
+    """--race と同じ入力から、公開関数を直接呼んで p・q・p*・判定を作る（比べる相手）。
+
+    odds_map の値：数値は priced（買い目の候補）、0.0 は票数 0 の艇（zero）、None と無い艇は欠場。
+    p は出走艇（priced + zero）で計算し、q は priced だけで正規化する。p* は 0.0 の艇が無ければ
+    従来の predict_probs、あれば priced は predict_probs × (1 - Z)（Z = zero の艇の p の和）、
+    zero の艇は p（priced が無ければ predict_probs を呼ばない）。decide_bet の mask は priced。
+    """
     fm = model.load_fundamental(cfg.models_dir)
     bm = blend.load_blend(cfg.models_dir, fundamental=fm, verify_fundamental=True)
     view = load_prepared(cfg, D)
@@ -1202,12 +1208,23 @@ def expected_race(cfg, odds_map, prior_rows):
     )
     table = pa.Table.from_pylist(rows, schema=features.SCHEMAS["features"])
     boats = [r["boat"] for r in rows]
-    mask = [b in odds_map for b in boats]
-    odds = [odds_map.get(b, math.nan) for b in boats]
+    zero = [odds_map.get(b) == 0.0 for b in boats]
+    mask = [odds_map.get(b) is not None and not z for b, z in zip(boats, zero, strict=True)]
+    running = [m or z for m, z in zip(mask, zero, strict=True)]
+    odds = [odds_map[b] if m else math.nan for b, m in zip(boats, mask, strict=True)]
     groups = model.race_groups(np.asarray([r["race_id"] for r in rows], dtype=object))
-    p = fm.win_probs(table, mask)
+    p = fm.win_probs(table, running)
     q = blend.market_probs(odds, groups, mask)
-    ps = bm.predict_probs(p, q, groups, mask)
+    z_sum = float(sum(p[i] for i, z in enumerate(zero) if z))
+    if not any(zero):
+        ps = bm.predict_probs(p, q, groups, mask)
+    else:
+        ps = np.full(len(boats), np.nan)
+        if any(mask):
+            ps = bm.predict_probs(p, q, groups, mask) * (1.0 - z_sum)
+        for i, z in enumerate(zero):
+            if z:
+                ps[i] = p[i]
     rules = BettingRules.from_config(cfg)
     state = betslog.budget_state(prior_rows, rules, D)
     dec = betting.decide_bet(
@@ -1223,6 +1240,13 @@ def expected_race(cfg, odds_map, prior_rows):
         "fm": fm,
         "bm": bm,
         "boats": boats,
+        "mask": mask,
+        "running": running,
+        "zero": zero,
+        "z": z_sum,
+        "groups": groups,
+        "table": table,
+        "odds": odds,
         "p": p,
         "q": q,
         "ps": ps,
@@ -1555,9 +1579,9 @@ CAP_PRIOR = {
 }
 
 
-def assert_candidate_row_matches_uncapped(rw, row, exp_cfg=None):
+def assert_candidate_row_matches_uncapped(rw, row, exp_cfg=None, odds_map=FIX_ODDS):
     """上限の無い状態の decide_bet（expected_race）が選ぶ艇・値と候補の行が一致する。"""
-    exp = expected_race(exp_cfg or rw, FIX_ODDS, [])
+    exp = expected_race(exp_cfg or rw, odds_map, [])
     dec = exp["dec"]
     assert dec.should_bet
     i = exp["boats"].index(dec.boat)
@@ -1565,7 +1589,7 @@ def assert_candidate_row_matches_uncapped(rw, row, exp_cfg=None):
     assert row["candidate_boat"] == dec.boat
     assert betslog.candidate_boat_of(row) == dec.boat
     assert row["p_final"] == dec.p_star == exp["ps"][i]
-    assert row["odds_at_bet"] == dec.odds == FIX_ODDS[dec.boat]
+    assert row["odds_at_bet"] == dec.odds == odds_map[dec.boat]
     assert row["ev"] == dec.ev
     assert row["kelly_f"] == dec.kelly_f
     assert row["p_model"] == exp["p"][i]
@@ -1654,6 +1678,288 @@ def test_race_below_min_unit_candidate_mismatch_not_recorded(rw, capsys, monkeyp
     assert code == 1
     assert "判定を作れない" in out and "記録していない" in out
     assert no_log(cfg4000)
+
+
+# ---------------------------------------------------------------- 単勝 0.0（票数 0）の艇
+
+
+@pytest.fixture
+def final_spy(monkeypatch):
+    """decide_bet に渡る p*（× (1 - Z) の後）・mask と、market_probs の出力 q を残す。"""
+    got: dict = {"decide": [], "q": []}
+    orig_decide = betting.decide_bet
+    orig_q = blend.market_probs
+
+    def decide(boats, p_star, odds, **kw):
+        got["decide"].append({"p_star": list(p_star), "mask": list(kw["mask"])})
+        return orig_decide(boats, p_star, odds, **kw)
+
+    def market(odds, groups, mask=None):
+        out = orig_q(odds, groups, mask)
+        got["q"].append(out)
+        return out
+
+    monkeypatch.setattr(betting, "decide_bet", decide)
+    monkeypatch.setattr(blend, "market_probs", market)
+    return got
+
+
+def zero_odds(*zero_boats, absent=()):
+    """FIX_ODDS の zero_boats を 0.0（票数 0）、absent を欠場（None）にしたオッズ。"""
+    odds = dict(FIX_ODDS)
+    odds.update(dict.fromkeys(zero_boats, 0.0))
+    odds.update(dict.fromkeys(absent))
+    return odds
+
+
+def assert_row_matches_expected(row, exp):
+    """bets_log の行が expected_race の判定・値と一致する（買い・候補つき見送り・候補なし）。"""
+    dec = exp["dec"]
+    assert row["decision"] == ("bet" if dec.should_bet else "skip")
+    if dec.should_bet:
+        i = exp["boats"].index(dec.boat)
+        assert row["boat"] == dec.boat and row["candidate_boat"] is None
+        assert row["stake"] == dec.stake_yen
+        assert row["skip_reason"] is None
+        assert row["p_model"] == exp["p"][i] and row["q_market"] == exp["q"][i]
+        assert row["p_final"] == dec.p_star == exp["ps"][i]
+        assert row["odds_at_bet"] == dec.odds == exp["odds"][i]
+        assert row["ev"] == dec.ev and row["kelly_f"] == dec.kelly_f
+        return dec.boat
+    assert row["skip_reason"] == dec.reason and row["stake"] == 0 and row["boat"] is None
+    return None
+
+
+def test_race_zero_vote_boat_excluded_from_candidates(rw, capsys):
+    base = expected_race(rw, FIX_ODDS, [])["dec"]
+    assert base.should_bet
+    odds = zero_odds(base.boat)
+    exp = expected_race(rw, odds, [])
+    dec = exp["dec"]
+    # 買いになる艇を 0.0 にすると判定は別の艇になる（0.0 の艇は候補に入らない）
+    assert dec.should_bet and dec.boat != base.boat
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert assert_row_matches_expected(row, exp) == dec.boat
+    assert row["boat"] != base.boat
+    assert f"買い：{dec.boat} 号艇" in out
+    t5 = betslog.read_day(rw.data_dir, "odds_t5", D)
+    assert sorted(r["boat"] for r in t5 if r["race_id"] == RID) == [
+        b for b in range(1, 7) if b != base.boat
+    ]
+
+
+def test_race_zero_vote_probabilities(rw, capsys, prob_spy, final_spy):
+    zb = expected_race(rw, FIX_ODDS, [])["dec"].boat
+    odds = zero_odds(zb)
+    exp = expected_race(rw, odds, [])
+    final_spy["decide"].clear()  # expected_race の呼び出しの記録を捨てる
+    final_spy["q"].clear()
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    # 再計算（expected_race・exp の関数）が spy の記録を上書きする前に、run の値を取り出す
+    ps_run = np.array(prob_spy["ps"])
+    zi = exp["boats"].index(zb)
+    zero = np.asarray(exp["zero"])
+    priced = ~zero
+    # A3：p は出走艇（0.0 の艇を含む）で計算。priced だけで計算した p とは違う
+    assert prob_spy["mask"] == [True] * 6
+    p = prob_spy["p"]
+    assert np.all(np.isfinite(p)) and p.sum() == pytest.approx(1.0)
+    assert np.array_equal(p, exp["p"])
+    p_priced_only = exp["fm"].win_probs(exp["table"], exp["mask"])
+    assert not np.allclose(p[priced], p_priced_only[priced])
+    # A4：q は priced だけで正規化、0.0 の艇は NaN
+    q = prob_spy["q"]
+    assert math.isnan(q[zi])
+    assert np.array_equal(
+        q[priced], blend.market_probs(exp["odds"], exp["groups"], exp["mask"])[priced]
+    )
+    assert q[priced].sum() == pytest.approx(1.0)
+    assert np.isnan(final_spy["q"][0][zi])
+    # A4：最終の p*（decide_bet に渡る値）。0.0 の艇は p、priced は predict_probs × (1 - Z)
+    assert len(final_spy["decide"]) == 1
+    fin = np.asarray(final_spy["decide"][0]["p_star"], dtype=float)
+    assert final_spy["decide"][0]["mask"] == [bool(x) for x in priced]
+    z = float(p[zero].sum())
+    assert fin[zi] == p[zi]
+    want = exp["bm"].predict_probs(p, q, exp["groups"], exp["mask"]) * (1.0 - z)
+    assert np.array_equal(fin[priced], want[priced])
+    assert fin.sum() == pytest.approx(1.0)
+    assert fin[priced].sum() == pytest.approx(1.0 - z) == pytest.approx(p[priced].sum())
+    # prob_spy の ps は掛ける前の predict_probs の出力：0.0 の艇は NaN、priced の和は 1
+    assert np.isnan(ps_run[zero]).all()
+    assert ps_run[priced].sum() == pytest.approx(1.0)
+    # 表：q と EV は「-」、オッズの欄は 0.0、注記と 1 行の説明
+    tokens = next(line for line in out.splitlines() if line.startswith(f"  {zb} ")).split()
+    assert tokens[-7] == f"{p[zi]:.3f}"
+    assert tokens[-6:] == ["-", f"{fin[zi]:.3f}", "0.0", "-", "票数", "0・候補外"]
+    assert f"単勝 0.0（票数 0）の {zb} 号艇は買い目の候補から外した" in out
+    # A5：odds_t5 に 0.0 の艇の行は作らない
+    t5 = betslog.read_day(rw.data_dir, "odds_t5", D)
+    assert sorted(r["boat"] for r in t5) == [b for b in range(1, 7) if b != zb]
+
+
+def test_race_multiple_zero_vote_boats(rw, capsys, prob_spy, final_spy):
+    odds = zero_odds(1, 2, 3)
+    exp = expected_race(rw, odds, [])
+    final_spy["decide"].clear()  # expected_race の呼び出しの記録を捨てる
+    final_spy["q"].clear()
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    zero = np.asarray(exp["zero"])
+    assert zero.tolist() == [True, True, True, False, False, False]
+    p = prob_spy["p"]
+    assert p.sum() == pytest.approx(1.0)
+    z = float(p[zero].sum())
+    assert z == pytest.approx(exp["z"])
+    fin = np.asarray(final_spy["decide"][0]["p_star"], dtype=float)
+    assert np.array_equal(fin[zero], p[zero])
+    assert np.array_equal(fin[~zero], (prob_spy["ps"] * (1.0 - z))[~zero])
+    assert fin.sum() == pytest.approx(1.0)
+    # priced の p* の和は priced の p の和（1 - Z）を超えない（0.0 の艇の勝率は配り直されない）
+    assert fin[~zero].sum() <= p[~zero].sum() + 1e-12
+    assert final_spy["decide"][0]["mask"] == [False, False, False, True, True, True]
+    row = log_rows(rw)[RID]
+    boat = assert_row_matches_expected(row, exp)
+    assert boat is None or boat in (4, 5, 6)
+    assert row["candidate_boat"] in (None, 4, 5, 6)
+    assert "単勝 0.0（票数 0）の 1・2・3 号艇は買い目の候補から外した" in out
+    t5 = betslog.read_day(rw.data_dir, "odds_t5", D)
+    assert sorted(r["boat"] for r in t5) == [4, 5, 6]
+
+
+def test_race_multiple_zero_vote_boats_nonuniform_p(rw, capsys, prob_spy, final_spy):
+    # 艇ごとに p が違うモデル（添字の取り違えや Z の数え違いが一様な p では見えない）
+    _save_signal_models(rw.models_dir, list(model.MODEL_FEATURES), "nat_win", 3.0, 6.5)
+    odds = zero_odds(1, 4)
+    exp = expected_race(rw, odds, [])
+    final_spy["decide"].clear()
+    final_spy["q"].clear()
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    zero = np.asarray(exp["zero"])
+    assert zero.tolist() == [True, False, False, True, False, False]
+    p = prob_spy["p"]
+    assert np.array_equal(p, exp["p"])
+    assert np.ptp(p) > 0.01
+    assert len(set(np.round(p[zero], 6))) == 2  # 0.0 の艇どうしで p が違う（低い艇と高い艇）
+    z = float(p[zero].sum())
+    assert z == pytest.approx(exp["z"])
+    fin = np.asarray(final_spy["decide"][0]["p_star"], dtype=float)
+    for i in np.flatnonzero(zero):
+        assert fin[i] == p[i]
+    q = prob_spy["q"]
+    want = exp["bm"].predict_probs(p, q, exp["groups"], exp["mask"]) * (1.0 - z)
+    assert np.array_equal(fin[~zero], want[~zero])
+    assert fin.sum() == pytest.approx(1.0)
+    assert fin[~zero].sum() == pytest.approx(1.0 - z)
+    boat = assert_row_matches_expected(log_rows(rw)[RID], exp)
+    assert boat is None or boat in (2, 3, 5, 6)
+
+
+def test_race_zero_vote_and_absent(rw, capsys, prob_spy, final_spy):
+    odds = zero_odds(5, absent=(4,))
+    exp = expected_race(rw, odds, [])
+    final_spy["decide"].clear()  # expected_race の呼び出しの記録を捨てる
+    final_spy["q"].clear()
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    assert prob_spy["mask"] == [True, True, True, False, True, True]
+    p, q = prob_spy["p"], prob_spy["q"]
+    assert math.isnan(p[3]) and math.isnan(q[3])
+    assert math.isfinite(p[4]) and math.isnan(q[4])
+    fin = final_spy["decide"][0]["p_star"]
+    assert fin[3] is None  # 欠場艇の p* は NaN
+    assert fin[4] == p[4]
+    assert final_spy["decide"][0]["mask"] == [True, True, True, False, False, True]
+    line4 = next(line for line in out.splitlines() if line.startswith("  4 "))
+    assert "欠場" in line4 and "票数" not in line4
+    line5 = next(line for line in out.splitlines() if line.startswith("  5 "))
+    assert "票数 0・候補外" in line5
+    assert assert_row_matches_expected(log_rows(rw)[RID], exp) not in (4, 5)
+    t5 = betslog.read_day(rw.data_dir, "odds_t5", D)
+    assert sorted(r["boat"] for r in t5) == [1, 2, 3, 6]
+
+
+NULL_COLS = ("boat", "candidate_boat", "p_model", "p_final", "q_market", "odds_at_bet", "ev")
+
+
+@pytest.mark.parametrize(
+    ("odds", "other"),
+    [
+        (dict.fromkeys(range(1, 7), 0.0), False),
+        ({1: 0.0, 2: 0.0, 3: None, 4: 0.0, 5: None, 6: 0.0}, True),
+    ],
+    ids=["all_zero", "zero_and_absent"],
+)
+def test_race_all_zero_votes_records_skip(rw, capsys, prob_spy, final_spy, odds, other):
+    other_rows = [
+        {
+            "race_id": "202601152001",
+            "boat": b,
+            "snapshot": "T-5",
+            "odds": 1.5 + b,
+            "fetched_at": now_at(D, 10, 42),
+        }
+        for b in range(1, 7)
+    ]
+    if other:
+        betslog.write_day(rw.data_dir, "odds_t5", D, other_rows)
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["decision"] == "skip" and row["skip_reason"] == betting.SKIP_NO_VALID_RUNNERS
+    assert row["stake"] == 0
+    for c in (*NULL_COLS, "kelly_f"):
+        assert row[c] is None, c
+    # odds_t5 にそのレースの行は無い（別レースの行は残る。無ければ 0 行のファイル）
+    assert betslog.day_path(rw.data_dir, "odds_t5", D).is_file()
+    t5 = betslog.read_day(rw.data_dir, "odds_t5", D)
+    assert t5 == (other_rows if other else [])
+    # predict_probs は呼ばない。q は全艇 NaN、0.0 の艇の p* は p
+    assert "ps" not in prob_spy and "q" not in prob_spy
+    assert np.all(np.isnan(final_spy["q"][0]))
+    p = prob_spy["p"]
+    running = [v is not None for v in (odds.get(b) for b in range(1, 7))]
+    assert prob_spy["mask"] == running
+    fin = final_spy["decide"][0]["p_star"]
+    assert final_spy["decide"][0]["mask"] == [False] * 6
+    for i, r in enumerate(running):
+        if r:
+            assert fin[i] == p[i]
+        else:
+            assert fin[i] is None
+    assert p[running].sum() == pytest.approx(1.0)
+    assert "見送り（no_valid_runners）" in out
+    assert "--record" not in out and "買い：" not in out
+    assert "票数 0・候補外" in out
+
+
+@pytest.mark.parametrize("reason", sorted(CAP_PRIOR))
+def test_race_all_zero_votes_under_cap_keeps_nulls(rw, capsys, reason):
+    write_log(rw, CAP_PRIOR[reason]())
+    code, out, _ = run_race(rw, capsys, odds=dict.fromkeys(range(1, 7), 0.0))
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["decision"] == "skip" and row["skip_reason"] == reason
+    for c in (*NULL_COLS, "kelly_f"):
+        assert row[c] is None, c
+    assert betslog.candidate_boat_of(row) is None
+
+
+@pytest.mark.parametrize("reason", sorted(CAP_PRIOR))
+def test_race_cap_with_zero_vote_boat_records_priced_candidate(rw, capsys, reason):
+    zb = expected_race(rw, FIX_ODDS, [])["dec"].boat
+    odds = zero_odds(zb)
+    write_log(rw, CAP_PRIOR[reason]())
+    code, out, _ = run_race(rw, capsys, odds=odds)
+    assert code == 0, out
+    row = log_rows(rw)[RID]
+    assert row["skip_reason"] == reason
+    dec = assert_candidate_row_matches_uncapped(rw, row, odds_map=odds)
+    assert dec.boat != zb and row["candidate_boat"] != zb
 
 
 def test_race_rejects_non_exec_role(rw, capsys):
@@ -1792,19 +2098,20 @@ def _bad_odds(url, kind, n):
     return None
 
 
-def _zero_odds(url, kind, n):
+def _sub_one_odds(url, kind, n):
+    """0.0 以外の 1.0 未満の表示（0.5）。0.0（票数 0）と違い読めない。"""
     if kind == "odds":
         from today_helpers import odds_page
 
         body = odds_page().replace(
-            b'<td class="oddsPoint ">2.5</td>', b'<td class="oddsPoint ">0.0</td>'
+            b'<td class="oddsPoint ">2.5</td>', b'<td class="oddsPoint ">0.5</td>'
         )
         return FakeResponse(url, content=body)
     return None
 
 
 @pytest.mark.parametrize(
-    ("handler", "n_calls"), [(_bad_beforeinfo, 1), (_bad_odds, 2), (_zero_odds, 2)]
+    ("handler", "n_calls"), [(_bad_beforeinfo, 1), (_bad_odds, 2), (_sub_one_odds, 2)]
 )
 def test_race_parse_error(rw, capsys, lock_spy, handler, n_calls):
     clock = FakeClock()

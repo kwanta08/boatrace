@@ -1105,11 +1105,21 @@ def _print_race_table(
     q: np.ndarray,
     ps: np.ndarray,
     odds: list[float],
+    *,
+    zero: list[bool] | None = None,
 ) -> None:
+    """p・q・p*・オッズ・EV の表。mask は数値のオッズのある艇、zero は単勝 0.0（票数 0）の艇。"""
     names = {e["boat"]: e.get("name") or "" for e in race_entries}
+    zero = zero if zero is not None else [False] * len(boats)
     print(f"{label}")
     print("  艇  選手            p      q      p*     オッズ  EV")
     for i, b in enumerate(boats):
+        if zero[i]:
+            print(
+                f"  {b}   {names.get(b, ''):<12}  {_fmt_num(p[i], 3)}  {_fmt_num(None, 3)}  "
+                f"{_fmt_num(ps[i], 3)}  {'0.0':>6}  {_fmt_num(None, 2)}  票数 0・候補外"
+            )
+            continue
         if not mask[i]:
             print(f"  {b}   {names.get(b, ''):<12}  欠場")
             continue
@@ -1118,6 +1128,10 @@ def _print_race_table(
             f"  {b}   {names.get(b, ''):<12}  {_fmt_num(p[i], 3)}  {_fmt_num(q[i], 3)}  "
             f"{_fmt_num(ps[i], 3)}  {_fmt_num(odds[i], 1):>6}  {_fmt_num(ev, 2)}"
         )
+    zero_boats = [b for i, b in enumerate(boats) if zero[i]]
+    if zero_boats:
+        names_text = "・".join(str(b) for b in zero_boats)
+        print(f"単勝 0.0（票数 0）の {names_text} 号艇は買い目の候補から外した")
 
 
 def run_race(
@@ -1140,8 +1154,13 @@ def run_race(
        （ここまで失敗はすべて取得前）
     3. page ロック（取れなければ終了 1）の中で、ロックを取った直後に page_interval_sec 待ち、
        `Fetcher.get_page` で直前情報 → オッズを 1 回ずつ取得・検査・保存・パース
-       （HTTP 200 以外・title 違い・パースエラー・締切時オッズは終了 1、記録しない）
-    4. `features.build_day`（凍結した履歴）→ mask（オッズのある艇）→ p・q・p* →
+       （HTTP 200 以外・title 違い・パースエラー・締切時オッズは終了 1、記録しない。単勝 0.0 の艇
+       と全艇 0.0 のページは読める。0.0 以外の 1.0 未満の表示は読めない）
+    4. `features.build_day`（凍結した履歴）→ priced（数値のオッズのある艇。買い目の候補）・
+       zero（単勝 0.0 = 票数 0 の艇。候補外）・欠場艇に分ける。p は出走艇（priced + zero）で
+       softmax、q は priced だけで正規化（zero・欠場は NaN）、p* は priced が spec の式 × (1 − Z)
+       （Z = zero の艇の p の和）、zero の艇は p のまま。priced が無ければ全艇 0.0 で
+       `no_valid_runners` の見送り →
        bets_log のロックの中で `budget_state` → `decide_bet` → `apply_bet` → odds_t5・bets_log に
        書く（`betslog.write_day`）→ 表と判定・予算の行を表示
     5. 要求を 1 件でも出していれば、成功・失敗のどちらでも最後の応答から page_interval_sec 待って
@@ -1316,7 +1335,14 @@ def _race_locked(
                 if kind == "beforeinfo":
                     parsed[kind] = parse_pages.parse_beforeinfo_page(text, date, jcd, rno)
                 else:
-                    parsed[kind] = parse_pages.parse_odds_page(text, date, jcd, rno)
+                    parsed[kind] = parse_pages.parse_odds_page(
+                        text,
+                        date,
+                        jcd,
+                        rno,
+                        accept_zero_votes=True,
+                        accept_all_zero_votes=True,
+                    )
             except ParseError as e:
                 print(
                     f"{label} の{_KIND_TEXT[kind]}ページを読めない: {e}"
@@ -1388,16 +1414,32 @@ def _decide_and_record(
         return EXIT_ERRORS
     rows = [r for r in rows if r["race_id"] == rid]
     boats = [int(r["boat"]) for r in rows]
-    # オッズのある艇だけが対象（欠場艇は p・q・p* とも NaN、買い目にならない）
-    mask = [b in op.odds for b in boats]
+    # 艇は 3 区分：priced（数値のオッズがある艇。買い目の候補）・zero（単勝 0.0 = 票数 0 の艇。
+    # 出走しているので p の分母に入るが、q・EV は無く候補にならない）・欠場艇（p・q・p* とも NaN）。
+    # mask は priced（decide_bet・_skip_candidate に渡す。zero の艇は候補外）、running は出走艇
+    priced = [b in op.odds for b in boats]
+    zero = [b in op.zero_votes for b in boats]
+    running = [a or z for a, z in zip(priced, zero, strict=True)]
+    mask = priced
     odds = [op.odds.get(b, math.nan) for b in boats]
     try:
         schema = features.SCHEMAS["features"]
         table = pa.Table.from_pylist([{c: r.get(c) for c in schema.names} for r in rows], schema)
         groups = model.race_groups(np.asarray([r["race_id"] for r in rows], dtype=object))
-        p = fm.win_probs(table, mask)
-        q = blend.market_probs(odds, groups, mask)
-        ps = bm.predict_probs(p, q, groups, mask)
+        p = fm.win_probs(table, running)
+        q = blend.market_probs(odds, groups, priced)
+        if not any(zero):
+            ps = bm.predict_probs(p, q, groups, priced)
+        else:
+            # 0.0 の艇の p* は p のまま。数値のある艇は、その中の配分を spec の式で決め、
+            # 0.0 の艇の p の合計 Z を除いた (1 - Z) 倍にする（出走艇の p* の和は 1）
+            z_sum = float(sum(p[i] for i, z in enumerate(zero) if z))
+            ps = np.full(len(boats), np.nan)
+            if any(priced):
+                ps = bm.predict_probs(p, q, groups, priced) * (1.0 - z_sum)
+            for i, z in enumerate(zero):
+                if z:
+                    ps[i] = p[i]
     except (model.FundamentalModelError, ValueError, pa.ArrowException) as e:
         print(f"勝率を計算できない: {e}（記録していない）")
         return EXIT_ERRORS
@@ -1466,7 +1508,15 @@ def _decide_and_record(
 
     # ここからは記録の後
     _print_race_table(
-        f"{label}（締切 {_fmt_time(close_time)}）", race_entries, boats, mask, p, q, ps, odds
+        f"{label}（締切 {_fmt_time(close_time)}）",
+        race_entries,
+        boats,
+        mask,
+        p,
+        q,
+        ps,
+        odds,
+        zero=zero,
     )
     if decision.should_bet:
         print(

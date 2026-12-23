@@ -377,6 +377,21 @@ def test_odds_all_zero_is_error():
     assert p.odds == {} and p.zero_votes == () and len(p.absent) == 6
 
 
+def test_odds_all_zero_accepted_when_allowed():
+    page = _odds_with(b1="0.0", b2="0.0", b3="0.0", b4="0.0", b5="0.0", b6="0.0")
+    p = parse_odds_page(page, DATE, "04", 3, accept_zero_votes=True, accept_all_zero_votes=True)
+    assert p.odds == {} and p.zero_votes == (1, 2, 3, 4, 5, 6) and p.absent == ()
+    page = _odds_with(b1="0.0", b2="欠場", b3="欠場", b4="0.0", b5="欠場", b6="欠場")
+    p = parse_odds_page(page, DATE, "04", 3, accept_zero_votes=True, accept_all_zero_votes=True)
+    assert p.odds == {} and p.zero_votes == (1, 4) and p.absent == (2, 3, 5, 6)
+
+
+def test_odds_all_zero_flag_requires_accept_zero_votes():
+    page = _odds_with(b1="0.0", b2="0.0", b3="0.0", b4="0.0", b5="0.0", b6="0.0")
+    with pytest.raises(ValueError, match="accept_zero_votes"):
+        parse_odds_page(page, DATE, "04", 3, accept_all_zero_votes=True)
+
+
 def test_beforeinfo_wind_image_blank():
     blank = sub(
         sub(BEFORE, ">3m<", "><"),

@@ -18,6 +18,7 @@ NAMES = [
     "backtest",
     "today",
     "precheck",
+    "autorun",
 ]
 
 
@@ -45,6 +46,7 @@ IMPLEMENTED = (
     "train",
     "backtest",
     "today",
+    "autorun",
 )
 
 

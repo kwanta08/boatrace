@@ -1,0 +1,1110 @@
+"""autorun（当日運用の自動化）のテスト。
+
+偽の runner（呼ばれた CLI 引数と偽の時刻を記録し、決めた終了コードを返し、時計を進める）と
+偽の時計だけで動かす。ネットワーク・本物の子プロセスは使わない。bets_log・processed の races は
+本物のファイルを置く（合成データ）。
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import json
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from today_helpers import D, log_row, make_cfg, now_at, place_tables, write_log
+
+from boatev import autorun, betslog, cli, fetch, parse, today
+from boatev.autorun import ChildResult
+from boatev.config import load_config
+
+Y = D - dt.timedelta(days=1)
+CONFIG = Path("C:/boatev-test/config.yaml")
+CFG_ARGS = ["--config", str(CONFIG)]
+
+
+# ---------------------------------------------------------------- 偽の時計・runner
+
+
+class FakeNow:
+    """偽の時計。sleep は時計を進めるだけ（on_sleep で STOP を置くなどの副作用を足せる）。"""
+
+    def __init__(self, start: dt.datetime) -> None:
+        self.t = start
+        self.sleeps: list[float] = []
+        self.on_sleep: Callable[[], None] | None = None
+
+    def now(self) -> dt.datetime:
+        return self.t
+
+    def sleep(self, sec: float) -> None:
+        assert sec >= 0
+        self.sleeps.append(sec)
+        self.t += dt.timedelta(seconds=sec)
+        if self.on_sleep is not None:
+            self.on_sleep()
+
+
+@dataclasses.dataclass
+class Call:
+    argv: list[str]
+    start: dt.datetime
+    end: dt.datetime
+    timeout: float
+
+    @property
+    def cmd(self) -> str:
+        """`--config <path>` を除いた引数（例 `today --race 04 1`）。"""
+        assert self.argv[-2] == "--config"
+        return " ".join(self.argv[:-2])
+
+    @property
+    def is_race(self) -> bool:
+        return self.argv[:2] == ["today", "--race"]
+
+
+Script = Callable[[Call], "int | None | tuple[int | None, float]"]
+
+
+class FakeRunner:
+    """script(call) は終了コード（None はタイムアウト）か (コード, 所要秒) を返す既定 0・10 秒"""
+
+    def __init__(self, clock: FakeNow, script: Script | None = None, duration: float = 10) -> None:
+        self.clock = clock
+        self.script = script
+        self.duration = duration
+        self.calls: list[Call] = []
+        self.overlaps = 0
+        self._busy = False
+
+    def __call__(self, argv: list[str], timeout: float) -> ChildResult:
+        if self._busy:
+            self.overlaps += 1
+        self._busy = True
+        try:
+            call = Call(list(argv), self.clock.t, self.clock.t, timeout)
+            self.calls.append(call)
+            out = 0 if self.script is None else self.script(call)
+            code, dur = out if isinstance(out, tuple) else (out, self.duration)
+            self.clock.t += dt.timedelta(seconds=dur)
+            call.end = self.clock.t
+            return ChildResult(code, f"出力 {call.cmd}\n展示前" if code else f"出力 {call.cmd}")
+        finally:
+            self._busy = False
+
+    def cmds(self) -> list[str]:
+        return [c.cmd for c in self.calls]
+
+    def races(self) -> list[Call]:
+        return [c for c in self.calls if c.is_race]
+
+
+# ---------------------------------------------------------------- 場面の組み立て
+
+
+def hm(h: int, m: int = 0) -> dt.time:
+    return dt.time(h, m)
+
+
+def place_races(cfg, races: list[tuple[str, int, dt.time | None]], date: dt.date = D) -> None:
+    rows = [
+        {
+            "race_id": betslog.race_id_of(date, jcd, rno),
+            "date": date,
+            "jcd": jcd,
+            "rno": rno,
+            "close_time": ct,
+        }
+        for jcd, rno, ct in races
+    ]
+    place_tables(cfg, date, {"races": rows, "entries": [], "results": [], "payouts": []})
+
+
+def place_prepared(cfg, date: dt.date = D) -> None:
+    p = today.prepared_json_path(cfg.data_dir, date)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("{}", encoding="utf-8")
+
+
+class World:
+    def __init__(
+        self,
+        tmp_path: Path,
+        *,
+        races: list[tuple[str, int, dt.time | None]] | None = None,
+        start: tuple[int, int] = (5, 40),
+        prepared: bool = True,
+        script: Script | None = None,
+        duration: float = 10,
+    ) -> None:
+        self.cfg = make_cfg(tmp_path)
+        if races is not None:
+            place_races(self.cfg, races)
+        if prepared:
+            place_prepared(self.cfg)
+        self.clock = FakeNow(now_at(D, *start))
+        self.runner = FakeRunner(self.clock, script, duration)
+
+    def run_day(self) -> int:
+        return autorun.run_day(
+            self.cfg, CONFIG, runner=self.runner, now=self.clock.now, sleep=self.clock.sleep
+        )
+
+    def run_autorun(self) -> int:
+        return autorun.run_autorun(
+            self.cfg, CONFIG, runner=self.runner, now=self.clock.now, sleep=self.clock.sleep
+        )
+
+    @property
+    def log_text(self) -> str:
+        return autorun.log_path(self.cfg.data_dir, D).read_text(encoding="utf-8")
+
+    def anomaly_lines(self) -> list[str]:
+        return [ln for ln in self.log_text.splitlines() if ln.startswith("[異常]")]
+
+    def jsonl(self) -> list[dict]:
+        text = autorun.jsonl_path(self.cfg.data_dir, D).read_text(encoding="utf-8")
+        return [json.loads(ln) for ln in text.splitlines()]
+
+
+def at(h: int, m: int = 0, s: int = 0) -> dt.datetime:
+    return now_at(D, h, m) + dt.timedelta(seconds=s)
+
+
+def code_for(mapping: dict[str, list]) -> Script:
+    """cmd ごとに終了コードを順に返す。mapping に無い cmd と使い切った後は 0。"""
+    state = {k: list(v) for k, v in mapping.items()}
+
+    def script(call: Call):
+        q = state.get(call.cmd)
+        return q.pop(0) if q else 0
+
+    return script
+
+
+# ---------------------------------------------------------------- 子の引数
+
+
+def test_child_args_forms() -> None:
+    c = CONFIG
+    assert autorun.child_args("settle", c) == ["today", "--settle", *CFG_ARGS]
+    assert autorun.child_args("settle", c, date=Y) == [
+        "today",
+        "--settle",
+        "--date",
+        "2026-01-14",
+        *CFG_ARGS,
+    ]
+    assert autorun.child_args("odds", c, date=Y) == [
+        "odds",
+        "--from",
+        "2026-01-14",
+        "--to",
+        "2026-01-14",
+        *CFG_ARGS,
+    ]
+    assert autorun.child_args("pageparse", c, date=Y)[0] == "pageparse"
+    assert autorun.child_args("prepare", c) == ["today", "--prepare", *CFG_ARGS]
+    assert autorun.child_args("race", c, jcd="01", rno=1) == [
+        "today",
+        "--race",
+        "01",
+        "1",
+        *CFG_ARGS,
+    ]
+    assert autorun.child_args("status", c) == ["today", "--status", *CFG_ARGS]
+    with pytest.raises(ValueError):
+        autorun.child_args("odds", c)
+    with pytest.raises(ValueError):
+        autorun.child_args("nope", c)
+
+
+# ---------------------------------------------------------------- A1 朝の段取り
+
+
+def test_morning_order_with_yesterday_rows(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    assert w.run_day() == 0
+    assert w.runner.cmds() == [
+        "today --settle",
+        f"odds --from {Y} --to {Y}",
+        f"pageparse --from {Y} --to {Y}",
+        f"today --settle --date {Y}",
+        "today --prepare",
+        "today --race 04 1",
+        "today --status",
+    ]
+    # 子は 1 本ずつ（前の終了の後に次を始める）
+    for a, b in zip(w.runner.calls, w.runner.calls[1:], strict=False):
+        assert b.start >= a.end
+
+
+def test_morning_skips_final_odds_without_yesterday_rows(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    assert w.run_day() == 0
+    assert w.runner.cmds() == [
+        "today --settle",
+        "today --prepare",
+        "today --race 04 1",
+        "today --status",
+    ]
+
+
+def test_settle_failure_retried_before_prepare(tmp_path: Path) -> None:
+    script = code_for({"today --settle": [1], f"today --settle --date {Y}": [1, 0]})
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False, script=script)
+    assert w.run_day() == 0  # 再試行で精算できたので異常なし
+    cmds = w.runner.cmds()
+    assert cmds[:4] == [
+        "today --settle",
+        f"today --settle --date {Y}",
+        f"today --settle --date {Y}",
+        "today --prepare",
+    ]
+    for a, b in zip(w.runner.calls[:2], w.runner.calls[1:3], strict=True):
+        assert b.start - a.end >= dt.timedelta(minutes=10)
+    assert w.anomaly_lines() == []
+
+
+def test_settle_failure_gives_up_after_4_attempts(tmp_path: Path) -> None:
+    script = code_for({"today --settle": [1], f"today --settle --date {Y}": [1, 1, 1, 1, 1]})
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False, script=script)
+    assert w.run_day() == 1
+    cmds = w.runner.cmds()
+    assert sum(c.startswith("today --settle") for c in cmds) == autorun.SETTLE_MAX_ATTEMPTS == 4
+    assert "today --prepare" in cmds  # それでも進む
+    assert len(w.anomaly_lines()) == 1
+    assert "精算" in w.anomaly_lines()[0]
+
+
+def test_prepare_retried_every_10_min_at_most_12(tmp_path: Path) -> None:
+    w = World(
+        tmp_path,
+        races=[("04", 1, hm(12))],
+        prepared=False,
+        script=code_for({"today --prepare": [1, 1]}),
+    )
+    assert w.run_day() == 0  # 3 回目で成功
+    prep = [c for c in w.runner.calls if c.cmd == "today --prepare"]
+    assert len(prep) == 3
+    for a, b in zip(prep, prep[1:], strict=False):
+        assert b.start - a.end >= autorun.PREPARE_RETRY_GAP
+
+    w2 = World(
+        tmp_path / "b",
+        races=[("04", 1, hm(12))],
+        prepared=False,
+        script=code_for({"today --prepare": [1] * 20}),
+    )
+    w2.run_day()
+    assert w2.runner.cmds().count("today --prepare") == autorun.PREPARE_MAX_ATTEMPTS == 12
+
+
+def test_prepare_gave_up_runs_no_race(tmp_path: Path) -> None:
+    w = World(
+        tmp_path,
+        races=[("04", 1, hm(20))],
+        prepared=False,
+        script=code_for({"today --prepare": [1] * 20}),
+    )
+    assert w.run_day() == 1
+    assert w.runner.races() == []
+    assert w.runner.cmds()[-1] == "today --status"
+    assert any("prepare" in ln for ln in w.anomaly_lines())
+
+
+def test_morning_timeout_treated_as_failure(tmp_path: Path) -> None:
+    # settle・odds・prepare のタイムアウトと想定外の終了コードはいずれも失敗扱い
+    script = code_for(
+        {
+            "today --settle": [None],
+            f"odds --from {Y} --to {Y}": [None],
+            f"today --settle --date {Y}": [7, 0],
+            "today --prepare": [None, 0],
+        }
+    )
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False, script=script)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    assert w.run_day() == 1  # odds の失敗が異常として残る
+    cmds = w.runner.cmds()
+    assert cmds.count(f"today --settle --date {Y}") == 2  # 7 → 再試行 → 0
+    assert f"pageparse --from {Y} --to {Y}" in cmds  # odds が落ちても次へ
+    assert cmds.count("today --prepare") == 2
+    assert "today --race 04 1" in cmds
+    assert len(w.anomaly_lines()) == 1
+    assert "odds" in w.anomaly_lines()[0]
+    assert any(c.timeout == autorun.CHILD_TIMEOUT_SEC["odds"] for c in w.runner.calls)
+
+
+# ---------------------------------------------------------------- A2 時刻の規則
+
+
+def test_first_attempt_at_close_minus_7(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))])
+    assert w.run_day() == 0
+    (call,) = w.runner.races()
+    assert call.start == at(9, 53)
+    assert call.argv == ["today", "--race", "04", "1", *CFG_ARGS]
+    assert call.timeout == autorun.CHILD_TIMEOUT_SEC["race"] == 300
+    assert max(w.clock.sleeps) <= autorun.STOP_POLL_SEC
+
+
+def test_not_exhibited_retried_until_close_minus_3(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))], script=lambda c: 3 if c.is_race else 0)
+    assert w.run_day() == 1  # 展示前のままは異常
+    starts = [c.start for c in w.runner.races()]
+    assert starts == [at(9, 53), at(9, 54), at(9, 55), at(9, 56), at(9, 57)]
+    assert any("展示前" in ln for ln in w.anomaly_lines())
+
+
+def test_not_exhibited_then_recorded(tmp_path: Path) -> None:
+    w = World(
+        tmp_path, races=[("04", 1, hm(10))], script=code_for({"today --race 04 1": [3, 3, 0]})
+    )
+    assert w.run_day() == 0
+    assert [c.start for c in w.runner.races()] == [at(9, 53), at(9, 54), at(9, 55)]
+
+
+@pytest.mark.parametrize(("codes", "n_calls", "exit_code"), [([1, 0], 2, 0), ([1, 1, 0], 2, 1)])
+def test_error_retried_once(tmp_path: Path, codes, n_calls, exit_code) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))], script=code_for({"today --race 04 1": codes}))
+    assert w.run_day() == exit_code
+    starts = [c.start for c in w.runner.races()]
+    assert starts == [at(9, 53), at(9, 54)][:n_calls]
+
+
+def test_timeout_counts_as_error(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))], script=lambda c: (None, 5) if c.is_race else 0)
+    assert w.run_day() == 1
+    assert len(w.runner.races()) == autorun.MAX_ERROR_ATTEMPTS == 2
+    assert any("失敗" in ln and "タイムアウト" in ln for ln in w.anomaly_lines())
+
+
+def test_races_processed_in_close_order(tmp_path: Path) -> None:
+    races = [("20", 2, hm(11, 30)), ("04", 1, hm(10, 0)), ("20", 1, hm(10, 40)), ("04", 2, hm(14))]
+    w = World(tmp_path, races=races)
+    assert w.run_day() == 0
+    assert [c.cmd for c in w.runner.races()] == [
+        "today --race 04 1",
+        "today --race 20 1",
+        "today --race 20 2",
+        "today --race 04 2",
+    ]
+
+
+# ---------------------------------------------------------------- A3 二重記録の防止
+
+
+def test_skips_race_already_in_bets_log(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10)), ("04", 2, hm(10, 30))])
+    write_log(w.cfg, [log_row(D, "04", 1)])
+    assert w.run_day() == 0
+    assert [c.cmd for c in w.runner.races()] == ["today --race 04 2"]
+    assert "記録済み 1" in w.log_text
+
+
+def test_row_appearing_after_not_exhibited_stops_retry(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))])
+
+    def script(call: Call):
+        if call.is_race:  # 手動の --race が間に記録した
+            write_log(w.cfg, [log_row(D, "04", 1)])
+            return 3
+        return 0
+
+    w.runner.script = script
+    assert w.run_day() == 0
+    assert len(w.runner.races()) == 1
+    assert "記録済み" in w.log_text
+
+
+def test_unreadable_bets_log_race_not_attempted(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10)), ("04", 2, hm(11))])
+    path = betslog.day_path(w.cfg.data_dir, betslog.TABLE_BETS_LOG, D)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not a parquet file")
+    assert w.run_day() == 1
+    assert w.runner.races() == []
+    assert len(w.anomaly_lines()) == 3  # 起動時の 1 行と各レースの 1 行
+    assert all("bets_log が読めない" in ln for ln in w.anomaly_lines())
+
+
+# ---------------------------------------------------------------- A4 並列禁止・HTTP なし・上限
+
+
+def test_children_run_one_at_a_time(tmp_path: Path) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(10, 1)), ("20", 1, hm(10, 2))]
+    w = World(tmp_path, races=races, prepared=False, script=lambda c: 3 if c.is_race else 0)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    w.run_day()
+    assert len(w.runner.calls) > 10
+    assert w.runner.overlaps == 0  # 呼び出し中に別の呼び出しが入っていない
+    for a, b in zip(w.runner.calls, w.runner.calls[1:], strict=False):
+        assert b.start >= a.end
+
+
+def test_autorun_makes_no_http_request(tmp_path: Path, monkeypatch) -> None:
+    import requests.sessions
+
+    def boom(*a, **k):
+        raise AssertionError("autorun が HTTP を出した")
+
+    monkeypatch.setattr(requests.sessions.Session, "request", boom)
+    w = World(tmp_path, races=[("04", 1, hm(10))], prepared=False)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    assert w.run_day() == 0
+    assert len(w.runner.calls) == 7
+
+
+def test_attempts_per_race_bounded(tmp_path: Path) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    w = World(tmp_path, races=races, script=lambda c: 3 if c.cmd == "today --race 04 1" else 1)
+    w.run_day()
+    per = {}
+    for c in w.runner.races():
+        per[c.cmd] = per.get(c.cmd, 0) + 1
+    assert per == {"today --race 04 1": 5, "today --race 04 2": 2}
+
+
+def test_consecutive_failed_races_stop_the_day(tmp_path: Path) -> None:
+    races = [("04", n, hm(9 + n)) for n in range(1, 9)]
+    w = World(tmp_path, races=races, script=lambda c: 1 if c.is_race else 0)
+    assert w.run_day() == 1
+    ran = {c.cmd for c in w.runner.races()}
+    assert ran == {f"today --race 04 {n}" for n in range(1, 6)}  # 5 レースで打ち切り
+    assert any("打ち切る" in ln for ln in w.anomaly_lines())
+    assert w.runner.cmds()[-1] == "today --status"
+    assert "未実施 3" in w.log_text
+
+
+def test_recorded_race_resets_bad_count(tmp_path: Path) -> None:
+    races = [("04", n, hm(9 + n)) for n in range(1, 10)]
+    # 失敗するレースは 2 回ずつ呼ばれる。1〜4 番は失敗、5 番は記録、6〜9 番は失敗
+    script = code_for(
+        {
+            **{f"today --race 04 {n}": [1, 1] for n in (1, 2, 3, 4, 6, 7, 8, 9)},
+            "today --race 04 5": [0],
+        }
+    )
+    w = World(tmp_path, races=races, script=script)
+    assert w.run_day() == 1
+    assert {c.cmd for c in w.runner.races()} == {f"today --race 04 {n}" for n in range(1, 10)}
+
+
+# ---------------------------------------------------------------- A5 再起動・遅い起動
+
+
+def test_morning_skipped_when_prepared_exists(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], start=(9, 0))
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    assert w.run_day() == 0
+    assert w.runner.cmds() == ["today --race 04 1", "today --status"]
+
+
+def test_races_past_at_start_not_attempted(tmp_path: Path) -> None:
+    races = [("04", 1, hm(9)), ("04", 2, hm(10)), ("04", 3, hm(10, 20)), ("04", 4, hm(12))]
+    w = World(tmp_path, races=races, start=(10, 0))
+    write_log(w.cfg, [log_row(D, "04", 1)])  # 1 番は記録済みなので異常ではない
+    assert w.run_day() == 1
+    assert [c.cmd for c in w.runner.races()] == ["today --race 04 3", "today --race 04 4"]
+    (line,) = w.anomaly_lines()
+    assert "起動前に締切: 1 レース" in line
+    assert f"{D:%Y%m%d}0402" in line
+
+
+def test_falling_behind_marks_missed(tmp_path: Path) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(10, 2))]
+    # 1 番の子が 10 分かかり、2 番の最後の試行時刻（9:59）を過ぎる
+    w = World(
+        tmp_path, races=races, script=lambda c: (0, 600) if c.cmd == "today --race 04 1" else 0
+    )
+    assert w.run_day() == 1
+    assert [c.cmd for c in w.runner.races()] == ["today --race 04 1"]
+    assert "時間切れ 1" in w.log_text
+    assert any("04" in ln and "間に合わない" in ln for ln in w.anomaly_lines())
+
+
+# ---------------------------------------------------------------- A6 STOP
+
+
+def test_stop_file_at_start(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    stop = autorun.stop_path(w.cfg.data_dir)
+    stop.parent.mkdir(parents=True)
+    stop.write_text("", encoding="utf-8")
+    assert w.run_autorun() == 0
+    assert w.runner.calls == []
+    assert "STOP" in w.log_text
+
+
+def test_stop_file_during_wait(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))])
+    stop = autorun.stop_path(w.cfg.data_dir)
+
+    def put_stop() -> None:
+        if len(w.clock.sleeps) == 3:
+            stop.parent.mkdir(parents=True, exist_ok=True)
+            stop.write_text("", encoding="utf-8")
+
+    w.clock.on_sleep = put_stop
+    assert w.run_day() == 0
+    assert w.runner.calls == []
+    assert len(w.clock.sleeps) == 3
+    assert max(w.clock.sleeps) <= autorun.STOP_POLL_SEC
+
+
+def test_stop_file_after_child(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10)), ("04", 2, hm(10, 30))])
+    stop = autorun.stop_path(w.cfg.data_dir)
+
+    def script(call: Call):
+        stop.parent.mkdir(parents=True, exist_ok=True)
+        stop.write_text("", encoding="utf-8")  # 子の実行中に置かれた
+        return 0
+
+    w.runner.script = script
+    assert w.run_day() == 0
+    assert [c.cmd for c in w.runner.races()] == ["today --race 04 1"]  # その子の終了後に止まる
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "today --settle",
+        f"odds --from {Y} --to {Y}",
+        f"pageparse --from {Y} --to {Y}",
+        f"today --settle --date {Y}",
+        "today --prepare",
+    ],
+)
+def test_stop_file_during_morning_child(tmp_path: Path, cmd: str) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    stop = autorun.stop_path(w.cfg.data_dir)
+
+    def script(call: Call):
+        if call.cmd == cmd:  # 朝の子の実行中に STOP が置かれた
+            stop.parent.mkdir(parents=True, exist_ok=True)
+            stop.write_text("", encoding="utf-8")
+        return 0
+
+    w.runner.script = script
+    assert w.run_day() == 0
+    assert w.runner.cmds()[-1] == cmd  # その子の後には何も起動しない（status も）
+    assert "today --status" not in w.runner.cmds()
+
+
+# ---------------------------------------------------------------- A7 二重起動
+
+
+def test_second_instance_exits_4(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))])
+    lock = autorun.lock_path(w.cfg.data_dir)
+    lock.parent.mkdir(parents=True)
+    with open(lock, "a+b") as held:
+        assert fetch._try_lock(held)
+        try:
+            assert w.run_autorun() == 4
+        finally:
+            fetch._unlock(held)
+    assert w.runner.calls == []
+    assert len(w.anomaly_lines()) == 1
+    # ロックが空けば普通に動く
+    assert w.run_autorun() == 0
+
+
+# ---------------------------------------------------------------- A8 ログと終了コード
+
+
+def test_log_and_jsonl_written(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))], script=code_for({"today --race 04 1": [3, 0]}))
+    assert w.run_autorun() == 0
+    text = w.log_text
+    assert "開始 race: boatev today --race 04 1" in text
+    assert "終了 race: 終了コード 3" in text
+    assert "    出力 today --race 04 1" in text  # 子の出力はインデントして入る
+    assert "まとめ:" in text and "記録 1" in text and "異常 0 行" in text
+    rows = w.jsonl()
+    races = [r for r in rows if r["kind"] == "race"]
+    assert [(r["race_id"], r["attempt"], r["exit_code"]) for r in races] == [
+        (f"{D:%Y%m%d}0401", 1, 3),
+        (f"{D:%Y%m%d}0401", 2, 0),
+    ]
+    assert races[0]["ts"].startswith("2026-01-15T09:53:00")
+    assert [r["kind"] for r in rows if r["kind"] != "race_outcome"][-1] == "status"
+    assert all(
+        {"ts", "kind", "attempt", "exit_code", "elapsed_sec", "argv"} <= set(r)
+        for r in rows
+        if r["kind"] != "race_outcome"
+    )
+    # 2 回目の autorun は追記する
+    w.run_autorun()
+    assert w.log_text.startswith(text)
+
+
+def test_exit_code_0_when_all_recorded(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10)), ("04", 2, hm(11))])
+    assert w.run_autorun() == 0
+    assert w.anomaly_lines() == []
+
+
+def test_exit_code_1_when_anomaly(tmp_path: Path) -> None:
+    w = World(
+        tmp_path,
+        races=[("04", 1, hm(10)), ("04", 2, hm(11))],
+        script=code_for({"today --race 04 1": [3] * 5}),
+    )
+    assert w.run_autorun() == 1
+    lines = w.anomaly_lines()
+    assert len(lines) == 1 and "04" in lines[0]
+    assert "まとめ:" in w.log_text and "異常 1 行" in w.log_text
+
+
+@pytest.mark.parametrize("cmd", ["today --race 04 1", "today --prepare", "today --settle"])
+def test_child_exit_2_stops_the_day(tmp_path: Path, cmd: str) -> None:
+    w = World(
+        tmp_path,
+        races=[("04", 1, hm(10)), ("04", 2, hm(11))],
+        prepared=False,
+        script=code_for({cmd: [2]}),
+    )
+    assert w.run_autorun() == 2
+    assert w.runner.cmds().count(cmd) == 1
+    if cmd == "today --race 04 1":
+        assert "today --race 04 2" not in w.runner.cmds()
+    else:
+        assert w.runner.races() == []
+    assert "today --status" not in w.runner.cmds()
+    assert any("終了コード 2" in ln for ln in w.anomaly_lines())
+
+
+def test_status_runs_at_end(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))])
+    assert w.run_day() == 0
+    assert w.runner.calls[-1].argv == ["today", "--status", *CFG_ARGS]
+    assert w.runner.calls[-1].timeout == autorun.CHILD_TIMEOUT_SEC["status"]
+    assert "出力 today --status" in w.log_text
+
+
+@pytest.mark.parametrize("how", ["missing", "corrupt", "empty"])
+def test_unreadable_races_anomaly(tmp_path: Path, how: str) -> None:
+    w = World(tmp_path, races=None if how == "missing" else [])
+    if how == "corrupt":
+        p = parse._dest(w.cfg.data_dir, "races", D)
+        p.write_bytes(b"not a parquet file")
+    assert w.run_day() == 1
+    assert w.runner.races() == []
+    assert w.runner.cmds() == ["today --status"]
+    (line,) = w.anomaly_lines()
+    assert "races" in line
+
+
+# ---------------------------------------------------------------- A17 内部エラー
+
+
+def test_unreadable_bets_log_at_start_logged(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(9)), ("04", 2, hm(12))], start=(10, 0))
+    path = betslog.day_path(w.cfg.data_dir, betslog.TABLE_BETS_LOG, D)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not a parquet file")
+    assert w.run_day() == 1
+    lines = w.anomaly_lines()
+    assert any("起動時に bets_log が読めない" in ln for ln in lines)
+    assert any("起動前に締切: 1 レース" in ln for ln in lines)  # 今の扱いのまま
+
+
+def test_race_outcomes_written_to_jsonl(tmp_path: Path) -> None:
+    races = [
+        ("04", 1, hm(9)),
+        ("04", 2, hm(10)),
+        ("04", 3, hm(11)),
+        ("04", 4, hm(12)),
+        ("04", 5, None),
+    ]
+    script = code_for({"today --race 04 2": [3] * 5, "today --race 04 3": [1, 1]})
+    w = World(tmp_path, races=races, start=(9, 30), script=script)
+    write_log(w.cfg, [log_row(D, "04", 1)])
+    assert w.run_day() == 1
+    out = {r["race_id"]: r for r in w.jsonl() if r["kind"] == "race_outcome"}
+    got = {k[-2:]: (v["outcome"], v["attempts"], v["close"]) for k, v in out.items()}
+    assert got == {
+        "01": ("existing", 0, "09:00"),
+        "02": ("not_exhibited", 5, "10:00"),
+        "03": ("failed", 2, "11:00"),
+        "04": ("recorded", 1, "12:00"),
+        "05": ("no_close_time", 0, None),
+    }
+    assert sum(r["kind"] == "race" for r in w.jsonl()) == 8  # 試行ごとの行はそのまま
+
+
+@pytest.mark.parametrize("code", [7, 130])
+def test_unexpected_race_exit_code_treated_as_error(tmp_path: Path, code: int) -> None:
+    w = World(
+        tmp_path, races=[("04", 1, hm(10))], script=code_for({"today --race 04 1": [code, 0]})
+    )
+    assert w.run_day() == 0  # 1 回だけ再試行して記録できた
+    assert [c.start for c in w.runner.races()] == [at(9, 53), at(9, 54)]
+    w2 = World(tmp_path / "b", races=[("04", 1, hm(10))], script=lambda c: code if c.is_race else 0)
+    assert w2.run_day() == 1
+    assert len(w2.runner.races()) == 2
+    assert any("失敗" in ln and f"終了コード {code}" in ln for ln in w2.anomaly_lines())
+
+
+def test_child_config_path_is_absolute(tmp_path: Path, monkeypatch) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10))])
+    (tmp_path / "rel").mkdir()
+    monkeypatch.chdir(tmp_path / "rel")
+    rel = Path("..") / "config.yaml"
+    assert not rel.is_absolute()
+    autorun.run_day(w.cfg, rel, runner=w.runner, now=w.clock.now, sleep=w.clock.sleep)
+    expected = str((tmp_path / "config.yaml").resolve())
+    assert w.runner.calls
+    for c in w.runner.calls:
+        assert c.argv[-2:] == ["--config", expected]
+        assert Path(c.argv[-1]).is_absolute()
+
+
+def test_exception_in_one_race_does_not_stop_others(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(10)), ("04", 2, hm(11))])
+
+    def script(call: Call):
+        if call.cmd == "today --race 04 1":
+            raise RuntimeError("子の起動に失敗")
+        return 0
+
+    w.runner.script = script
+    assert w.run_day() == 1
+    assert [c.cmd for c in w.runner.races()] == ["today --race 04 1", "today --race 04 2"]
+    text = w.log_text
+    assert "RuntimeError: 子の起動に失敗" in text and "Traceback" in text
+    assert any("内部エラー" in ln for ln in w.anomaly_lines())
+
+
+def test_unexpected_exception_logged_exit_5(tmp_path: Path) -> None:
+    def script(call: Call):
+        if call.cmd == "today --status":
+            raise RuntimeError("想定外")
+        return 0
+
+    w = World(tmp_path, races=[("04", 1, hm(9))], start=(12, 0), script=script)
+    assert w.run_autorun() == 5
+    text = w.log_text
+    assert "[異常]" in text and "内部エラー" in text and "RuntimeError: 想定外" in text
+
+
+def test_crash_file_when_log_dir_unwritable(tmp_path: Path, monkeypatch) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))])
+    adir = autorun.autorun_dir(w.cfg.data_dir)
+    adir.write_text("ディレクトリの場所にファイル", encoding="utf-8")
+    tmp = tmp_path / "systmp"
+    tmp.mkdir()
+    monkeypatch.setattr("tempfile.gettempdir", lambda: str(tmp))
+    assert w.run_autorun() == 5
+    (crash,) = tmp.glob("boatev-autorun-crash-20260115-054000.txt")
+    assert "内部エラー" in crash.read_text(encoding="utf-8")
+    assert w.runner.calls == []
+
+
+def test_keyboard_interrupt_exits_130(tmp_path: Path) -> None:
+    def script(call: Call):
+        raise KeyboardInterrupt
+
+    w = World(tmp_path, races=[("04", 1, hm(10))], script=script)
+    assert w.run_autorun() == 130
+    assert "中断" in w.log_text
+
+
+# ---------------------------------------------------------------- W2：CLI・--plan・本物の子
+
+
+def write_config(tmp_path: Path, role: str = "exec") -> Path:
+    """config.example.yaml を元に、role と data_dir 以下を tmp に向けた config.yaml を書く。"""
+    text = (Path(__file__).resolve().parent.parent / "config.example.yaml").read_text(
+        encoding="utf-8"
+    )
+    text = text.replace("role: dev", f"role: {role}")
+    for key in ("data", "models", "reports"):
+        text = text.replace(f"{key}_dir: {key}", f"{key}_dir: {(tmp_path / key).as_posix()}")
+    path = tmp_path / "config.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _files(root: Path) -> list[str]:
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+
+
+def test_cli_autorun_requires_exec(tmp_path: Path, monkeypatch, capsys) -> None:
+    cfg_path = write_config(tmp_path, role="dev")
+    before = _files(tmp_path)
+
+    def boom(*a, **k):
+        raise AssertionError("子を起動してはいけない")
+
+    monkeypatch.setattr("subprocess.run", boom)
+    monkeypatch.setattr("subprocess.Popen", boom)
+    assert cli.main(["autorun", "--config", str(cfg_path)]) == 2
+    assert _files(tmp_path) == before
+    assert not (tmp_path / "data").exists()
+    assert "exec" in capsys.readouterr().err
+
+
+def test_plan_prints_schedule_without_side_effects(tmp_path: Path, monkeypatch, capsys) -> None:
+    import requests.sessions
+
+    cfg_path = write_config(tmp_path, role="dev")  # どの role でも可
+    cfg = load_config(cfg_path)
+    place_races(
+        cfg,
+        [("04", 2, hm(10, 30)), ("20", 1, hm(9, 5)), ("04", 1, hm(9, 0)), ("20", 3, None)],
+    )
+    place_prepared(cfg)
+
+    def boom(*a, **k):
+        raise AssertionError("副作用は出さない")
+
+    monkeypatch.setattr(requests.sessions.Session, "request", boom)
+    monkeypatch.setattr("subprocess.run", boom)
+    monkeypatch.setattr("subprocess.Popen", boom)
+    monkeypatch.setattr(autorun, "subprocess_runner", boom)
+
+    now = now_at(D, 6, 0)
+    before = _files(tmp_path)
+    assert autorun.run_plan(cfg, now=lambda: now) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"boatev autorun --plan：{D}（2 場 4 R、準備 済み、STOP なし）"
+    assert lines[1:] == [
+        "初回 08:53／締切 09:00　04 平和島 1R",
+        "初回 08:58／締切 09:05　20 若松 1R",
+        "初回 10:23／締切 10:30　04 平和島 2R",
+        "初回 なし／締切なし　20 若松 3R",
+    ]
+    assert _files(tmp_path) == before
+
+    # STOP ありと準備なし
+    stop = autorun.stop_path(cfg.data_dir)
+    stop.parent.mkdir(parents=True)
+    stop.write_text("", encoding="utf-8")
+    today.prepared_json_path(cfg.data_dir, D).unlink()
+    before = _files(tmp_path)
+    assert autorun.run_plan(cfg, now=lambda: now) == 0
+    assert "準備 未、STOP あり" in capsys.readouterr().out.splitlines()[0]
+    assert _files(tmp_path) == before
+
+
+def test_plan_without_races_and_via_cli(tmp_path: Path, monkeypatch, capsys) -> None:
+    cfg_path = write_config(tmp_path, role="dev")
+    monkeypatch.setattr("subprocess.run", lambda *a, **k: pytest.fail("子を起動した"))
+    assert cli.main(["autorun", "--plan", "--config", str(cfg_path)]) == 0
+    out = capsys.readouterr().out
+    assert "番組表が未取得（--prepare の前）" in out
+    assert "準備 未、STOP なし" in out
+    assert not (tmp_path / "data").exists()
+
+
+def test_plan_unreadable_races_exits_1(tmp_path: Path, capsys) -> None:
+    cfg = load_config(write_config(tmp_path))
+    place_races(cfg, [("04", 1, hm(9))])
+    parse._dest(cfg.data_dir, "races", D).write_bytes(b"not a parquet file")
+    assert autorun.run_plan(cfg, now=lambda: now_at(D, 6, 0)) == 1
+    assert "races が読めない" in capsys.readouterr().out
+
+
+def test_subprocess_runner_real_child_utf8(tmp_path: Path) -> None:
+    runner = autorun.subprocess_runner(
+        cwd=tmp_path,
+        python=sys.executable,
+        prefix=("-c", "import sys; print('展示前'); print('異常', file=sys.stderr); sys.exit(3)"),
+    )
+    res = runner([], 30)
+    assert res.exit_code == 3
+    assert "展示前" in res.output and "異常" in res.output
+
+
+def test_subprocess_runner_passes_args_and_cwd(tmp_path: Path) -> None:
+    runner = autorun.subprocess_runner(
+        cwd=tmp_path,
+        python=sys.executable,
+        prefix=(
+            "-c",
+            "import os, sys; print(os.getcwd(), sys.argv[1:], os.environ['PYTHONIOENCODING'])",
+        ),
+    )
+    res = runner(["a", "--config", "x"], 30)
+    assert res.exit_code == 0
+    assert str(tmp_path.resolve()).lower() in res.output.lower()
+    assert "['a', '--config', 'x']" in res.output and "utf-8" in res.output
+
+
+def test_subprocess_runner_start_failure_is_exit_1(tmp_path: Path) -> None:
+    runner = autorun.subprocess_runner(cwd=tmp_path, python=tmp_path / "no-such-python.exe")
+    res = runner(["today", "--status"], 5)
+    assert res.exit_code == 1
+    assert "起動できない" in res.output
+
+
+def test_subprocess_runner_timeout(tmp_path: Path) -> None:
+    runner = autorun.subprocess_runner(
+        cwd=tmp_path,
+        python=sys.executable,
+        prefix=("-c", "import time; print('途中', flush=True); time.sleep(5)"),
+    )
+    t0 = time.monotonic()
+    res = runner([], 0.5)
+    assert time.monotonic() - t0 < 4
+    assert res.exit_code is None
+    assert "タイムアウト" in res.output
+
+
+def test_subprocess_runner_waits_for_child(tmp_path: Path) -> None:
+    marker = tmp_path / "done.txt"
+    runner = autorun.subprocess_runner(
+        cwd=tmp_path,
+        python=sys.executable,
+        prefix=(
+            "-c",
+            "import sys, time; time.sleep(1); open(sys.argv[1], 'w').write('x')",
+        ),
+    )
+    res = runner([str(marker)], 30)
+    assert res.exit_code == 0
+    assert marker.exists()  # 戻った時点で子は終わっている（1 本ずつの本当の担保）
+
+
+def test_child_python_prefers_console_python(tmp_path: Path) -> None:
+    (tmp_path / "python.exe").write_bytes(b"")
+    (tmp_path / "pythonw.exe").write_bytes(b"")
+    assert autorun.child_python(tmp_path / "pythonw.exe") == str(tmp_path / "python.exe")
+    other = tmp_path / "sub"
+    other.mkdir()
+    (other / "PythonW.EXE").write_bytes(b"")
+    assert autorun.child_python(other / "PythonW.EXE") == str(
+        other / "PythonW.EXE"
+    )  # python.exe 無し
+    (other / "python.exe").write_bytes(b"")
+    assert autorun.child_python(other / "PythonW.EXE") == str(other / "python.exe")
+    assert autorun.child_python(tmp_path / "python.exe") == str(tmp_path / "python.exe")
+
+
+def test_child_python_default_uses_sys_executable(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "python.exe").write_bytes(b"")
+    (tmp_path / "pythonw.exe").write_bytes(b"")
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "pythonw.exe"))
+    assert autorun.child_python() == str(tmp_path / "python.exe")
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python.exe"))
+    assert autorun.child_python() == str(tmp_path / "python.exe")
+
+
+def test_child_argvs_accepted_by_cli_parser() -> None:
+    parser = cli.build_parser()
+    c = CONFIG
+
+    def parse_(args: list[str]):
+        ns, unknown = parser.parse_known_args(args)
+        assert unknown == [], args
+        assert ns.config == c
+        return ns
+
+    ns = parse_(autorun.child_args("settle", c))
+    assert (ns.command, ns.settle, ns.date) == ("today", True, None)
+    ns = parse_(autorun.child_args("settle", c, date=Y))
+    assert (ns.command, ns.settle, ns.date) == ("today", True, Y)
+    for kind in ("odds", "pageparse"):
+        ns = parse_(autorun.child_args(kind, c, date=Y))
+        assert (ns.command, ns.start, ns.end) == (kind, Y, Y)
+    ns = parse_(autorun.child_args("prepare", c))
+    assert (ns.command, ns.prepare) == ("today", True)
+    ns = parse_(autorun.child_args("race", c, jcd="04", rno=7))
+    assert (ns.command, ns.race) == ("today", ["04", "7"])
+    ns = parse_(autorun.child_args("status", c))
+    assert (ns.command, ns.status) == ("today", True)
+
+
+def test_run_day_with_real_children(tmp_path: Path) -> None:
+    cfg_path = write_config(tmp_path)
+    cfg = load_config(cfg_path)
+    day = dt.datetime.now(today.JST).date()  # 子の today --status は本物の時計で動く
+    place_races(cfg, [("04", 1, hm(9)), ("20", 2, hm(10))], date=day)
+    place_prepared(cfg, day)  # 朝の段取りは飛ぶ
+    late = dt.datetime(day.year, day.month, day.day, 23, 30, tzinfo=today.JST)
+    runner = autorun.subprocess_runner(cwd=cfg_path.parent)
+    code = autorun.run_day(cfg, cfg_path, runner=runner, now=lambda: late, sleep=lambda s: None)
+    assert code == 1
+    log = autorun.log_path(cfg.data_dir, day).read_text(encoding="utf-8")
+    assert "起動前に締切" in log
+    assert "終了 status: 終了コード 0" in log
+    assert "bets_log 0 行" in log
+    assert "today --race" not in log.replace("開始 race", "")
+    assert not today.today_dir(cfg.data_dir).joinpath("bets_log").exists()
+
+
+def test_subprocess_runner_run_arguments(tmp_path: Path, monkeypatch) -> None:
+    import subprocess
+
+    seen: dict = {}
+
+    def fake_run(argv, **kw):
+        seen["argv"] = argv
+        seen.update(kw)
+        return subprocess.CompletedProcess(argv, 0, stdout=b"ok", stderr=None)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    runner = autorun.subprocess_runner(cwd=tmp_path, python="py.exe")
+    res = runner(["today", "--status"], 12)
+    assert res == ChildResult(0, "ok")
+    assert seen["argv"] == ["py.exe", "-m", "boatev", "today", "--status"]
+    assert seen["stdin"] is subprocess.DEVNULL
+    assert seen["stdout"] == subprocess.PIPE
+    assert seen["stderr"] == subprocess.STDOUT
+    assert seen["timeout"] == 12
+    assert seen["cwd"] == str(tmp_path)
+    assert seen["env"]["PYTHONIOENCODING"] == "utf-8"
+    assert not seen.get("text") and not seen.get("encoding")  # バイトで受ける
+    if sys.platform == "win32":
+        assert seen["creationflags"] & subprocess.CREATE_NO_WINDOW
+    else:
+        assert "creationflags" not in seen
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    seen.clear()
+    runner(["x"], 1)
+    assert "creationflags" not in seen
+
+
+def test_subprocess_runner_replaces_invalid_utf8(tmp_path: Path) -> None:
+    runner = autorun.subprocess_runner(
+        cwd=tmp_path,
+        python=sys.executable,
+        prefix=("-c", r"import sys; sys.stdout.buffer.write(b'a\xff\xfeb'); sys.exit(4)"),
+    )
+    res = runner([], 30)
+    assert res.exit_code == 4
+    assert "�" in res.output and res.output.startswith("a") and "b" in res.output
+
+
+def test_cli_autorun_exec_wiring(tmp_path: Path, monkeypatch) -> None:
+    cfg_path = write_config(tmp_path, role="exec")
+    got: dict = {}
+
+    def fake_run_autorun(cfg, config_path, *, runner, **kw):
+        got.update(cfg=cfg, config_path=config_path, runner=runner)
+        return 0
+
+    def fake_runner_factory(*, cwd, **kw):
+        got["cwd"] = cwd
+        return "RUNNER"
+
+    monkeypatch.setattr(autorun, "run_autorun", fake_run_autorun)
+    monkeypatch.setattr(autorun, "subprocess_runner", fake_runner_factory)
+    monkeypatch.setattr("subprocess.run", lambda *a, **k: pytest.fail("子を起動した"))
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["autorun", "--config", "config.yaml"]) == 0
+    assert got["config_path"] == cfg_path.resolve() and got["config_path"].is_absolute()
+    assert Path(got["cwd"]) == cfg_path.resolve().parent
+    assert got["runner"] == "RUNNER"
+    assert got["cfg"].role == "exec"

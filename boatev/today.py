@@ -919,7 +919,7 @@ def run_status(cfg: Config, *, now: dt.datetime | None = None) -> int:
 # data/raw/pages/ には置かない。置くと boatev odds が確定オッズを取らず、pageparse が締切前の
 # オッズをその日のエラーにする。plan §2-5）
 
-# 締切のこの時間より前は「展示前の可能性」と警告する（spec：展示後、締切 10〜5 分前）
+# 締切のこの時間より前は「展示前の可能性」と警告する（spec：展示の掲載後、締切 7〜5 分前が目安）
 EXHIBITION_WINDOW = dt.timedelta(minutes=10)
 _RACE_KINDS = ("beforeinfo", "odds")  # 取る順（オッズを判断の直前に）
 

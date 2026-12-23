@@ -1,7 +1,7 @@
 """boatev コマンド。
 
 実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest・
-today（IMPLEMENTED_COMMANDS）。
+today・autorun（IMPLEMENTED_COMMANDS）。
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ COMMANDS: dict[str, str] = {
     "backtest": "回収率レポートを出力する",
     "today": "当日の買い目候補を表示する",
     "precheck": "取得できるデータの事前確認をする",
+    "autorun": "当日運用（朝の段取りと各レースの --race）を 1 日分自動で回す",
 }
 
 PAGE_COMMANDS = ("odds", "beforeinfo")
@@ -36,6 +37,7 @@ IMPLEMENTED_COMMANDS = (
     "train",
     "backtest",
     "today",
+    "autorun",
     *PAGE_COMMANDS,
 )
 EXIT_NOT_IMPLEMENTED = 2
@@ -436,6 +438,43 @@ def _run_today(args: argparse.Namespace) -> int:
         return today.EXIT_INTERRUPTED
 
 
+def _add_autorun_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--plan",
+        action="store_true",
+        help="当日の予定を表示するだけ（子を起動しない・ファイルを書かない・どの role でも可）",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
+def _run_autorun(args: argparse.Namespace) -> int:
+    # 遅延 import：autorun は today・fetch などを読むので、他のコマンドの起動では読み込まない
+    from boatev.config import ConfigError, load_config
+
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"boatev autorun: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    from boatev import autorun
+
+    if args.plan:
+        return autorun.run_plan(cfg)
+    if cfg.role != "exec":
+        print(
+            f"boatev autorun: role={cfg.role} では実行できない（実行PC＝role: exec のみ）。"
+            "予定の表示は --plan",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    config_path = args.config.resolve()
+    return autorun.run_autorun(
+        cfg, config_path, runner=autorun.subprocess_runner(cwd=config_path.parent)
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boatev", description="ボートレース単勝の期待値予測")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
@@ -459,6 +498,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_backtest_args(p)
         elif name == "today":
             _add_today_args(p)
+        elif name == "autorun":
+            _add_autorun_args(p)
     return parser
 
 
@@ -713,6 +754,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_backtest(args)
         if args.command == "today":
             return _run_today(args)
+        if args.command == "autorun":
+            return _run_autorun(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-23（s24-paper-trade-ops 進行中：W3-3 の本番データでの通しと W4b の答え合わせ待ち）
+updated: 2026-12-24（s24-paper-trade-ops 完了）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -607,15 +607,15 @@ s24 はペーパートレード（2026-12-24 開始、2026-12-23 利用者決定
     - レース：当日の races を締切順に、初回は締切 7 分前。「展示前」（終了 3）は 60 秒後に再試行し、開始が締切 3 分前を過ぎる試行はしない（最大 5 回）。終了 1・タイムアウトは 1 回だけ再試行。試行の直前に bets_log を読み、記録済みのレースは実行しない（`--race` の再実行は行を置き換えるため）。5 レース続けて失敗・展示前のままなら打ち切る。起動時に締切 3 分前を過ぎたレースは「起動前に締切」
     - STOP ファイル・二重起動のロック・ログ（`data/today/autorun/<日>.log`・`.jsonl`）・終了コード（0 / 1 異常あり / 2 / 4 二重起動 / 5 内部エラー / 130）
   - **W2**：CLI `boatev autorun [--plan] [--config]`（実行は role=exec のみ。`--plan` は予定の表示だけ）、本物の子プロセスの runner（pythonw からは python.exe、`CREATE_NO_WINDOW`、`stdin=DEVNULL`、UTF-8、タイムアウト）、spec のコマンド表と当日の運用フローに 1 文ずつ、`ops/register_autorun_task.ps1`（新規）、`today.py:922` のコメント
-  - **W3 タスクの登録**：`BoatEvPaperTrade`（毎日 05:40、初回 2026-12-24。操作 `.venv\Scripts\pythonw.exe -m boatev autorun --config <repo>\config.yaml`、開始フォルダはリポジトリ、ExecutionTimeLimit 20 時間・IgnoreNew・StartWhenAvailable、Interactive・Limited）。一時フォルダの config でスケジューラ → pythonw → 子 → CLI の経路を確認（ネットワークなし）。本番データでの実行モードの通し：（W3-3 の結果を書く）
-  - **W4 スモークの答え合わせ**：（W4b の結果を書く）
+  - **W3 タスクの登録**：`BoatEvPaperTrade`（毎日 05:40、初回 2026-12-24。操作 `.venv\Scripts\pythonw.exe -m boatev autorun --config <repo>\config.yaml`、開始フォルダはリポジトリ、ExecutionTimeLimit 20 時間・IgnoreNew・StartWhenAvailable、Interactive・Limited）。一時フォルダの config でスケジューラ → pythonw → 子 → CLI の経路を確認（ネットワークなし）。本番データでの実行モードの通し（12/23 22:55、全レースの最後の試行時刻の後に本番と同じ操作の一時タスクで）：前日 12/22 の記録なしで精算は終了 0・確定オッズの段は飛ばし、prepare 終了 0（LZH 4 件・64 秒）、168 R すべて「起動前に締切」（`--race` の起動 0）、`--status` 0 行、終了 1（期待どおり）。作られた `data/today/` は `data/smoke/s24-20261223/today/` に移した。開始前の `--status` は 0 行・残り 10,000 円、`data/today/` なし、スモーク（s21・s22・s24）は `data/smoke/` に分離
+  - **W4 スモークの答え合わせ**（12/24 0:05〜0:15、`tools/smoke_settle_check.py`。`data/today/` を読み書きしない）：12/23 の K と確定オッズ（`odds` 168 ページ・エラー 0・平均 3.1 秒間隔）を取り込み、s21 スモークの bets_log を精算。買い 5 件は的中 2・外れ 3、推奨 600 円 → 払戻 380 円。**買いの T-5 → 確定の変化率の中央値 −72.6%、確定オッズで EV（p\*×確定）≥ 1.0 を保ったのは買い 1/5 件、買い＋候補艇では 1/8 件**（候補を基準 1 の分母に入れるかは評価のときに決める。買い＋候補艇 8 件の変化率の中央値 −70.4%、全艇 69 艇は −14.3%）。5 件なので結論は出さず、s21 要判断 1 の決定 (a)（手順を変えずに始め、最初の 1〜2 週で測る）のまま。詳細は report.md の W4
 - **止め方・確認方法**（report.md「止め方・確認方法」に詳細）：
   - 確認：`Get-ScheduledTaskInfo -TaskName BoatEvPaperTrade`（LastTaskResult 0 異常なし／1 異常あり／2 設定・role・子の終了 2 で打ち切り／4 二重起動／5 内部エラー／130 中断／267009 実行中）、`data\today\autorun\<YYYYMMDD>.log` の最後の「まとめ」と `[異常]` の行（`Select-String -Path data\today\autorun\*.log -Pattern '\[異常\]' -Encoding UTF8`）、`boatev today --status`、`boatev autorun --plan`
   - 今日だけ止める・止め続ける：`data\today\autorun\STOP` を作る（消すまで毎朝すぐ終わる）
   - すぐ止める：`Stop-ScheduledTask -TaskName BoatEvPaperTrade`。翌日以降も止める：`Disable-ScheduledTask -TaskName BoatEvPaperTrade`（戻すのは `Enable-ScheduledTask`）
   - 手で `today --race` を混ぜてよいのはまだ記録されていないレースだけ。記録済みのレースを手で再実行すると bets_log の行が置き換わる（判定と T-5 が後の時刻になり、基準 2 の測定が変わる）
   - 前々日以前の未精算（PC が止まっていた日など）は自動では拾わない。`--status` の「当月の過去日の未精算」を見て手で `--settle --date`
-- **検証**：（全体のテストの後に書く）
+- **検証**：ruff 2 本 exit 0、pytest **1,419 passed / 1 skipped**（s23 の 1,349 から新規 70 件＝`tests/test_autorun.py`。skip は既存の `tests/test_precheck.py:530`）。評価：plan 2 周（R1 MAJOR 3：内部エラーの記録・実行モードの事前の通し・朝の精算の再試行）、W1 2 周（R1 BLOCKER：朝の段取りの STOP）、W2 2 周（R1 MAJOR：`CREATE_NO_WINDOW` などのテスト）、W4a 2 周（R1 MAJOR 2：回収率の分母・cp932）、全体差分 1 周 APPROVE＋結果の記録の確認。`models/`・`reports/gate1_judgment.json`・`config.yaml`・閾値は変えていない（sha256 一致）。ゲート 1 は再実行していない
 - **決定**（ADR の代わり。理由と却下した案は vault-notes）：自動運用は 1 日 1 プロセスの autorun が CLI を子プロセスで 1 本ずつ実行する形（却下：レースごとのタスク登録、PowerShell のループ）。時刻の規則（初回 7 分前・展示前は 1 分おきに 3 分前まで・終了 1 は 1 回再試行・5 連続で打ち切り）
 - **要判断（利用者）**：
   1. `data/today/` のバックアップ先（自動化していない）。推奨は週 1 回の手動コピーから始め、置き場が決まったら autorun にコピーの段を足す
@@ -625,6 +625,9 @@ s24 はペーパートレード（2026-12-24 開始、2026-12-23 利用者決定
   - 子の出力は終わってからまとめてログに書く（朝の `odds` の約 9 分はログが進まない）
   - タイムアウトで子を止めたとき、7-Zip などの孫プロセスが残るかは実機で未確認
   - 測定期間（12/24 から 14 日、50 件未満なら延長）の終わりに、ループ外の「ゲート 2 基準 2 の補正値」の行に値を固定する（今は固定しない）
+  - 開始から 1 週ほどで、毎朝のログの `--settle --date` の出力（買い目の T-5 − 確定・確定オッズで EV ≥ 1.0 を保つ割合。この割合は買いの行だけで数えるので、候補艇を含む基準 1 そのものではない）を見る。スモークと同じ傾向なら、s21 要判断 1 の (b) `--race` を締切に寄せる（`FIRST_LEAD`）か (c) 薄いオッズの見送り規則を別タスクで比べる（どちらも基準 2 の測定はやり直し）
+  - 朝の段取りの実測（手で動かした各段）：prepare 64 秒、前日分の odds 522.8 秒、pageparse 35 秒。前日に記録がある日は和で約 10.5 分の見込み（autorun での実測ではない）
+  - 12/24 05:40 の初回の結果は翌朝のログ（`data\today\autorun\20261224.log`）と `Get-ScheduledTaskInfo` で確かめる。12/24 の朝は 12/23 の記録が無いので確定オッズの段（odds → pageparse → `--settle --date`）は飛ぶ。autorun が `--race` を実際に動かすのは 12/24 08:28 ごろが最初、確定オッズの段を通すのは 12/25 05:40 が最初
 
 ## ループ外（利用者が実行・決定する）
 

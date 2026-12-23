@@ -74,6 +74,14 @@
 - 対処：スクリプトの先頭で `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`、結果ファイルを先に書く、実行例に `PYTHONIOENCODING=utf-8`（s24 W4a の評価で判明）
 - 次回最初に見る場所：スクリプトの先頭の出力設定
 
+## Gotcha — 記録の Windows のパスが壊れて、ファイルに制御文字（TAB・BEL・NUL など）が入る
+
+- 症状：ROADMAP の `data\today\autorun\…` が「data＋TAB＋oday＋BEL＋utorun…」になる。表示では気付きにくい。Python で `[c for c in text if ord(c) < 32 and c not in "\r\n"]` を数えると見つかる
+- 再現条件：Markdown の置き換えを、heredoc の中の Python の通常の文字列リテラルで書き、パスや正規表現のバックスラッシュを 1 つだけ書いた（バックスラッシュ＋t が TAB、＋a が BEL、＋x00 が NUL になる）。s24 では ROADMAP のパスと、この Gotcha の本文の grep の例で 2 回起きた
+- 原因：Python の文字列のエスケープ。シェルの heredoc を `'EOF'` で囲んでも、Python 側で解釈される
+- 対処：パスや正規表現を含む文は Edit ツールで書く（Python で置き換えるなら raw 文字列か `chr(92)`）。書いた後に、上の数え方で 0 件を確かめる（s24 の記録の確認で MAJOR、直した）
+- 次回最初に見る場所：記録を書いた直後の `.claude/loop/ROADMAP.md` と、そのタスクの report・vault-notes
+
 ## session — 2026-12-23〜24 s24-paper-trade-ops（実行PC）
 
 - 目的：ペーパートレード（2026-12-24 開始）の当日運用を自動化し、12/24 朝から回る状態にする。s21 スモークの買い 5 件の答え合わせを本番と混ぜずに行う
@@ -81,11 +89,13 @@
   - `boatev/autorun.py`（新規）・CLI `boatev autorun [--plan]`・`ops/register_autorun_task.ps1`（新規）・spec のコマンド表と運用フローに 1 文ずつ・`today.py:922` のコメント・`tests/test_autorun.py`（新規 70 件）・`tests/test_cli.py` の一覧
   - タスク `BoatEvPaperTrade` を登録（毎日 05:40、初回 2026-12-24）
   - 開始前の確認：`today --status` 0 行・残り 10,000 円、`data/today/` なし、スモークは `data/smoke/` に分離
-  - （W3-3 の本番データでの通し・W4b の答え合わせの結果を書く）
-  - ruff 2 本 exit 0、pytest 1,419 passed / 1 skipped（全体差分の評価の後に確定）。モデル・閾値・`config.yaml`・`reports/gate1_judgment.json` は不変
+  - 本番データでの実行モードの通し（12/23 22:55、全レースの最後の試行時刻の後）：精算は前日の記録なしで終了 0、prepare 終了 0（LZH 4 件・64 秒）、168 R すべて「起動前に締切」（`--race` 0）、終了 1（期待どおり）。作られた `data/today/` は `data/smoke/s24-20261223/today/` に移した
+  - スモークの答え合わせ（12/24 0 時台、12/23 の K と確定オッズ 168 ページを取り込み）：買い 5 件は的中 2・外れ 3、推奨 600 円 → 払戻 380 円。買いの T-5 → 確定の変化率の中央値 −72.6%、確定オッズで EV ≥ 1.0 を保ったのは買い 1/5、候補艇を含めると 1/8（基準 1 は 80% 以上。候補を分母に入れるかは評価のときに決める）。5 件なので結論は出さず、測定期間（12/24〜）で測る（s21 要判断 1 の決定 (a) のまま）
+  - ruff 2 本 exit 0、pytest 1,419 passed / 1 skipped。モデル・閾値・`config.yaml`・`reports/gate1_judgment.json` は不変
 - 要判断：バックアップ先、ログオンの種類（どちらも開始を止めない）
+- 発見：締切 9〜2 分前のオッズは確定までに大きく下がる（スモーク 5 件で中央値 −73%）。開始 1 週ほどで `--settle` の出力を見て、`--race` の時刻（`FIRST_LEAD`）や薄いオッズの見送り規則を比べるか決める。朝の段取りは prepare 64 秒・前日分の odds 523 秒・pageparse 35 秒
 - ループの実績：
   - plan 評価 2 周。R1 MAJOR 3：内部エラーの記録と終了コードの区別（pythonw では例外が消える）、実行モードを開始前に一度も通していない（本物の CLI の子の結合テストも無い）、朝の精算の再試行が無い（spec「精算は最初の `--race` より前に」）→ R2 APPROVE（MINOR 5 を反映）
-  - W1 2 周（R1 BLOCKER：朝の段取りの STOP）、W2 2 周（R1 MAJOR：`CREATE_NO_WINDOW`・`DEVNULL`・不正なバイトの置換のテストが無い）、W4a（R1 MAJOR 2：回収率の分母、cp932 のリダイレクト）
+  - W1 2 周（R1 BLOCKER：朝の段取りの STOP）、W2 2 周（R1 MAJOR：`CREATE_NO_WINDOW`・`DEVNULL`・不正なバイトの置換のテストが無い）、W4a 2 周（R1 MAJOR 2：回収率の分母、cp932 のリダイレクト）、全体差分 1 周 APPROVE
   - 偽の runner と偽の時計のテストは「1 本ずつ」を自明に満たす。本当の担保は本物の runner が子の終了まで待つことのテスト（W2 で足した）。評価役はそこを突いてきた
   - 本番データで実行モードを開始前に通す時刻（全レースの最後の試行時刻の後）を選ぶと、`--race` を起動せずに朝の段取りと LZH の経路まで確かめられる

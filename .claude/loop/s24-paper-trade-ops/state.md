@@ -1,6 +1,6 @@
 ---
 task: s24-paper-trade-ops
-updated: 2026-12-23 18:12
+updated: 2026-12-24 00:25
 ---
 
 # s24-paper-trade-ops
@@ -35,19 +35,22 @@ updated: 2026-12-23 18:12
 - [x] plan 評価（2/3 周。R1 REVISE MAJOR 3：内部エラーの記録・実行モードの通し・朝の精算の再試行 → R2 APPROVE、MINOR 5 は revision 3 に反映）
 - [x] W1 autorun の本体 — implementer DONE → 本体再実行で緑（1,403 passed / 1 skipped）/ コード評価 2/3 周（R1 REVISE BLOCKER 1：朝の子の実行中の STOP → R2 APPROVE）
 - [x] W2 CLI・子プロセス・--plan・spec・登録スクリプト — implementer DONE → 本体再実行で緑（1,419 passed / 1 skipped）/ コード評価 2/3 周（R1 REVISE MAJOR 1：CREATE_NO_WINDOW・DEVNULL・置換のテスト無し → R2 APPROVE）
-- [ ] W3 タスク登録と起動の確認（本体）— W3-1 登録済み（17:58、次回 2026-12-24 05:40、logs/task-registered.txt）、W3-2 --plan（logs/plan-20261223.txt）、追加の確認：一時フォルダの config でスケジューラ→pythonw→子の経路（18:04、LastTaskResult 1 想定どおり、logs/sandbox-check-20261223.txt、一時タスクと一時フォルダは削除）。残り W3-3（22:55 以降、本番データでの実行モードの通し）・W3-4（退避と確認）
-- [ ] W5 記録（ROADMAP・report・vault-notes）→ 全体テスト → 全体差分の評価 → コミット・push
-- [ ] W4 スモークの答え合わせ — W4a ツール implementer DONE / コード評価 2/3 周（R1 MAJOR 2：回収率の分母・cp932 のリダイレクト → R2 APPROVE）。W4b（2026-12-24 0 時以降）：download → parse → odds → pageparse（12/23）→ ツール → report 追記 → コミット・push
+- [x] W3 タスク登録と起動の確認（本体）— W3-1 登録済み（17:58、次回 2026-12-24 05:40、logs/task-registered.txt）、W3-2 --plan（logs/plan-20261223.txt）、追加の確認：一時フォルダの config でスケジューラ→pythonw→子の経路（18:04、LastTaskResult 1 想定どおり、logs/sandbox-check-20261223.txt、一時タスクと一時フォルダは削除）。W3-3（22:55:51 起動〜22:57:07 まとめ、一時タスク BoatEvPaperTradeCheck・本番と同じ操作・本番データ）：settle 12/22 は記録なしで終了 0、odds/pageparse は飛ばし、prepare 終了 0（LZH 4 件・64 秒）、168 R すべて起動前に締切（--race 起動 0）、status 0 行、LastTaskResult 1（期待どおり）。logs/check-run-20261223.txt、一時タスク削除。W3-4：data/today を data/smoke/s24-20261223/today に移した、--status 0 行・残り 10,000 円、次回 2026-12-24 05:40（logs/status-before-start.txt）
+- [x] W5 記録（ROADMAP・report・vault-notes の下書き）→ 全体テスト（1,419 passed / 1 skipped、sha256 一致）→ 全体差分の評価 1/3 周 APPROVE（MINOR 4 は記録側で直した）→ **コミット #1 3da7f82・push 済み（18:20）**
+- [x] W4 スモークの答え合わせ — W4a ツール implementer DONE / コード評価 2/3 周（R1 MAJOR 2：回収率の分母・cp932 のリダイレクト → R2 APPROVE）。W4b（12/24 00:05〜00:15）：download（LZH 2）→ parse（results 1,008）→ odds（168/168・エラー 0・平均 3.1 秒）→ pageparse → ツール（終了 0、買い 5：的中 2・外れ 3、600 → 380 円、買いの変化率中央値 −72.6%、EV 保持 買い 1/5・候補込み 1/8）。logs/w4b-*.txt・smoke-settle-check.txt・status-after-w4b.txt（data/today なし・--status 0 行）
 
 ## 次にやること
-全体差分の評価 1 周 APPROVE（MINOR 4 は記録側で直した）→ コミット #1・push。report・ROADMAP s24 節・vault-notes は下書き済み（W3-3・W4b の欄は後で埋める）。W3-3 の実行モードの通しは 22:55 以降。W4b は 2026-12-24 0 時以降。
+コミット #2・push（W3-3・W4b の結果と記録の仕上げ）。その後は完了。12/24 05:40 の初回は利用者が翌朝のログで確かめる。
 
 ## 要判断
+- バックアップ先（data/today）：自動化していない。推奨は週 1 回の手動コピーから
+- ログオンの種類：Interactive のまま（推奨）か S4U か
 
 ## 既知の妥協
+- W4a の答え合わせツール（タスクフォルダの使い捨て）に自動テストは無い（plan §8。テスト済みの関数を呼ぶだけ、コード評価 2 周で APPROVE）
 
 ## 発見（完了報告と session ログに転記する）
 - 仮決めした解釈: plan §3（子プロセス方式・初回 7 分前・展示前は 1 分おきに 3 分前まで・終了 1 は 1 回再試行・精算は合計 4 回まで・再起動は prepared.json で朝を飛ばす・展示前のままも異常・5 レース連続で打ち切り・ログは data/today/autorun・pythonw・Interactive・バックアップは自動化しない・締切変更に追従しない）
 - 評価の主な指摘: plan R1 MAJOR 3（内部エラーの記録と終了コードの区別／実行モードを開始前に通していない・本物の子の結合テスト無し／朝の精算の再試行）、R2 MINOR 5（朝の段のタイムアウト・ツールの自動テスト・前々日の未精算・A11 の欄・レース単位の例外）
-- 2 周以上かかった失敗（Gotcha 候補）:
-- flag によるモデル切り替え:
+- 2 周以上かかった失敗（Gotcha 候補）: W1 の朝の段取りの STOP（BLOCKER）、W4a の cp932 のリダイレクト、記録の確認で ROADMAP にバックスラッシュが制御文字として入った（Python の文字列で書いた）。vault-notes に Gotcha 4 件
+- flag によるモデル切り替え: なし

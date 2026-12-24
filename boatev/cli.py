@@ -1,7 +1,7 @@
 """boatev コマンド。
 
 実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest・
-today・autorun（IMPLEMENTED_COMMANDS）。
+today・autorun・weekly（IMPLEMENTED_COMMANDS）。
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ COMMANDS: dict[str, str] = {
     "today": "当日の買い目候補を表示する",
     "precheck": "取得できるデータの事前確認をする",
     "autorun": "当日運用（朝の段取りと各レースの --race）を 1 日分自動で回す",
+    "weekly": "週次残高連動上限の並行記録（仮想）を更新・表示する",
 }
 
 PAGE_COMMANDS = ("odds", "beforeinfo")
@@ -38,6 +39,7 @@ IMPLEMENTED_COMMANDS = (
     "backtest",
     "today",
     "autorun",
+    "weekly",
     *PAGE_COMMANDS,
 )
 EXIT_NOT_IMPLEMENTED = 2
@@ -475,6 +477,45 @@ def _run_autorun(args: argparse.Namespace) -> int:
     )
 
 
+def _add_weekly_args(p: argparse.ArgumentParser) -> None:
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--update",
+        action="store_true",
+        help="週次の記録を進める（未処理の日の再生・精算・週の確定。autorun が一日の最後に回す）",
+    )
+    mode.add_argument(
+        "--status",
+        action="store_true",
+        help="週次の記録（仮想）を表示する（何も書かない）",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
+def _run_weekly(args: argparse.Namespace) -> int:
+    # 遅延 import：weekly は betslog などを読むので、他のコマンドの起動では読み込まない。
+    # 取得しないので role は見ない
+    from boatev.config import ConfigError, load_config
+
+    name = f"boatev weekly --{'update' if args.update else 'status'}"
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"{name}: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    from boatev import weekly
+
+    try:
+        if args.update:
+            return weekly.run_update(cfg)
+        return weekly.run_status(cfg)
+    except KeyboardInterrupt:
+        print(f"{name}: 中断した", file=sys.stderr)
+        return weekly.EXIT_INTERRUPTED
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boatev", description="ボートレース単勝の期待値予測")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
@@ -500,6 +541,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_today_args(p)
         elif name == "autorun":
             _add_autorun_args(p)
+        elif name == "weekly":
+            _add_weekly_args(p)
     return parser
 
 
@@ -756,6 +799,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_today(args)
         if args.command == "autorun":
             return _run_autorun(args)
+        if args.command == "weekly":
+            return _run_weekly(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

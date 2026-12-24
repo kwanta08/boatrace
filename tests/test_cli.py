@@ -19,6 +19,7 @@ NAMES = [
     "today",
     "precheck",
     "autorun",
+    "weekly",
 ]
 
 
@@ -47,6 +48,7 @@ IMPLEMENTED = (
     "backtest",
     "today",
     "autorun",
+    "weekly",
 )
 
 
@@ -1282,3 +1284,35 @@ def test_cli_does_not_import_today_at_module_load():
         timeout=120,
     ).stdout
     assert out.strip() == "[]"
+
+
+def _exit_code(argv: list[str]) -> int:
+    """main の終了コード（argparse の使い方の誤りは SystemExit のコード）。"""
+    try:
+        return main(argv)
+    except SystemExit as e:
+        return e.code
+
+
+def test_weekly_cli_usage(valid_config, tmp_path, monkeypatch, no_network, capsys):
+    """boatev weekly：--update／--status は排他で必須、設定の誤りは終了 2、role は見ない。"""
+    calls: list[tuple[str, object]] = []
+    monkeypatch.setattr(
+        "boatev.weekly.run_update", lambda cfg, **k: calls.append(("update", cfg)) or 7
+    )
+    monkeypatch.setattr(
+        "boatev.weekly.run_status", lambda cfg, **k: calls.append(("status", cfg)) or 8
+    )
+    cfg = ["--config", str(valid_config)]
+    assert _exit_code(["weekly", *cfg]) == 2
+    assert _exit_code(["weekly", "--update", "--status", *cfg]) == 2
+    missing = tmp_path / "no-such-config.yaml"
+    assert _exit_code(["weekly", "--update", "--config", str(missing)]) == 2
+    assert _exit_code(["weekly", "--status", "--config", str(missing)]) == 2
+    assert calls == []
+    capsys.readouterr()
+    # valid_config は config.example.yaml の role（dev）のまま
+    assert main(["weekly", "--update", *cfg]) == 7
+    assert main(["weekly", "--status", *cfg]) == 8
+    assert [n for n, _ in calls] == ["update", "status"]
+    assert all(c.data_dir == tmp_path / "data" for _, c in calls)

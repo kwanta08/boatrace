@@ -10,6 +10,10 @@ runner（`Callable[[list[str], float], ChildResult]`）に任せ、時計も `no
 
 終了コード：0 異常なし / 1 異常あり / 2 子の終了 2（設定・role）で打ち切り / 4 二重起動 /
 5 内部エラー / 130 中断。STOP ファイルで止めたときは 0。
+
+週次の並行記録（`boatev weekly`）は、一日の最後（`today --status` の後、まとめの前）に
+`--update` → `--status` を 1 回ずつ回す。本判定の段より後で、失敗しても `[異常]` にするだけで
+打ち切らない。`data/today/weekly/STOP` があれば週次の 2 段だけ飛ばす。
 """
 
 from __future__ import annotations
@@ -49,6 +53,8 @@ KIND_SETTLE = "settle"
 KIND_ODDS = "odds"
 KIND_PAGEPARSE = "pageparse"
 KIND_STATUS = "status"
+KIND_WEEKLY = "weekly"
+KIND_WEEKLY_STATUS = "weekly_status"
 CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_RACE: 300,
     KIND_PREPARE: 3600,
@@ -56,6 +62,8 @@ CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_ODDS: 3600,
     KIND_PAGEPARSE: 1800,
     KIND_STATUS: 300,
+    KIND_WEEKLY: 600,
+    KIND_WEEKLY_STATUS: 300,
 }
 
 EXIT_OK = 0
@@ -140,6 +148,10 @@ def child_args(
         return ["today", "--race", jcd, str(rno), *cfg]
     if kind == KIND_STATUS:
         return ["today", "--status", *cfg]
+    if kind == KIND_WEEKLY:
+        return ["weekly", "--update", *cfg]
+    if kind == KIND_WEEKLY_STATUS:
+        return ["weekly", "--status", *cfg]
     raise ValueError(f"未知の種類: {kind!r}")
 
 
@@ -160,6 +172,10 @@ def jsonl_path(data_dir: Path, date: dt.date) -> Path:
 
 def stop_path(data_dir: Path) -> Path:
     return autorun_dir(data_dir) / "STOP"
+
+
+def weekly_stop_path(data_dir: Path) -> Path:
+    return today.today_dir(data_dir) / "weekly" / "STOP"
 
 
 def lock_path(data_dir: Path) -> Path:
@@ -520,6 +536,22 @@ class _Day:
         if res.exit_code != 0:
             self.log.anomaly(f"today --status が失敗（{_shown(res)}）")
 
+    def weekly(self) -> None:
+        """週次の並行記録（一日の最後）。失敗は異常の行だけで、その日を打ち切らない。"""
+        stop = weekly_stop_path(self.data_dir)
+        if stop.exists():
+            self.log.line(f"週次は止めてある: {stop}")
+            return
+        for kind, name in (
+            (KIND_WEEKLY, "weekly --update"),
+            (KIND_WEEKLY_STATUS, "weekly --status"),
+        ):
+            res = self.run_child(kind, child_args(kind, self.config_path), check_stop=False)
+            if res.exit_code != 0:
+                self.log.anomaly(
+                    f"週次の並行記録（{name}）が失敗（{_shown(res)}）：本判定には影響しない"
+                )
+
     def summary(self, races: list[_Race]) -> None:
         ts = self.now().isoformat(timespec="seconds")
         for r in races:
@@ -550,7 +582,7 @@ def run_day(
     sleep: Callable[[float], None] | None = None,
     log: DayLog | None = None,
 ) -> int:
-    """1 日分（朝の段取り → レース → status → まとめ）。終了コードを返す。"""
+    """1 日分（朝の段取り → レース → status → 週次 → まとめ）。終了コードを返す。"""
     now = now or _default_now
     sleep = sleep or time.sleep
     date = now().date()
@@ -571,6 +603,7 @@ def run_day(
             day.run_races(races)
     if day.abort_code is None and not day.stopped:
         day.status()
+        day.weekly()
     if day.stopped:
         day.summary(day.races)
         log.line("STOP で止めた")

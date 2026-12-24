@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import json
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -96,8 +97,15 @@ class FakeRunner:
         finally:
             self._busy = False
 
+    def main_calls(self) -> list[Call]:
+        """本判定の子だけ（s25 の週次の子 `weekly …` を除く）。"""
+        return [c for c in self.calls if c.argv[0] != "weekly"]
+
+    def weekly_cmds(self) -> list[str]:
+        return [c.cmd for c in self.calls if c.argv[0] == "weekly"]
+
     def cmds(self) -> list[str]:
-        return [c.cmd for c in self.calls]
+        return [c.cmd for c in self.main_calls()]
 
     def races(self) -> list[Call]:
         return [c for c in self.calls if c.is_race]
@@ -458,7 +466,7 @@ def test_autorun_makes_no_http_request(tmp_path: Path, monkeypatch) -> None:
     w = World(tmp_path, races=[("04", 1, hm(10))], prepared=False)
     write_log(w.cfg, [log_row(Y, "04", 1)])
     assert w.run_day() == 0
-    assert len(w.runner.calls) == 7
+    assert len(w.runner.main_calls()) == 7
 
 
 def test_attempts_per_race_bounded(tmp_path: Path) -> None:
@@ -636,7 +644,8 @@ def test_log_and_jsonl_written(tmp_path: Path) -> None:
         (f"{D:%Y%m%d}0401", 2, 0),
     ]
     assert races[0]["ts"].startswith("2026-01-15T09:53:00")
-    assert [r["kind"] for r in rows if r["kind"] != "race_outcome"][-1] == "status"
+    main = [r["kind"] for r in rows if r["kind"] not in ("race_outcome", "weekly", "weekly_status")]
+    assert main[-1] == "status"
     assert all(
         {"ts", "kind", "attempt", "exit_code", "elapsed_sec", "argv"} <= set(r)
         for r in rows
@@ -686,8 +695,8 @@ def test_child_exit_2_stops_the_day(tmp_path: Path, cmd: str) -> None:
 def test_status_runs_at_end(tmp_path: Path) -> None:
     w = World(tmp_path, races=[("04", 1, hm(10))])
     assert w.run_day() == 0
-    assert w.runner.calls[-1].argv == ["today", "--status", *CFG_ARGS]
-    assert w.runner.calls[-1].timeout == autorun.CHILD_TIMEOUT_SEC["status"]
+    assert w.runner.main_calls()[-1].argv == ["today", "--status", *CFG_ARGS]
+    assert w.runner.main_calls()[-1].timeout == autorun.CHILD_TIMEOUT_SEC["status"]
     assert "出力 today --status" in w.log_text
 
 
@@ -1025,7 +1034,12 @@ def test_child_argvs_accepted_by_cli_parser() -> None:
     assert (ns.command, ns.status) == ("today", True)
 
 
-def test_run_day_with_real_children(tmp_path: Path) -> None:
+def test_run_day_with_real_children(tmp_path: Path, monkeypatch) -> None:
+    # 子（python -m boatev）が、editable install の対応先でなく試験対象のツリーのコードを読む
+    root = str(Path(__file__).resolve().parent.parent)
+    monkeypatch.setenv(
+        "PYTHONPATH", os.pathsep.join(filter(None, [root, os.environ.get("PYTHONPATH")]))
+    )
     cfg_path = write_config(tmp_path)
     cfg = load_config(cfg_path)
     day = dt.datetime.now(today.JST).date()  # 子の today --status は本物の時計で動く
@@ -1038,6 +1052,7 @@ def test_run_day_with_real_children(tmp_path: Path) -> None:
     log = autorun.log_path(cfg.data_dir, day).read_text(encoding="utf-8")
     assert "起動前に締切" in log
     assert "終了 status: 終了コード 0" in log
+    assert "終了 weekly: 終了コード 0" in log and "終了 weekly_status: 終了コード 0" in log
     assert "bets_log 0 行" in log
     assert "today --race" not in log.replace("開始 race", "")
     assert not today.today_dir(cfg.data_dir).joinpath("bets_log").exists()
@@ -1108,3 +1123,109 @@ def test_cli_autorun_exec_wiring(tmp_path: Path, monkeypatch) -> None:
     assert Path(got["cwd"]) == cfg_path.resolve().parent
     assert got["runner"] == "RUNNER"
     assert got["cfg"].role == "exec"
+
+
+# ---------------------------------------------------------------- s25 週次の段（A16〜A18）
+
+
+def _weekly_calls(runner: FakeRunner) -> list[Call]:
+    return [c for c in runner.calls if c.argv[0] == "weekly"]
+
+
+def _main_calls(runner: FakeRunner) -> list[Call]:
+    return [c for c in runner.calls if c.argv[0] != "weekly"]
+
+
+def _weekly_stop(cfg) -> Path:
+    return Path(cfg.data_dir) / "today" / "weekly" / "STOP"
+
+
+def test_weekly_steps_at_end_of_day(tmp_path: Path) -> None:
+    assert (autorun.KIND_WEEKLY, autorun.KIND_WEEKLY_STATUS) == ("weekly", "weekly_status")
+    assert autorun.child_args("weekly", CONFIG) == ["weekly", "--update", *CFG_ARGS]
+    assert autorun.child_args("weekly_status", CONFIG) == ["weekly", "--status", *CFG_ARGS]
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    assert w.run_day() == 0
+    assert [c.cmd for c in w.runner.calls] == [
+        "today --settle",
+        f"odds --from {Y} --to {Y}",
+        f"pageparse --from {Y} --to {Y}",
+        f"today --settle --date {Y}",
+        "today --prepare",
+        "today --race 04 1",
+        "today --status",
+        "weekly --update",
+        "weekly --status",
+    ]
+    upd, st = _weekly_calls(w.runner)
+    assert (upd.timeout, st.timeout) == (600, 300)
+    for a, b in zip(w.runner.calls, w.runner.calls[1:], strict=False):
+        assert b.start >= a.end  # 1 本ずつ
+    text = w.log_text
+    assert "終了 weekly: 終了コード 0" in text
+    assert "終了 weekly_status: 終了コード 0" in text
+    assert text.index("開始 weekly_status") < text.index("まとめ:")
+    assert w.anomaly_lines() == []
+
+
+def _main_timeline(w: World) -> list[tuple[str, dt.datetime, dt.datetime]]:
+    return [(c.cmd, c.start, c.end) for c in _main_calls(w.runner)]
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        pytest.param(1, id="exit-1"),
+        pytest.param(2, id="exit-2"),
+        pytest.param((None, 600), id="timeout"),
+    ],
+)
+def test_weekly_failure_does_not_touch_main_steps(tmp_path: Path, outcome) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+
+    def make(sub: str, script: Script | None) -> World:
+        w = World(tmp_path / sub, races=races, prepared=False, script=script)
+        write_log(w.cfg, [log_row(Y, "04", 1)])
+        return w
+
+    ok = make("ok", None)
+    assert ok.run_day() == 0
+
+    def script(call: Call):
+        return outcome if call.cmd == "weekly --update" else 0
+
+    ng = make("ng", script)
+    assert ng.run_day() == 1  # 異常あり（打ち切りの 2 にしない）
+    # 本判定の子の順序と時刻は、週次が成功する場合と同じ
+    assert _main_timeline(ng) == _main_timeline(ok)
+    assert "today --status" in [c.cmd for c in _main_calls(ng.runner)]
+    # --update が失敗しても --status は動く
+    assert [c.cmd for c in _weekly_calls(ng.runner)] == ["weekly --update", "weekly --status"]
+    (line,) = ng.anomaly_lines()
+    assert "週次" in line and "weekly --update" in line and "本判定には影響しない" in line
+    assert "まとめ:" in ng.log_text
+
+
+def test_weekly_stop_file_skips_weekly_only(tmp_path: Path) -> None:
+    w = World(tmp_path, races=[("04", 1, hm(12))], prepared=False)
+    write_log(w.cfg, [log_row(Y, "04", 1)])
+    stop = _weekly_stop(w.cfg)
+    stop.parent.mkdir(parents=True)
+    stop.write_text("", encoding="utf-8")
+    assert w.run_autorun() == 0
+    assert _weekly_calls(w.runner) == []
+    assert [c.cmd for c in w.runner.calls][-2:] == ["today --race 04 1", "today --status"]
+    assert f"週次は止めてある: {stop}" in w.log_text
+    assert w.anomaly_lines() == []
+
+
+def test_weekly_not_run_when_day_aborted(tmp_path: Path) -> None:
+    w = World(
+        tmp_path,
+        races=[("04", 1, hm(10))],
+        prepared=False,
+        script=code_for({"today --prepare": [2]}),
+    )
+    assert w.run_autorun() == 2
+    assert w.runner.weekly_cmds() == []

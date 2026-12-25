@@ -430,3 +430,89 @@ class PageSession:
     @property
     def starts(self) -> list[float]:
         return [t for _, t in self.calls]
+
+
+# ---------------------------------------------------------------- s26 シャドー記録の部品
+
+
+def build_race_base(root: Path) -> None:
+    """root に --race の世界（準備済みの当日＝合成 B と過去 K、合成モデル）を作る。
+
+    `tests/test_today.py::race_base` と同じ作り方（取得はしない。run_download は 0 を返す偽物）。
+    """
+    import contextlib
+
+    import pytest
+
+    from boatev import download, today
+
+    cfg = race_cfg(root)
+    place_b(cfg)
+    place_history(cfg)
+    with pytest.MonkeyPatch.context() as mp, contextlib.redirect_stdout(None):
+        mp.setattr(download, "run_download", lambda *a, **k: 0)
+        assert today.run_prepare(cfg, now=now_at()) == 0
+    save_synth_models(cfg.models_dir)
+
+
+def copy_race_base(base: Path, dest: Path, **kw):
+    """build_race_base で作った世界を dest に写し、その設定を返す。"""
+    import shutil
+
+    shutil.copytree(base / "data", dest / "data")
+    shutil.copytree(base / "models", dest / "models")
+    return race_cfg(dest, **kw)
+
+
+SNAPSHOT_LEAD_MIN = {"T-10": 10, "T-2": 2}
+
+
+def snapshot_rows(
+    *,
+    date: dt.date,
+    jcd: str,
+    rno: int,
+    close: dt.time,
+    label: str,
+    fetched_at: dt.datetime,
+    odds: dict[int, float | None] | None = None,
+    source: str = "snapshot",
+    page_file: str | None = None,
+) -> list[dict[str, Any]]:
+    """取れたスナップショット（status ok）の艇 1〜6 の行（plan 2.2 の snapshots の全列）。
+
+    odds は艇 → オッズ（既定は合成ページの値、0.0 は票数 0、None は欠場）。
+    """
+    from boatev.today import JST
+
+    vals: dict[int, float | None] = {b: float(v) for b, v in FIX_WIN_ODDS.items()}
+    vals.update(odds or {})
+    close_at = dt.datetime.combine(date, close, tzinfo=JST)
+    target = close_at - dt.timedelta(minutes=SNAPSHOT_LEAD_MIN[label])
+    tag = label.replace("-", "")
+    page = page_file or f"{jcd}_{rno:02d}_{tag}_{fetched_at:%H%M%S}.html"
+    rows = []
+    for b in range(1, 7):
+        v = vals.get(b)
+        state = "absent" if v is None else ("zero_votes" if v == 0.0 else "priced")
+        rows.append(
+            {
+                "race_id": f"{date:%Y%m%d}{jcd}{rno:02d}",
+                "date": date,
+                "jcd": jcd,
+                "rno": rno,
+                "close_time": close,
+                "label": label,
+                "boat": b,
+                "target_at": target,
+                "fetched_at": fetched_at,
+                "status": "ok",
+                "reason": None,
+                "odds_state": state,
+                "odds": v if state == "priced" else None,
+                "page_file": page,
+                "recorded_at": fetched_at,
+                "source": source,
+            }
+        )
+    return rows

@@ -14,6 +14,13 @@ runner（`Callable[[list[str], float], ChildResult]`）に任せ、時計も `no
 週次の並行記録（`boatev weekly`）は、一日の最後（`today --status` の後、まとめの前）に
 `--update` → `--status` を 1 回ずつ回す。本判定の段より後で、失敗しても `[異常]` にするだけで
 打ち切らない。`data/today/weekly/STOP` があれば週次の 2 段だけ飛ばす。
+
+s26：本判定の空きで T-10・T-2 のオッズのスナップショット（`today --snapshot`、記録だけ）を
+1 本ずつ取る（`snapshots=True`）。本判定の試行が先で、次の本判定の試行まで `SNAPSHOT_GUARD`
+以上あるときだけ始める。スナップショットは本判定の状態を読むだけで書かず、`[異常]` にせず、
+例外はその日の残りのスナップショットをやめるだけ（本判定の子・時刻・終了コード・最後の行は
+スナップショットを切ったときと同じ）。`data/today/shadow/STOP` があればスナップショットの子だけ
+起動しない。
 """
 
 from __future__ import annotations
@@ -31,7 +38,7 @@ import traceback
 from collections.abc import Callable
 from pathlib import Path
 
-from boatev import betslog, fetch, parse, today
+from boatev import betslog, fetch, parse, shadow, today
 from boatev.config import Config
 
 JST = today.JST
@@ -55,6 +62,7 @@ KIND_PAGEPARSE = "pageparse"
 KIND_STATUS = "status"
 KIND_WEEKLY = "weekly"
 KIND_WEEKLY_STATUS = "weekly_status"
+KIND_SNAPSHOT = "snapshot"
 CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_RACE: 300,
     KIND_PREPARE: 3600,
@@ -64,7 +72,19 @@ CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_STATUS: 300,
     KIND_WEEKLY: 600,
     KIND_WEEKLY_STATUS: 300,
+    KIND_SNAPSHOT: 35,
 }
+
+# s26 スナップショット（T-10・T-2）。窓 = [締切 − リード, 締切 − リード + 窓の長さ]
+SNAPSHOT_LEAD: dict[str, dt.timedelta] = dict(shadow.SNAPSHOT_LEAD)
+SNAPSHOT_WINDOW: dict[str, dt.timedelta] = {
+    shadow.LABEL_T10: dt.timedelta(seconds=120),
+    shadow.LABEL_T2: dt.timedelta(seconds=60),
+}
+# 次の本判定の試行までこれ以上あるときだけスナップショットの子を始める（子の上限 + 5 秒）
+SNAPSHOT_GUARD = dt.timedelta(seconds=40)
+SNAPSHOT_SKIP = "snapshot_skip"  # jsonl：autorun が取らなかった・欠測を書いたもの
+SNAP_SKIP_SHADOW_STOP = "shadow_stop"  # jsonl の理由：shadow/STOP で子を起動しなかった（行なし）
 
 EXIT_OK = 0
 EXIT_ANOMALY = 1
@@ -127,10 +147,12 @@ def child_args(
     date: dt.date | None = None,
     jcd: str | None = None,
     rno: int | None = None,
+    label: str | None = None,
 ) -> list[str]:
     """子の CLI 引数（`python -m boatev` の後ろ）。autorun が作る引数はここだけで作る。
 
-    settle は date があれば `--date`、odds・pageparse は date の 1 日、race は jcd・rno を使う。
+    settle は date があれば `--date`、odds・pageparse は date の 1 日、race は jcd・rno、
+    snapshot は jcd・rno・label を使う。
     """
     cfg = ["--config", str(config_path)]
     if kind == KIND_SETTLE:
@@ -146,6 +168,10 @@ def child_args(
         if jcd is None or rno is None:
             raise ValueError("race には jcd と rno が要る")
         return ["today", "--race", jcd, str(rno), *cfg]
+    if kind == KIND_SNAPSHOT:
+        if jcd is None or rno is None or label is None:
+            raise ValueError("snapshot には jcd・rno・label が要る")
+        return ["today", "--snapshot", jcd, str(rno), label, *cfg]
     if kind == KIND_STATUS:
         return ["today", "--status", *cfg]
     if kind == KIND_WEEKLY:
@@ -241,6 +267,43 @@ class _Race:
         return self.close - LAST_START
 
 
+@dataclasses.dataclass(frozen=True)
+class SnapshotSlot:
+    """1 つの (レース, ラベル) のスナップショットの予定。窓は [window_start, window_end]。"""
+
+    race_id: str
+    jcd: str
+    rno: int
+    label: str
+    close: dt.datetime
+    window_start: dt.datetime
+    window_end: dt.datetime
+
+
+def _slot_order(s: SnapshotSlot) -> tuple:
+    return (s.window_end, s.close, s.race_id, s.label)
+
+
+def plan_snapshots(races: list[_Race], start: dt.datetime) -> list[SnapshotSlot]:
+    """スナップショットの予定（窓の終わりが早い順、同じなら締切、race_id）。
+
+    締切の無いレース・起動時に結末の決まっていたレース（起動前に締切・記録済み）は対象外。
+    起動時（start）に窓が過ぎていたものは入れない。
+    """
+    slots = []
+    for r in races:
+        if r.close is None or r.outcome is not None:
+            continue
+        for label in shadow.LABELS:
+            ws = r.close - SNAPSHOT_LEAD[label]
+            we = ws + SNAPSHOT_WINDOW[label]
+            if we < start:
+                continue
+            slots.append(SnapshotSlot(r.race_id, r.jcd, r.rno, label, r.close, ws, we))
+    slots.sort(key=_slot_order)
+    return slots
+
+
 def _default_now() -> dt.datetime:
     return dt.datetime.now(JST)
 
@@ -259,6 +322,7 @@ class _Day:
         sleep: Callable[[float], None],
         log: DayLog,
         date: dt.date,
+        snapshots: bool = False,
     ) -> None:
         self.cfg = cfg
         self.data_dir = Path(cfg.data_dir)
@@ -271,6 +335,16 @@ class _Day:
         self.abort_code: int | None = None  # 子の終了 2 で打ち切るとき
         self.stopped = False
         self.races: list[_Race] = []
+        # s26 スナップショット（本判定の状態は読むだけで、ここにあるものだけを書く）
+        self.snapshots = snapshots
+        self._snap_todo: list[SnapshotSlot] = []
+        self._snap_active = False  # False ならその日の残りのスナップショットはしない
+        self._snap_planned = 0
+        self._snap_children = 0
+        self._snap_missing_written = 0
+        self._snap_not_taken = 0
+        self._snap_error: str | None = None
+        self._snap_stop_logged = False
 
     # -- 待ち・STOP
 
@@ -457,9 +531,12 @@ class _Day:
 
         pending = [r for r in races if r.outcome is None]
         self.log.line(f"レース: {len(races)} 件中 {len(pending)} 件を実行する")
+        self.snap_plan(races, start)
         bad = 0
         while pending:
             r = min(pending, key=lambda x: (x.next_time, x.close))
+            # 次の本判定の試行（pending の next_time の最小）までの空きでスナップショットを取る
+            self.snap_until(r.next_time)
             if not self.wait_until(r.next_time):
                 break
             if self.now() > r.last_start:  # 前のレースに時間を取られて間に合わない
@@ -484,6 +561,7 @@ class _Day:
                     self.log.anomaly(
                         f"{bad} レース続けて失敗か展示前のまま: その日のレースを打ち切る"
                     )
+                    self._snap_active = False  # 打ち切りの後はスナップショットもしない
                     break
         for r in pending:
             if r.outcome is None:
@@ -526,6 +604,171 @@ class _Day:
         if r.errors >= MAX_ERROR_ATTEMPTS or r.next_time > r.last_start:
             self.log.anomaly(f"{r.race_id}: 失敗（{_shown(res)}、{r.attempts} 回試行）")
             r.outcome = FAILED
+
+    # -- s26 スナップショット（T-10・T-2）
+    #
+    # 本判定の状態（pending・next_time・attempts・errors・last・outcome・bad）は読むだけで書かない。
+    # day.stopped は立てない（autorun の STOP は見るだけで、待ちをやめて本判定の
+    # wait_until に戻る）。
+    # 例外はすべてここで受けて、その日の残りのスナップショットをやめる（[異常] にしない）。
+
+    def _snap_give_up(self, where: str, e: BaseException) -> None:
+        self._snap_active = False
+        self._snap_error = f"{type(e).__name__}: {e}"
+        with contextlib.suppress(Exception):
+            self.log.line(
+                f"スナップショット: {where}で例外（{self._snap_error}）: "
+                "その日の残りのスナップショットはしない（本判定はそのまま）"
+            )
+
+    def snap_plan(self, races: list[_Race], start: dt.datetime) -> None:
+        if not self.snapshots:
+            return
+        try:
+            self._snap_todo = list(plan_snapshots(races, start))
+            self._snap_planned = len(self._snap_todo)
+            self._snap_active = True
+            self.log.line(f"スナップショット: {self._snap_planned} 件を予定（T-10・T-2）")
+        except Exception as e:
+            self._snap_todo = []
+            self._snap_give_up("予定の組み立て", e)
+
+    def snap_until(self, deadline: dt.datetime | None) -> None:
+        """窓の来たスナップショットを 1 本ずつ取る。deadline（次の本判定の試行）があれば、
+        そこまで SNAPSHOT_GUARD 以上あるときだけ始める。None は一日の最後の段（本判定なし）。
+        autorun の STOP があれば何もせずに戻る。"""
+        if not (self.snapshots and self._snap_active):
+            return
+        try:
+            self._snap_until(deadline)
+        except Exception as e:
+            self._snap_give_up("スナップショットの段", e)
+
+    def _snap_stop(self) -> bool:
+        return self.stopped or stop_path(self.data_dir).exists()
+
+    def _snap_until(self, deadline: dt.datetime | None) -> None:
+        # 1 回の処理（欠測の書き込み 1 件・子 1 本・待ち）ごとに now を読み直し、次の本判定まで
+        # GUARD 未満（時刻が来ている場合を含む）なら何も書かず・何も起動せずに戻る。
+        # 書けなかった no_slot は次の空きか一日の最後の段で書く。
+        while self._snap_active and self._snap_todo:
+            if self._snap_stop():
+                return
+            now = self.now()
+            if deadline is not None and deadline - now < SNAPSHOT_GUARD:
+                return
+            expired = [s for s in self._snap_todo if s.window_end < now]
+            if expired:
+                s = min(expired, key=_slot_order)
+                self._snap_todo.remove(s)
+                self._snap_not_taken += 1
+                self._snap_write_missing(s, shadow.REASON_NO_SLOT, skip_always=True)
+                continue
+            ready = [s for s in self._snap_todo if s.window_start <= now]
+            if ready:
+                slot = min(ready, key=_slot_order)
+                self._snap_todo.remove(slot)
+                self._snap_take(slot)
+                continue
+            nxt = min(s.window_start for s in self._snap_todo)
+            if deadline is not None and deadline - nxt < SNAPSHOT_GUARD:
+                return
+            self._snap_wait(nxt)
+
+    def _snap_wait(self, target: dt.datetime) -> None:
+        """target まで待つ（STOP_POLL_SEC ごとに autorun の STOP を見るだけ。あれば戻る）。"""
+        while not self._snap_stop():
+            remaining = (target - self.now()).total_seconds()
+            if remaining <= 0:
+                return
+            self.sleep(min(remaining, STOP_POLL_SEC))
+
+    def _snap_skip_record(self, slot: SnapshotSlot, reason: str) -> None:
+        self.log.record(
+            {
+                "ts": self.now().isoformat(timespec="seconds"),
+                "kind": SNAPSHOT_SKIP,
+                "race_id": slot.race_id,
+                "label": slot.label,
+                "reason": reason,
+            }
+        )
+
+    def _snap_take(self, slot: SnapshotSlot) -> None:
+        """1 つの (レース, ラベル) を 1 回だけ試す（再試行しない）。"""
+        if shadow.stop_path(self.data_dir).exists():
+            if not self._snap_stop_logged:
+                self._snap_stop_logged = True
+                self.log.line(
+                    f"スナップショットは止めてある: {shadow.stop_path(self.data_dir)}"
+                    "（子を起動しない。本判定はそのまま）"
+                )
+            self._snap_not_taken += 1
+            self._snap_skip_record(slot, SNAP_SKIP_SHADOW_STOP)
+            return
+        args = child_args(
+            KIND_SNAPSHOT, self.config_path, jcd=slot.jcd, rno=slot.rno, label=slot.label
+        )
+        self._snap_children += 1
+        res = self.run_child(KIND_SNAPSHOT, args, race_id=slot.race_id, check_stop=False)
+        if res.exit_code == 0:  # 子を信じる（行を書いたか ok が既にある）
+            return
+        reason = shadow.REASON_TIMEOUT if res.exit_code is None else shadow.REASON_CHILD_ERROR
+        rows = shadow.read_day(self.data_dir, shadow.TABLE_SNAPSHOTS, self.date)
+        if any(r["race_id"] == slot.race_id and r["label"] == slot.label for r in rows):
+            self.log.line(
+                f"スナップショット {slot.race_id} {slot.label}: 子が{_shown(res)}だが行はある"
+            )
+            return
+        self._snap_write_missing(slot, reason, skip_always=False)
+
+    def _snap_write_missing(self, slot: SnapshotSlot, reason: str, *, skip_always: bool) -> None:
+        rows = shadow.missing_rows(
+            race_id=slot.race_id,
+            date=self.date,
+            jcd=slot.jcd,
+            rno=slot.rno,
+            close_time=slot.close.time(),
+            label=slot.label,
+            reason=reason,
+            source=shadow.SOURCE_AUTORUN,
+            recorded_at=self.now(),
+        )
+        wrote = shadow.record_snapshot(self.data_dir, self.date, rows)
+        if wrote:
+            self._snap_missing_written += 1
+        if wrote or skip_always:
+            self._snap_skip_record(slot, reason)
+        self.log.line(
+            f"スナップショット {slot.race_id} {slot.label}: 欠測 {reason}"
+            + ("" if wrote else "（行が既にあるので書かない）")
+        )
+
+    def snap_final(self) -> None:
+        """一日の最後の段（status・週次の後）の残りのスナップショット。STOP なら残りをやめる。"""
+        self.snap_until(None)
+
+    def snap_report(self) -> None:
+        """まとめの前の 1 行（shadow.day_report と autorun の数）。"""
+        if not self.snapshots:
+            return
+        try:
+            try:
+                text = shadow.day_report(self.data_dir, self.date).text()
+            except Exception as e:
+                text = (
+                    f"スナップショット {self.date.isoformat()}: "
+                    f"まとめを作れない（{type(e).__name__}: {e}）"
+                )
+            left = len(self._snap_todo)
+            note = f"・例外で中止（{self._snap_error}）" if self._snap_error else ""
+            self.log.line(
+                f"{text}（autorun: 予定 {self._snap_planned}・子 {self._snap_children}・"
+                f"欠測を書いた {self._snap_missing_written}・取らなかった {self._snap_not_taken}・"
+                f"未実施 {left}{note}）"
+            )
+        except Exception:
+            pass
 
     # -- 最後
 
@@ -581,14 +824,16 @@ def run_day(
     now: Callable[[], dt.datetime] | None = None,
     sleep: Callable[[float], None] | None = None,
     log: DayLog | None = None,
+    snapshots: bool = True,
 ) -> int:
-    """1 日分（朝の段取り → レース → status → 週次 → まとめ）。終了コードを返す。"""
+    """1 日分（朝の段取り → レース → status → 週次 → 残りのスナップショット → まとめ）。
+    終了コードを返す。snapshots=False ならスナップショット（s26）を取らない。"""
     now = now or _default_now
     sleep = sleep or time.sleep
     date = now().date()
     if log is None:
         log = DayLog(Path(cfg.data_dir), date, now)
-    day = _Day(cfg, Path(config_path).resolve(), runner, now, sleep, log, date)
+    day = _Day(cfg, Path(config_path).resolve(), runner, now, sleep, log, date, snapshots)
     log.line(f"autorun 開始: {date}")
     if day.stop_requested():
         return EXIT_OK
@@ -604,6 +849,8 @@ def run_day(
     if day.abort_code is None and not day.stopped:
         day.status()
         day.weekly()
+        day.snap_final()
+    day.snap_report()
     if day.stopped:
         day.summary(day.races)
         log.line("STOP で止めた")
@@ -741,6 +988,7 @@ def run_autorun(
     runner: Runner,
     now: Callable[[], dt.datetime] | None = None,
     sleep: Callable[[float], None] | None = None,
+    snapshots: bool = True,
 ) -> int:
     """二重起動の防止・ログを開く・内部エラーと中断の捕捉を含む外側。終了コードを返す。"""
     now = now or _default_now
@@ -755,7 +1003,15 @@ def run_autorun(
                 log.anomaly(f"別の autorun が動いている: ロックファイル {lock_path(data_dir)}")
                 return EXIT_LOCKED
             try:
-                return run_day(cfg, config_path, runner=runner, now=now, sleep=sleep, log=log)
+                return run_day(
+                    cfg,
+                    config_path,
+                    runner=runner,
+                    now=now,
+                    sleep=sleep,
+                    log=log,
+                    snapshots=snapshots,
+                )
             finally:
                 with contextlib.suppress(OSError):
                     fetch._unlock(lock_file)

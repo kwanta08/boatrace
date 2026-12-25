@@ -55,6 +55,7 @@ from boatev import (
     pages,
     parse,
     parse_pages,
+    shadow,
 )
 from boatev.betting import BettingRules
 from boatev.config import PAGE_INTERVAL_MIN, Config
@@ -1394,6 +1395,9 @@ def _race_locked(
             bp=parsed["beforeinfo"],
             op=parsed["odds"],
             odds_at=fetched_at["odds"],
+            odds_page=today_page_path(
+                cfg.data_dir, "odds", jcd, rno, date, fetched_at["odds"]
+            ).name,
         )
     except KeyboardInterrupt:
         interrupted = True
@@ -1424,6 +1428,7 @@ def _decide_and_record(
     bp: parse_pages.BeforeInfoPage,
     op: parse_pages.OddsPage,
     odds_at: dt.datetime,
+    odds_page: str | None = None,
 ) -> int:
     data_dir = cfg.data_dir
     before_rows = pageparse.beforeinfo_rows(bp)
@@ -1528,6 +1533,31 @@ def _decide_and_record(
     except (OSError, pa.ArrowException) as e:
         print(f"bets_log・odds_t5 を読み書きできない: {e}")
         return EXIT_ERRORS
+
+    # s26 シャドー記録：全艇の p・q・p*・EV・T-5 オッズ（本判定の記録の後。配列は読むだけ）。
+    # 失敗しても判定・記録・表示・終了コードは変えない（1 行だけ出す）
+    try:
+        shadow.write_probs(
+            data_dir,
+            date,
+            rid,
+            shadow.probs_rows(
+                log_row=row,
+                boats=boats,
+                p=p,
+                q=q,
+                ps=ps,
+                odds=op.odds,
+                zero_votes=op.zero_votes,
+                absent=op.absent,
+                odds_at=odds_at,
+                features_version=features.FEATURES_VERSION,
+                odds_page=odds_page,
+            ),
+        )
+    except Exception as e:
+        why = " ".join(f"{type(e).__name__}: {e}".split())  # 1 行に
+        print(f"[記録拡張] 全艇の記録を書けなかった（本判定は記録済み）: {why}")
 
     # ここからは記録の後
     _print_race_table(
@@ -1734,6 +1764,27 @@ def run_settle(
         except (OSError, pa.ArrowException) as e:
             print(f"bets_log・odds_t5 を読み書きできない（書いていない）: {e}")
             return EXIT_ERRORS
+        # s26 シャドー記録：確定オッズの全艇結合（確定オッズが 1 件以上のときだけ）。
+        # 失敗しても精算の結果・表示・終了コードは変えない（1 行だけ出す）
+        if final_odds:
+            try:
+                shadow.write_final(
+                    data_dir,
+                    day,
+                    shadow.final_rows(
+                        log_rows=new_rows,
+                        t5_rows=t5_rows,
+                        probs=shadow.read_day(data_dir, shadow.TABLE_PROBS, day),
+                        final_odds=final_odds,
+                        joined_at=settled_at,
+                    ),
+                )
+            except Exception as e:
+                why = " ".join(f"{type(e).__name__}: {e}".split())  # 1 行に
+                print(
+                    "[記録拡張] 確定オッズの全艇結合を書けなかった（本判定の精算は記録済み）: "
+                    + why
+                )
     except KeyboardInterrupt:
         print("中断した。boatev today --settle を再実行する（何度でもやり直せる）")
         return EXIT_INTERRUPTED

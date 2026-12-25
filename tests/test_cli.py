@@ -1316,3 +1316,113 @@ def test_weekly_cli_usage(valid_config, tmp_path, monkeypatch, no_network, capsy
     assert main(["weekly", "--status", *cfg]) == 8
     assert [n for n, _ in calls] == ["update", "status"]
     assert all(c.data_dir == tmp_path / "data" for _, c in calls)
+
+
+# ---------------------------------------------------------------- s26 today --snapshot・autorun
+
+
+@pytest.fixture
+def recorded_snapshot(monkeypatch):
+    """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+    import importlib
+    import inspect
+
+    try:
+        snapshot = importlib.import_module("boatev.snapshot")
+    except ImportError:
+        pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+    sig = inspect.signature(snapshot.run_snapshot)
+    calls: list[tuple[tuple, dict]] = []
+
+    def fake(*args, **kwargs):
+        sig.bind(*args, **kwargs)
+        calls.append((args, kwargs))
+        return 21
+
+    monkeypatch.setattr(snapshot, "run_snapshot", fake)
+    return calls
+
+
+def test_today_snapshot_dispatch(valid_config, recorded_snapshot, tmp_path, no_network):
+    cfg = ["--config", str(valid_config)]
+    assert main(["today", "--snapshot", "4", "1", "T-10", *cfg]) == 21
+    assert main(["today", "--snapshot", "24", "12", "T-2", *cfg]) == 21
+    assert [(a[1:], k) for a, k in recorded_snapshot] == [
+        (("04", 1, "T-10"), {}),
+        (("24", 12, "T-2"), {}),
+    ]
+    assert recorded_snapshot[0][0][0].data_dir == tmp_path / "data"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        pytest.param(["4", "1", "T-5"], id="label-T-5"),
+        pytest.param(["4", "1", "t-10"], id="label-lower"),
+        pytest.param(["4", "1", "T10"], id="label-no-dash"),
+        pytest.param(["25", "1", "T-10"], id="jcd"),
+        pytest.param(["4", "13", "T-2"], id="rno"),
+    ],
+)
+def test_today_snapshot_rejects_bad_args(
+    values, valid_config, recorded_snapshot, recorded_today, no_network
+):
+    assert _exit_code(["today", "--snapshot", *values, "--config", str(valid_config)]) == 2
+    assert recorded_snapshot == [] and recorded_today == []
+
+
+def test_today_snapshot_rejects_date(valid_config, recorded_snapshot, no_network, capsys):
+    argv = ["today", "--snapshot", "4", "1", "T-10", "--date", "2026-12-08"]
+    assert _exit_code([*argv, "--config", str(valid_config)]) == 2
+    assert "--date" in capsys.readouterr().err
+    assert recorded_snapshot == []
+
+
+def test_today_snapshot_is_exclusive_with_other_modes(valid_config, recorded_snapshot, no_network):
+    with pytest.raises(SystemExit) as e:
+        main(
+            [
+                "today",
+                "--snapshot",
+                "4",
+                "1",
+                "T-10",
+                "--race",
+                "4",
+                "1",
+                "--config",
+                str(valid_config),
+            ]
+        )
+    assert e.value.code == 2
+    assert recorded_snapshot == []
+
+
+def test_cli_autorun_enables_snapshots(tmp_path, monkeypatch):
+    import inspect
+
+    from boatev import autorun
+
+    text = (
+        (ROOT / "config.example.yaml")
+        .read_text(encoding="utf-8")
+        .replace("role: dev", "role: exec")
+    )
+    for key in ("data", "models", "reports"):
+        text = text.replace(f"{key}_dir: {key}", f"{key}_dir: {(tmp_path / key).as_posix()}")
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text(text, encoding="utf-8")
+    sig = inspect.signature(autorun.run_autorun)
+    got: dict = {}
+
+    def fake(*args, **kwargs):
+        bound = sig.bind(*args, **kwargs)
+        bound.apply_defaults()
+        got.update(bound.arguments)
+        return 0
+
+    monkeypatch.setattr(autorun, "run_autorun", fake)
+    monkeypatch.setattr(autorun, "subprocess_runner", lambda **kw: "RUNNER")
+    monkeypatch.setattr("subprocess.run", lambda *a, **k: pytest.fail("子を起動した"))
+    assert main(["autorun", "--config", str(cfg_path)]) == 0
+    assert got["snapshots"] is True

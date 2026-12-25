@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24（s25-weekly-balance-limit）
+updated: 2026-12-25（s26-odds-decay-recording）
 plan: max
 spec: docs/spec.md
 branch: feature/boatev
@@ -35,6 +35,7 @@ branch: feature/boatev
 | 9 | `betting` | 実装順序 12、買い目決定と資金管理 | ① EV・最低勝率・オッズ上限・1 レース 1 点・ケリー k=0.25・1 点上限（資金 2% と上限額）・100 円単位切り捨て ② 月 1 万円の上限を超える買い目を出さない、日次損切り（月予算の 10%）③ 境界値テスト | mid | 8 | なし | 完了（2026-12-12、`s09-betting`） |
 | 10 | `backtest` | 実装順序 12・13、検証（評価指標・比較対象） | ① 回収率（控除込み＝実払戻ベース）・ベット数・的中率・最大 DD・月別収支・ブートストラップ 95%CI・オッズ帯別をレポート（HTML/CSV）② 比較対象（均等買い≈75%、1 号艇、市場 q だけ）③ テスト期間は一度だけ実行できる仕組み（ゲート 1 判定の記録）。ループ内ではテスト期間のデータで実行しない | mid | 9 | なし（本番データでの実行は利用者） | 完了（2026-12-13、`s10-backtest`。実データの valid 実行は検証期間 0 日・モデル未学習のためデータ不足で未実施。ゲート 1 は未実行＝利用者が一度だけ。2026-12-22 `s14-tokubarai-settle` で単勝特払いのレースを全艇 70 円で精算）。2026-12-22 `s16-train-valid`：実データの valid バックテストを実施（上限なし 140.1%・17,687 件、要判断あり。s16 節）） |
 | 11 | `today` | 実装順序 14、当日の運用フロー | ① `today --prepare` と `today --race <場> <R>` で直前情報・オッズを 1 回ずつ取り、p・p*・EV・賭け金 or「見送り」を出す ② bets_log に追記（placed・実購入額の記録口、締切 5 分前オッズ T-5）③ 月予算・日次損切りを当日分にも適用 | mid | 3, 5, 9 | 実運用は利用者 | 完了（2026-12-14、`s11-today`。ゲート 1 判定の月予算上限外しも実施。today の実データ取得スモークは長期取得と競合するため未実施、実データの買い目確認はモデル未学習で未実施。2026-12-22 `s14-tokubarai-settle` で `--settle`・`--record` の単勝特払いを全艇 70 円で精算。2026-12-23 `s19-paper-prep-candidate-log`：上限・100 円未満で見送った行に候補艇・p*・EV・オッズを記録（bets_log に列 `candidate_boat`）。2026-12-23 `s21-paper-prep-today-smoke`：実データのスモークを実施（`--prepare`・`--race`・`--record`・`--status` が実データで最後まで動き記録された。締切前のオッズページの形に parse を合わせた）。2026-12-23 `s22-paper-prep-gate2-criterion2`：直前情報に展示が無いと `--race` は「展示前」と出して終了 3・何も記録しない（オッズは取らない）。2026-12-23 `s24-paper-trade-ops`：当日運用を 1 日分自動で回す `boatev autorun` とタスク `BoatEvPaperTrade`（毎朝 05:40）を追加、ペーパートレードは 2026-12-24 から自動運用。2026-12-24 `s25-weekly-balance-limit`：週次残高連動上限（週上限＝残高の 10%）を仮想残高で並行記録する `boatev weekly` を追加、autorun が一日の最後に回す。本判定は不変） |
+| 12 | `s26-odds-decay-recording`（`today` の拡張） | 当日の運用フロー（オッズ減衰の記録） | ① `today --race` が判定時点の全艇の p・q・p\*・EV・T-5 オッズと状態・モデル版数を記録（買い・候補は bets_log と一致）② autorun が締切 10 分前・2 分前のオッズを記録だけのために取り（判定に使わない、取れない回は理由つき欠測）、取得時刻は T-10 < T-5 < T-2 < 締切 ③ 翌朝の精算で全艇の確定オッズを結合 ④ 本判定（子の引数・時刻・終了コード・表示）・既存の記録・モデル・設定は不変、記録拡張の失敗は本判定に影響しない | high | 11 | 実行PCのみ（ページ取得は 3 秒間隔・直列） | 完了（2026-12-25、`s26-odds-decay-recording`） |
 
 ## s01-scaffold-precheck で済んだこと・後続への申し送り（2026-10-24）
 
@@ -662,6 +663,30 @@ s25 は、利用者が実弾移行時に切り替える候補の「週次残高�
   - 記録の開始日より前の日は、後で入力をさかのぼって書いても再生しない。最初の週を早めたいときは退避して作り直す
   - 週次の戻し方：`data\today\weekly\STOP` を作る（置いた後に動く週次の段から効く。実行中の autorun でも一日の最後の段の前に置けば当日から。飛ばした日は次の `--update` が追いつく）。コードは本番ツリーで、その日の autorun の「まとめ」の後に `git revert`
 
+## s26-odds-decay-recording で済んだこと・後続への申し送り（2026-12-25、実行PC）
+
+s26 は、締切までのオッズの減衰を後で分析するための記録だけを足した（本判定・賭け金・`--race` の時刻は変えない）。作業記録は `.claude/loop/s26-odds-decay-recording/`（`brief.md`・`plan.md`（revision 2）・`api.md`・`W0/`〜`W4/`・`state.md`）。
+
+- **済み**（設計の要点。詳細は plan 2 節、書き方は spec「当日の運用フロー」のオッズ減衰の記録）：
+  - **置き場**：`data/today/shadow/` に `probs`・`snapshots`・`final`（日ごとの parquet、`boatev/shadow.py`）、`pages/`（スナップショットの生 HTML）、`STOP`。追加だけで既存の `data/today/` は変えない。ロックは `.locks/shadow.lock`
+  - **`today --race`**：bets_log・odds_t5 を書いた後に、全艇の p・q・p\*・EV・T-5 オッズと状態（priced / zero_votes / absent / unlisted）・モデル版数を `shadow/probs` に書く。失敗しても `[記録拡張]` の 1 行だけで本判定は変わらない
+  - **`today --snapshot JCD R LABEL`**（`boatev/snapshot.py`）：T-10・T-2 のオッズページを 1 回取り、艇 1〜6 を `shadow/snapshots` に記録する。判定はしない。取得時刻が T-10 < T-5 < T-2 < 締切でなければ ok として書かず欠測（理由つき）にする
+  - **autorun**：スナップショットの子は本判定の後ろ・次の本判定まで 40 秒以上あるときだけ 1 本ずつ動かす（再試行しない、窓内に始められなければ `no_slot`）。失敗は `[異常]` にせず、`shadow/STOP` で子だけ止まる。`まとめ:` は最後の行のまま
+  - **`today --settle --date`**：確定オッズが 1 件以上あれば全艇の確定オッズを `shadow/final` に結合する
+- **検証**：ruff 2 本 exit 0、pytest **1,774 passed / 1 skipped**（本番ツリーで反映の後。skip は既存の `tests/test_precheck.py:530`。s25 の 1,621 から新規＝`tests/test_shadow.py`・`test_snapshot.py`（受入、赤で書いて以後無変更）・`test_shadow_rerun.py`・`test_snapshot_extra.py`・`test_autorun_snapshot_plan.py`・autorun と CLI の追加）。worktree では 1,710 passed / 65 skipped（skip は fixtures/real）。本判定の不変：①既存記録のリプレイ（`tools/replay_check.py`。本番の 12/24・12/25 の 172 レースを保存した直前情報・T-5 のオッズページから `today.run_race` で再生）で、bets_log の decided_at 以外の全列・odds_t5・レースごとの標準出力が旧コード（aeb72c0）と新コード（7dfade8）でバイト単位で一致、probs は全レースにあり買い・候補艇の値が bets_log と一致。本番の行との一致は 170/172（違う 2 行は 12/24 徳山 7R・11R の p など、判定は同じ。processed の races・entries が 12/25 05:40 の `--settle` の parse で上書きされた入力の違い）②受入テストで on/off の本判定の子（cmd・開始・終了コード）・status と週次の開始・[異常]・最後の行が一致（固定 12 場面・乱数 30 場面、評価役の密な乱数 400 場面）③本番の締切での砂場（`tools/sandbox_autorun.py`。12/24・12/25 × 本判定 18 秒・子 10 秒／本判定 26 秒・子が毎回 35 秒でタイムアウト）で on/off 一致、重なり 0・ガード違反 0、ふつうの場面は T-10・T-2 とも全レースで子が動いた④拡張記録の失敗の注入（write_probs・write_final・record_snapshot・day_report・plan_snapshots の例外、壊れた表、runner の例外、ロック）で本判定の記録・標準出力（`[記録拡張]` の 1 行を除く）・終了コードが同じ。`today.py` の変更は差し込みの 2 か所とファイル名の受け渡しだけ。`betslog.py`・`betting.py`・`backtest.py`・`config.py`・`config.example.yaml`・`weekly.py` は差分なし。`models/`・`reports/gate1_judgment.json`・`config.yaml` の sha256 は開始時と同じ。ゲート 1 は再実行していない。評価：plan 2 周（R1 MAJOR 4：STOP の拾い方・例外の囲い・表示の比較・W2 を high）、W1 2 周（R1 MAJOR：再実行＋失敗で古い probs が結合に混ざる）、W2 2 周（R1 MAJOR：終了 1 の経路のテスト）、W3 2 周（R1 MAJOR：時刻の来た本判定の前の欠測の書き込み）、全体差分 1 周 APPROVE。本物の子の起動（role=dev で取得前に終了）は 0.72〜0.78 秒。確定オッズの結合を本番の 12/24 で一時フォルダに作り（`tools/final_join_check.py`）、996 行・final_state priced 989・none 7
+- **反映**：開発は git worktree（ブランチ `s26-odds-decay-wip`）で行い、本番ツリーのコードは 12/25 の autorun が「まとめ」を書く（20:41:22、180 R：記録 170・展示前のまま 10、LastTaskResult 1）まで変えなかった。22:50 に本番ツリーで squash merge → 検証ゲート（ruff 2 本・pytest）→ コミット。反映の前後で `data/today/` の既存ファイル 737 件と保護ファイル 5 件の sha256 が同じ（`tools/hash_today.py`）。反映の後の砂場（本番の締切で on/off）も同じ結果、`boatev autorun --plan` は終了 0。タスク `BoatEvPaperTrade` は登録し直していない（操作は同じ `autorun`）。新しい記録が初めて動くのは **2026-12-26 05:40 の autorun**（朝の `--settle --date 12/25` で `shadow/final/20261225`、各レースで `shadow/probs`・`shadow/snapshots`）。初回の確認：12/26 の autorun のログの `まとめ:` の直前の「スナップショット …」の行と `[記録拡張]` の有無
+- **決定**（ADR の代わり。理由と却下した案は vault-notes）：
+  - 判定時点の全艇の値は `today --race` が bets_log を書いた直後に別の表に記録する（却下：後で再計算＝processed が翌朝上書きされる、bets_log に列を足す）
+  - T-10・T-2 は autorun が本判定の空き（次の本判定の試行まで 40 秒以上）でだけ別の子で 1 回ずつ取る（却下：`--race` の中で取る、別タスクで並行に回す、再試行する）
+  - 確定オッズの全艇結合は `--settle` の中で `shadow/final` に作り直す（却下：bets_log の見送りの行に final_odds を書く）
+- **要判断（利用者）**：仮決め（plan 6 節。どれも取り消しやすい）を推奨のままにするか：①置き場と表の形（`data/today/shadow/`、縦持ち、艇 1〜6）②窓 T-10 120 秒・T-2 60 秒、子の上限 35 秒・ガード 40 秒、再試行なし③T-2 は本判定が記録されなかったレースでも取る④最後の T-2 は status・週次の後（`まとめ:` は最終締切の約 1 分前に遅れる）⑤12/24・12/25 の probs は作らない⑥`shadow/STOP` でスナップショットだけ止める。ほかに、ページの要求が 1 レースあたり 2 件から最大 4 件に増える（1 日およそ 170 R × 2 = 340 件増、間隔の規則は同じ）
+- **後続への申し送り**：
+  - 減衰モデルの推定とシャドー採点は別タスク（記録が溜まってから）
+  - 票数は単勝オッズのページに艇ごとの表示が無いので記録していない
+  - 12/24・12/25 は `shadow/probs` が無い（再計算しない）。`shadow/final` はこの 2 日は bets_log の買い・候補艇の p だけ
+  - 過去日の再生は、翌朝の parse で processed の races・entries が上書きされるので、本番の記録と完全には一致しない（入力の違い。旧コードと新コードの比較は同じ入力なので影響しない）
+  - 戻し方：`data/today/shadow/STOP` でスナップショットの子だけ止める。全部戻すときは、その日の autorun の `まとめ:` の後に `git revert`。`shadow/` は本判定・週次から読まれないので残しても消しても影響しない
+
 ## ループ外（利用者が実行・決定する）
 
 - 実装順序 2（事前確認：過去日付のページ取得、Windows での 7-Zip 解凍）、5（長期取得）、8（学習期間の確定）、13（ゲート 1 の実行）は、実行PC・本番データが要るので利用者が実行する。コマンドは各フェーズの完了報告に書く
@@ -671,6 +696,7 @@ s25 は、利用者が実弾移行時に切り替える候補の「週次残高�
 - ゲート 1 の判定（実装順序 13）：**実施済み・PASS（2026-12-22 23:28、利用者が実行PCで一度だけ）**。テスト期間（2025-07-01〜2026-06-30）、`model_blend_uncapped`・仮想資金 50,000 円・既定の閾値（EV 1.10・p* 0.05・オッズ 50・ケリー 0.25）で、上限なし 17,261 件・回収率 126.94%・95%CI 121.89〜132.03%。参考（月 1 万円上限あり）399 件・143.43%（数値は s19 の brief より。判定記録 `reports/gate1_judgment.json` は削除禁止・変更禁止）。以下は実行前の記述：仕組みは s10、月予算上限外しは s11 で実装済み。手順は「s11-today で済んだこと」の「ゲート 1 の実行手順（s11 で更新）」（長期取得・features・train・valid での閾値と仮想資金の決定の後に `--period test --confirm-gate1 --virtual-bankroll <円>` を一度だけ）。`reports/gate1_judgment.json` は消さない。判定は月予算上限・日次損切りを外した仮想資金（`model_blend_uncapped`）で行い、上限ありの `model_blend` は参考併記
 - ペーパートレード（ゲート 2）：**2026-12-24 開始（2026-12-23 利用者決定）。`s24-paper-trade-ops` の自動運用（`boatev autorun`、タスク `BoatEvPaperTrade`、毎朝 05:40）で回す。止め方・確認方法は s24 節**。開始手順は「s11-today で済んだこと」の「ペーパートレード（ゲート 2）の開始手順」。ゲート 1 PASS と長期取得の終了（または停止）が前提。**準備を 1 つずつ進める（2026-12-22 利用者決定）**：準備①（上限で見送った行への候補記録）は **実施済み（2026-12-23、`s19-paper-prep-candidate-log`）**。準備②（today の T-5 の 0.0 対応）は **実施済み（2026-12-23、`s20-paper-prep-odds-zero`）**。準備③（today の実データのスモーク）は **実施済み（2026-12-23、`s21-paper-prep-today-smoke`）**。s21 要判断 2 件（締切前の単勝オッズの薄さ、展示前の場）は **2026-12-23 利用者が推奨どおりに決定**（s21 節）。準備④（基準 2 の補正値の文言案・基準 1 の記録の確認・today の「展示前」判別）は **実施済み（2026-12-23、`s22-paper-prep-gate2-criterion2`）**。基準 2 の文言（s22 要判断 1）と基準 1 の読み方（s22 要判断 2）は **2026-12-23 利用者が推奨どおりに決定、spec に反映済み（`s23-gate2-spec-record`）**。運用手順は spec「当日の運用フロー」
 - ゲート 2 基準 2 の補正値（測定期間の値）：**未測定**。ペーパートレードの開始日から 14 日間（対象が 50 件未満なら 50 件に達した日まで、日単位）の変化率（確定 ÷ 締切 5 分前 − 1、買い目と候補艇）で測り、測定期間の終わりにここに固定する：中央値（補正値）・第 1〜第 3 四分位（範囲）・件数・期間・`--race` を実行した締切までの分数の目安。事後に動かさない。`--race` を実行する時刻を変えたら測定期間からやり直す（spec 基準 2、2026-12-23 決定）。開始日は 2026-12-24。`--race` の時刻の規則は autorun の定数（初回は締切 7 分前、「展示前」は 1 分おきに締切 3 分前まで、`boatev/autorun.py` の `FIRST_LEAD`・`RETRY_GAP`・`LAST_START`。s24）。分数の目安は bets_log の `decided_at` と `close_time` から数える
+- オッズ減衰の分析（シャドー採点）（s26）：記録が溜まってから別タスク（減衰モデルの推定・採点は s26 の範囲外）
 - 週次方式の初期残高（s25）：未入力。利用者が `data/today/weekly/balance.csv` に書く（書き方は spec 当日の運用フロー）
 - 実弾移行時の週次方式への切り替え（s25）：未決。月 1 万円の決まり・`MONTHLY_YEN_MAX`・`betting.MONTHLY_BUDGET_HARD_CAP_YEN` の変更を含む別の決定とタスク
 - 直近 10 走の窓（s05）：**決定済み（2026-12-10 利用者）**。直近 1 年の窓の中の最後の 10 走で計算する（plan 仮決め 5 のまま）。将来、期間なしで遡るなら History と指紋の窓を変えて `FEATURES_VERSION` を上げる

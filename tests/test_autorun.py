@@ -9,15 +9,18 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import inspect
 import json
 import os
+import random
+import re
 import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from today_helpers import D, log_row, make_cfg, now_at, place_tables, write_log
+from today_helpers import D, log_row, make_cfg, now_at, place_tables, snapshot_rows, write_log
 
 from boatev import autorun, betslog, cli, fetch, parse, today
 from boatev.autorun import ChildResult
@@ -138,6 +141,15 @@ def place_prepared(cfg, date: dt.date = D) -> None:
     p.write_text("{}", encoding="utf-8")
 
 
+def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+    """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+    if "snapshots" in inspect.signature(fn).parameters:
+        return {"snapshots": snapshots}
+    if snapshots:
+        pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+    return {}
+
+
 class World:
     def __init__(
         self,
@@ -148,6 +160,7 @@ class World:
         prepared: bool = True,
         script: Script | None = None,
         duration: float = 10,
+        snapshots: bool = False,
     ) -> None:
         self.cfg = make_cfg(tmp_path)
         if races is not None:
@@ -156,15 +169,27 @@ class World:
             place_prepared(self.cfg)
         self.clock = FakeNow(now_at(D, *start))
         self.runner = FakeRunner(self.clock, script, duration)
+        # 既存のテストは本判定だけの基準（s26 のスナップショットは切る）
+        self.snapshots = snapshots
 
     def run_day(self) -> int:
         return autorun.run_day(
-            self.cfg, CONFIG, runner=self.runner, now=self.clock.now, sleep=self.clock.sleep
+            self.cfg,
+            CONFIG,
+            runner=self.runner,
+            now=self.clock.now,
+            sleep=self.clock.sleep,
+            **_snapshots_kw(autorun.run_day, self.snapshots),
         )
 
     def run_autorun(self) -> int:
         return autorun.run_autorun(
-            self.cfg, CONFIG, runner=self.runner, now=self.clock.now, sleep=self.clock.sleep
+            self.cfg,
+            CONFIG,
+            runner=self.runner,
+            now=self.clock.now,
+            sleep=self.clock.sleep,
+            **_snapshots_kw(autorun.run_autorun, self.snapshots),
         )
 
     @property
@@ -1229,3 +1254,514 @@ def test_weekly_not_run_when_day_aborted(tmp_path: Path) -> None:
     )
     assert w.run_autorun() == 2
     assert w.runner.weekly_cmds() == []
+
+
+# ---------------------------------------------------------------- s26 スナップショット（T-10・T-2）
+# 基準は .claude/loop/s26-odds-decay-recording/plan.md の C4〜C7・C9（2.5 の規則 1〜9）。
+# 本判定の子（引数・開始時刻・終了コード）・status と週次の時刻・異常の行・終了コード・最後の行は、
+# スナップショットを切った世界（既存のテストの World の既定）と同じであること
+
+
+def _shadow():
+    import importlib
+
+    try:
+        return importlib.import_module("boatev.shadow")
+    except ImportError:
+        pytest.fail("boatev.shadow が無い（s26 W1 の前）")
+
+
+SNAP_LEAD = {"T-10": dt.timedelta(minutes=10), "T-2": dt.timedelta(minutes=2)}
+SNAP_WINDOW = {"T-10": dt.timedelta(seconds=120), "T-2": dt.timedelta(seconds=60)}
+SNAP_GUARD = dt.timedelta(seconds=40)
+SNAP_TIMEOUT = 35
+
+
+def is_snap(c: Call) -> bool:
+    return c.argv[:2] == ["today", "--snapshot"]
+
+
+def snap_calls(w: World) -> list[Call]:
+    return [c for c in w.runner.calls if is_snap(c)]
+
+
+def judge_timeline(w: World) -> list[tuple[str, dt.datetime, dt.datetime, float]]:
+    """スナップショット以外の子（朝の段・本判定・status・週次）の引数・時刻・上限。"""
+    return [(c.cmd, c.start, c.end, c.timeout) for c in w.runner.calls if not is_snap(c)]
+
+
+def strip_ts(line: str) -> str:
+    return re.sub(r"^(\[異常\] )?\d\d:\d\d:\d\d ", r"\1", line)
+
+
+def last_line(w: World) -> str:
+    return strip_ts(w.log_text.splitlines()[-1])
+
+
+def snap_key(c: Call) -> tuple[str, int, str]:
+    return c.argv[2], int(c.argv[3]), c.argv[4]
+
+
+def snap_rows_by_key(w: World) -> dict[tuple[str, str], list[dict]]:
+    out: dict[tuple[str, str], list[dict]] = {}
+    for r in _shadow().read_day(w.cfg.data_dir, "snapshots", D):
+        out.setdefault((r["race_id"], r["label"]), []).append(r)
+    return out
+
+
+@dataclasses.dataclass
+class Scene:
+    """on/off を比べる 1 場面。main・snap は (cmd, n 回目) → 終了コードか (コード, 秒)。"""
+
+    races: list[tuple[str, int, dt.time | None]]
+    start: tuple[int, int] = (5, 40)
+    prepared: bool = True
+    yesterday: bool = False
+    main: Callable[[str, int], object] | None = None
+    snap: Callable[[str, int], object] | None = None
+    stop_at: dt.datetime | None = None  # この時刻に autorun の STOP を置く（子の最中なら子の中で）
+    stop_in_snap: str | None = None  # on ではこのスナップショットの子の最中に STOP、off は同じ時刻
+    duration: float = 10
+
+
+def by_cmd(mapping: dict[str, list]) -> Callable[[str, int], object]:
+    def f(cmd: str, n: int):
+        q = mapping.get(cmd)
+        return q[n] if q is not None and n < len(q) else 0
+
+    return f
+
+
+def scene_world(tmp_path: Path, scene: Scene, snapshots: bool, stop_at=None) -> World:
+    w = World(
+        tmp_path / ("on" if snapshots else "off"),
+        races=scene.races,
+        start=scene.start,
+        prepared=scene.prepared,
+        duration=scene.duration,
+        snapshots=snapshots,
+    )
+    if scene.yesterday:
+        write_log(w.cfg, [log_row(Y, "04", 1)])
+    stop = autorun.stop_path(w.cfg.data_dir)
+    counts: dict[str, int] = {}
+    w.stop_placed = None  # type: ignore[attr-defined]
+
+    def place() -> None:
+        if w.stop_placed is None:  # type: ignore[attr-defined]
+            stop.parent.mkdir(parents=True, exist_ok=True)
+            stop.write_text("", encoding="utf-8")
+            w.stop_placed = w.clock.t  # type: ignore[attr-defined]
+
+    def script(call: Call):
+        n = counts.get(call.cmd, 0)
+        counts[call.cmd] = n + 1
+        fn = scene.snap if is_snap(call) else scene.main
+        out = 0 if fn is None else fn(call.cmd, n)
+        code, dur = out if isinstance(out, tuple) else (out, scene.duration)
+        if snapshots and scene.stop_in_snap == call.cmd:
+            place()
+        if stop_at is not None and call.start <= stop_at <= call.start + dt.timedelta(seconds=dur):
+            place()  # 子の実行中に置かれた
+        return code, dur
+
+    def on_sleep() -> None:
+        if stop_at is not None and w.clock.t >= stop_at:
+            place()
+
+    w.runner.script = script
+    w.clock.on_sleep = on_sleep
+    return w
+
+
+def run_on_off(tmp_path: Path, scene: Scene) -> tuple[World, int, World, int]:
+    """同じ台本で on（スナップショットあり）と off を回す。on を先に回す（stop_in_snap の時刻）。"""
+    on = scene_world(tmp_path, scene, True, scene.stop_at)
+    code_on = on.run_autorun()
+    stop_at = scene.stop_at
+    if scene.stop_in_snap is not None:
+        assert on.stop_placed is not None, "STOP を置く子が動いていない"  # type: ignore[attr-defined]
+        stop_at = on.stop_placed  # type: ignore[attr-defined]
+    off = scene_world(tmp_path, scene, False, stop_at)
+    code_off = off.run_autorun()
+    return off, code_off, on, code_on
+
+
+def assert_main_unchanged(off: World, code_off: int, on: World, code_on: int) -> None:
+    assert snap_calls(off) == []
+    assert judge_timeline(on) == judge_timeline(off)
+    assert on.anomaly_lines() == off.anomaly_lines()
+    assert code_on == code_off
+    assert last_line(on) == last_line(off)
+
+
+def assert_snapshot_rules(on: World, races) -> None:
+    """子は 1 本ずつ・窓の中で始まる・次の本判定の開始まで 40 秒以上・(レース, ラベル) に 1 回。"""
+    closes = {
+        (j, r): dt.datetime.combine(D, ct, tzinfo=today.JST) for j, r, ct in races if ct is not None
+    }
+    calls = on.runner.calls
+    assert on.runner.overlaps == 0
+    for a, b in zip(calls, calls[1:], strict=False):
+        assert b.start >= a.end
+    seen = set()
+    for i, c in enumerate(calls):
+        if not is_snap(c):
+            continue
+        jcd, rno, label = snap_key(c)
+        assert (jcd, rno, label) not in seen
+        seen.add((jcd, rno, label))
+        assert c.argv == ["today", "--snapshot", jcd, str(rno), label, *CFG_ARGS]
+        assert c.timeout == SNAP_TIMEOUT
+        ws = closes[(jcd, rno)] - SNAP_LEAD[label]
+        assert ws <= c.start <= ws + SNAP_WINDOW[label], (c.cmd, c.start)
+        nxt = next((d for d in calls[i + 1 :] if d.is_race), None)
+        if nxt is not None:
+            assert nxt.start - c.start >= SNAP_GUARD, (c.cmd, c.start, nxt.cmd, nxt.start)
+    placed = getattr(on, "stop_placed", None)
+    if placed is not None:  # STOP の後はスナップショットの子を起動しない
+        assert all(c.start <= placed for c in snap_calls(on))
+
+
+def test_snapshot_constants_and_child_args() -> None:
+    assert autorun.KIND_SNAPSHOT == "snapshot"
+    assert autorun.CHILD_TIMEOUT_SEC["snapshot"] == SNAP_TIMEOUT
+    assert autorun.SNAPSHOT_WINDOW == SNAP_WINDOW
+    assert autorun.SNAPSHOT_GUARD == SNAP_GUARD
+    assert autorun.child_args("snapshot", CONFIG, jcd="04", rno=7, label="T-10") == [
+        "today",
+        "--snapshot",
+        "04",
+        "7",
+        "T-10",
+        *CFG_ARGS,
+    ]
+    ns, unknown = cli.build_parser().parse_known_args(
+        autorun.child_args("snapshot", CONFIG, jcd="20", rno=12, label="T-2")
+    )
+    assert unknown == []
+    assert (ns.command, ns.snapshot, ns.config) == ("today", ["20", "12", "T-2"], CONFIG)
+
+
+def test_snapshots_on_by_default() -> None:
+    for fn in (autorun.run_day, autorun.run_autorun):
+        assert inspect.signature(fn).parameters["snapshots"].default is True
+
+
+def test_snapshot_children_around_main_judgement(tmp_path: Path) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    off, code_off, on, code_on = run_on_off(tmp_path, Scene(races))
+    assert code_on == code_off == 0
+    assert [c.cmd for c in on.runner.calls] == [
+        "today --snapshot 04 1 T-10",
+        "today --race 04 1",
+        "today --snapshot 04 1 T-2",
+        "today --snapshot 04 2 T-10",
+        "today --race 04 2",
+        "today --status",
+        "weekly --update",
+        "weekly --status",
+        "today --snapshot 04 2 T-2",  # 一日の最後の T-2 は status・週次の後
+    ]
+    assert_main_unchanged(off, code_off, on, code_on)
+    assert_snapshot_rules(on, races)
+    lines = on.log_text.splitlines()
+    assert strip_ts(lines[-1]).startswith("まとめ:")
+    assert "スナップショット" in lines[-2]
+    snaps = [r for r in on.jsonl() if r["kind"] == "snapshot"]
+    assert [(r["race_id"], r["exit_code"]) for r in snaps] == [
+        (f"{D:%Y%m%d}0401", 0),
+        (f"{D:%Y%m%d}0401", 0),
+        (f"{D:%Y%m%d}0402", 0),
+        (f"{D:%Y%m%d}0402", 0),
+    ]
+    assert on.anomaly_lines() == []
+
+
+# -- 決まった場面と乱数の台本で on/off を比べる（C6）
+
+
+def _fixed_scenes() -> dict[str, Scene]:
+    two = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    return {
+        "dense": Scene(
+            [
+                ("04", 1, hm(10)),
+                ("20", 1, hm(10, 1)),
+                ("04", 2, hm(10, 2)),
+                ("20", 2, hm(10, 4)),
+                ("04", 3, hm(10, 5)),
+            ],
+            duration=20,
+        ),
+        "not-exhibited-retry": Scene(two, main=by_cmd({"today --race 04 1": [3, 3, 0]})),
+        "failed": Scene(two, main=by_cmd({"today --race 04 1": [1, 1]})),
+        "race-timeout": Scene(two, main=by_cmd({"today --race 04 1": [(None, 300), 0]})),
+        "child-exit-2": Scene(two, main=by_cmd({"today --race 04 1": [2]})),
+        "five-bad": Scene(
+            [("04", n, hm(9 + n)) for n in range(1, 9)],
+            main=lambda cmd, n: 1 if cmd.startswith("today --race") else 0,
+        ),
+        "late-start": Scene(
+            [("04", 1, hm(9)), ("04", 2, hm(10)), ("04", 3, hm(10, 20)), ("04", 4, hm(12))],
+            start=(10, 0),
+        ),
+        "morning": Scene(two, prepared=False, yesterday=True),
+        "stop-after-last-race": Scene(two, stop_at=at(10, 53, 5)),
+        "stop-during-snapshot-child": Scene(two, stop_in_snap="today --snapshot 04 2 T-10"),
+        "stop-during-wait": Scene(two, stop_at=at(10, 30)),
+        "snapshot-failures": Scene(
+            two,
+            snap=by_cmd(
+                {
+                    "today --snapshot 04 1 T-10": [(1, 5)],
+                    "today --snapshot 04 1 T-2": [(None, SNAP_TIMEOUT)],
+                    "today --snapshot 04 2 T-10": [(2, 3)],
+                }
+            ),
+        ),
+    }
+
+
+@pytest.mark.parametrize("name", list(_fixed_scenes()))
+def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+    scene = _fixed_scenes()[name]
+    off, code_off, on, code_on = run_on_off(tmp_path, scene)
+    assert_main_unchanged(off, code_off, on, code_on)
+    assert_snapshot_rules(on, scene.races)
+    if name == "stop-during-snapshot-child":
+        assert last_line(on) == "STOP で止めた"
+        assert [c.cmd for c in on.runner.races()] == ["today --race 04 1"]
+    if name == "stop-after-last-race":
+        assert last_line(on) == "STOP で止めた"
+    if name in ("child-exit-2", "five-bad"):
+        # 打ち切りの後はスナップショットの子を起動しない
+        last_race = on.runner.races()[-1]
+        assert all(c.start < last_race.start for c in snap_calls(on))
+
+
+def _random_scene(seed: int) -> Scene:
+    rng = random.Random(seed)
+    n = rng.randint(2, 9)
+    t = at(9, 30) + dt.timedelta(minutes=rng.randint(0, 90))
+    races: list[tuple[str, int, dt.time | None]] = []
+    for i in range(n):
+        t += dt.timedelta(minutes=rng.choice([0, 1, 1, 2, 3, 5, 8, 15, 30]))
+        ct = None if rng.random() < 0.05 else t.time()
+        races.append((rng.choice(["04", "20"]), i + 1, ct))
+    start = rng.choice([(5, 40), (5, 40), (9, rng.randint(0, 59)), (10, rng.randint(0, 59))])
+    stop_at = None
+    if rng.random() < 0.25:
+        stop_at = at(9, 20) + dt.timedelta(seconds=rng.randint(0, int((t - at(9, 20)).seconds)))
+
+    def main(cmd: str, k: int):
+        r = random.Random(f"{seed}|{cmd}|{k}")
+        x = r.random()
+        if cmd.startswith("today --race"):
+            if x < 0.6:
+                return 0, r.uniform(12, 30)
+            if x < 0.75:
+                return 3, r.uniform(12, 20)
+            if x < 0.87:
+                return 1, r.uniform(5, 20)
+            if x < 0.95:
+                return None, 300
+            if x < 0.98:
+                return 7, 10
+            return 2, 10
+        return (1, 10) if x < 0.1 else (0, r.uniform(5, 60))
+
+    def snap(cmd: str, k: int):
+        r = random.Random(f"{seed}|snap|{cmd}|{k}")
+        code = r.choice([0, 0, 0, 1, 2, None])
+        return (None, SNAP_TIMEOUT) if code is None else (code, r.uniform(2, SNAP_TIMEOUT))
+
+    return Scene(
+        races,
+        start=start,
+        prepared=rng.random() < 0.6,
+        yesterday=rng.random() < 0.5,
+        main=main,
+        snap=snap,
+        stop_at=stop_at,
+    )
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+    scene = _random_scene(20261225 + seed)
+    off, code_off, on, code_on = run_on_off(tmp_path, scene)
+    assert_main_unchanged(off, code_off, on, code_on)
+    assert_snapshot_rules(on, scene.races)
+
+
+# -- 欠測を autorun が書く・取らない場面（C4・C7）
+
+
+def test_autorun_writes_missing_only_when_child_left_no_rows(tmp_path: Path) -> None:
+    sh = _shadow()
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    holder: dict = {}
+
+    def snap(cmd: str, n: int):
+        if cmd == "today --snapshot 04 1 T-10":
+            return 1, 5  # 行を書かずに失敗
+        if cmd == "today --snapshot 04 1 T-2":
+            return None, SNAP_TIMEOUT
+        if cmd == "today --snapshot 04 2 T-10":  # 行を書いた後に失敗
+            rows = snapshot_rows(
+                date=D, jcd="04", rno=2, close=hm(11), label="T-10", fetched_at=holder["w"].clock.t
+            )
+            sh.record_snapshot(holder["w"].cfg.data_dir, D, rows)
+            return 1, 5
+        return 0, 5  # 04 2 T-2：終了 0 なら子を信じて書かない
+
+    scene = Scene(races, snap=snap)
+    on = scene_world(tmp_path, scene, True)
+    holder["w"] = on
+    assert on.run_autorun() == 0
+    assert on.anomaly_lines() == []  # スナップショットの失敗は異常にしない
+    got = snap_rows_by_key(on)
+    r1, r2 = f"{D:%Y%m%d}0401", f"{D:%Y%m%d}0402"
+    assert set(got) == {(r1, "T-10"), (r1, "T-2"), (r2, "T-10")}
+    for key, reason in (((r1, "T-10"), "child_error"), ((r1, "T-2"), "timeout")):
+        rows = got[key]
+        assert sorted(r["boat"] for r in rows) == [1, 2, 3, 4, 5, 6]
+        assert {(r["status"], r["reason"], r["source"]) for r in rows} == {
+            ("missing", reason, "autorun")
+        }
+    assert {(r["status"], r["source"]) for r in got[(r2, "T-10")]} == {("ok", "snapshot")}
+    skips = {
+        (r["race_id"], r["label"], r["reason"]) for r in on.jsonl() if r["kind"] == "snapshot_skip"
+    }
+    assert skips == {(r1, "T-10", "child_error"), (r1, "T-2", "timeout")}
+
+
+def test_no_slot_when_window_is_taken_by_main_judgement(tmp_path: Path) -> None:
+    # 04 1 の本判定（9:53〜9:56:20）が 04 2 の T-10 の窓（9:54〜9:56）をふさぐ
+    races = [("04", 1, hm(10)), ("04", 2, hm(10, 4))]
+    scene = Scene(races, main=by_cmd({"today --race 04 1": [(0, 200)]}))
+    off, code_off, on, code_on = run_on_off(tmp_path, scene)
+    assert_main_unchanged(off, code_off, on, code_on)
+    assert "today --snapshot 04 2 T-10" not in [c.cmd for c in on.runner.calls]
+    assert "today --snapshot 04 1 T-10" in [c.cmd for c in on.runner.calls]
+    rows = snap_rows_by_key(on)[(f"{D:%Y%m%d}0402", "T-10")]
+    assert {(r["status"], r["reason"], r["source"]) for r in rows} == {
+        ("missing", "no_slot", "autorun")
+    }
+    skips = [r for r in on.jsonl() if r["kind"] == "snapshot_skip"]
+    assert [(r["race_id"], r["label"], r["reason"]) for r in skips] == [
+        (f"{D:%Y%m%d}0402", "T-10", "no_slot")
+    ]
+
+
+def test_shadow_stop_file_skips_snapshot_children_only(tmp_path: Path) -> None:
+    sh = _shadow()
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    scene = Scene(races)
+    on = scene_world(tmp_path, scene, True)
+    stop = sh.stop_path(on.cfg.data_dir)
+    stop.parent.mkdir(parents=True, exist_ok=True)
+    stop.write_text("", encoding="utf-8")
+    code_on = on.run_autorun()
+    off = scene_world(tmp_path, scene, False)
+    code_off = off.run_autorun()
+    assert snap_calls(on) == []
+    assert_main_unchanged(off, code_off, on, code_on)
+    assert strip_ts(on.log_text.splitlines()[-1]).startswith("まとめ:")
+
+
+@pytest.mark.parametrize(
+    "scene",
+    [
+        pytest.param(
+            Scene([("04", 1, hm(10)), ("04", 2, hm(11))], main=by_cmd({"today --race 04 1": [2]})),
+            id="exit-2",
+        ),
+        pytest.param(
+            Scene([("04", 1, hm(10)), ("04", 2, hm(11))], stop_at=at(10, 0, 30)), id="stop"
+        ),
+    ],
+)
+def test_no_snapshot_rows_after_abort_or_stop(tmp_path: Path, scene: Scene) -> None:
+    off, code_off, on, code_on = run_on_off(tmp_path, scene)
+    assert_main_unchanged(off, code_off, on, code_on)
+    # 04 2 は試していないので、スナップショットの子も欠測の行も無い
+    assert [snap_key(c) for c in snap_calls(on) if snap_key(c)[1] == 2] == []
+    assert [k for k in snap_rows_by_key(on) if k[0].endswith("0402")] == []
+
+
+# -- 例外の注入（C7）：本判定はスナップショットを切ったときと同じ流れで続く
+
+INJECTED = "注入した失敗"
+
+
+def _boom(*a, **k):
+    raise RuntimeError(INJECTED)
+
+
+@pytest.mark.parametrize(
+    "where",
+    [
+        "corrupt_table",
+        "runner_raises",
+        "record_snapshot",
+        "missing_rows",
+        "read_day",
+        "day_report",
+        "plan_snapshots",
+    ],
+)
+def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+    sh = _shadow()
+    races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+    main = by_cmd({"today --race 04 2": [1, 0]})
+
+    def snap(cmd: str, n: int):
+        if where == "runner_raises":
+            raise RuntimeError(INJECTED)
+        return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+
+    scene = Scene(races, main=main, snap=snap)
+    off = scene_world(tmp_path, scene, False)
+    code_off = off.run_autorun()
+
+    on = scene_world(tmp_path, scene, True)
+    if where == "corrupt_table":
+        p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"not a parquet file")
+    elif where == "plan_snapshots":
+        monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+    elif where != "runner_raises":
+        monkeypatch.setattr(sh, where, _boom)
+    code_on = on.run_autorun()
+    assert_main_unchanged(off, code_off, on, code_on)
+    if where in ("runner_raises", "record_snapshot", "day_report", "plan_snapshots"):
+        assert INJECTED in on.log_text  # 普通の行に例外の要約を残す（[異常] にしない）
+
+
+def test_real_child_killed_on_timeout_releases_page_lock(tmp_path: Path, monkeypatch) -> None:
+    """タイムアウトで止めた本物の子（page ロックを取って眠る）の後、すぐに page ロックが取れる。"""
+    root = str(Path(__file__).resolve().parent.parent)
+    monkeypatch.setenv(
+        "PYTHONPATH", os.pathsep.join(filter(None, [root, os.environ.get("PYTHONPATH")]))
+    )
+    data = tmp_path / "data"
+    marker = tmp_path / "locked.txt"
+    code = (
+        "import sys, time\n"
+        "from pathlib import Path\n"
+        "from boatev import fetch\n"
+        "with fetch.fetch_lock(Path(sys.argv[1]), 'page'):\n"
+        "    Path(sys.argv[2]).write_text('x')\n"
+        "    time.sleep(60)\n"
+    )
+    runner = autorun.subprocess_runner(cwd=tmp_path, python=sys.executable, prefix=("-c", code))
+    t0 = time.monotonic()
+    res = runner([str(data), str(marker)], 8)
+    assert time.monotonic() - t0 < 30
+    assert res.exit_code is None  # タイムアウト
+    assert marker.exists()  # 子はロックを取っていた
+    with fetch.fetch_lock(data, "page"):  # すぐに取れる（FetchBusy にならない）
+        pass

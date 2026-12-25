@@ -312,8 +312,10 @@ def _add_page_args(p: argparse.ArgumentParser) -> None:
     )
 
 
-TODAY_MODES = ("prepare", "race", "record", "status", "settle")
-_TODAY_DATE_MODES = ("record", "settle")  # --date を受けるモード（--prepare・--race は常に当日）
+TODAY_MODES = ("prepare", "race", "record", "status", "settle", "snapshot")
+# --date を受けるモード（--prepare・--race・--snapshot は常に当日）
+_TODAY_DATE_MODES = ("record", "settle")
+SNAPSHOT_LABELS = ("T-10", "T-2")  # shadow.LABELS と同じ（cli の読み込みで shadow を読まない）
 _TWO_DIGITS = re.compile(r"[0-9]{1,2}")
 
 
@@ -344,6 +346,14 @@ def _add_today_args(p: argparse.ArgumentParser) -> None:
         "--settle",
         action="store_true",
         help="成績で精算し、日次収支と「締切 5 分前オッズ - 確定オッズ」を集計する（既定は前日）",
+    )
+    mode.add_argument(
+        "--snapshot",
+        nargs=3,
+        metavar=("JCD", "R", "LABEL"),
+        help="記録だけ：締切 10 分前（T-10）・2 分前（T-2）の単勝オッズを 1 回取って"
+        " data/today/shadow/ に残す（判定しない。LABEL は T-10 か T-2。当日のみ、role=exec のみ。"
+        "autorun が起動する）",
     )
     p.add_argument(
         "--date",
@@ -397,14 +407,16 @@ def _run_today(args: argparse.Namespace) -> int:
     name = f"boatev today --{mode}"
     if args.date is not None and mode not in _TODAY_DATE_MODES:
         print(
-            f"{name}: --date は --record・--settle だけで使える（--prepare・--race は常に当日）",
+            f"{name}: --date は --record・--settle だけで使える"
+            "（--prepare・--race・--snapshot は常に当日）",
             file=sys.stderr,
         )
         return EXIT_USAGE
     race: tuple[str, int] | None = None
     yen: int | None = None
-    if mode in ("race", "record"):
-        values = args.race if mode == "race" else args.record
+    label: str | None = None
+    if mode in ("race", "record", "snapshot"):
+        values = getattr(args, mode)
         checked = _today_race_args(values, mode)
         if isinstance(checked, str):
             print(f"{name}: {checked}", file=sys.stderr)
@@ -415,6 +427,11 @@ def _run_today(args: argparse.Namespace) -> int:
             if yen is None:
                 print(f"{name}: YEN は 0 以上の整数（円）: {values[2]!r}", file=sys.stderr)
                 return EXIT_USAGE
+        if mode == "snapshot":
+            label = values[2]
+            if label not in SNAPSHOT_LABELS:
+                print(f"{name}: LABEL は T-10 か T-2: {label!r}", file=sys.stderr)
+                return EXIT_USAGE
     try:
         cfg = load_config(args.config)
     except ConfigError as e:
@@ -422,6 +439,16 @@ def _run_today(args: argparse.Namespace) -> int:
         return EXIT_USAGE
 
     from boatev import today
+
+    if mode == "snapshot":
+        from boatev import snapshot
+
+        assert race is not None and label is not None
+        try:
+            return snapshot.run_snapshot(cfg, race[0], race[1], label)
+        except KeyboardInterrupt:
+            print(f"{name}: 中断した（記録していない）", file=sys.stderr)
+            return today.EXIT_INTERRUPTED
 
     try:
         if mode == "prepare":
@@ -473,7 +500,10 @@ def _run_autorun(args: argparse.Namespace) -> int:
         return EXIT_USAGE
     config_path = args.config.resolve()
     return autorun.run_autorun(
-        cfg, config_path, runner=autorun.subprocess_runner(cwd=config_path.parent)
+        cfg,
+        config_path,
+        runner=autorun.subprocess_runner(cwd=config_path.parent),
+        snapshots=True,
     )
 
 

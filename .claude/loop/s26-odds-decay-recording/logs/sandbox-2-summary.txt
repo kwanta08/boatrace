@@ -1,0 +1,6 @@
+boatev: C:\Users\81901\boatrace\boatev\__init__.py
+20261224 base: races 168 本判定の子 186 一致 True / 終了 0=0 / [異常] 一致 True / 最後の行一致 True / 重なり 0 / ガード違反 0 / 子 T-10 168 T-2 168 / skip {}
+20261224 slow: races 168 本判定の子 186 一致 True / 終了 0=0 / [異常] 一致 True / 最後の行一致 True / 重なり 0 / ガード違反 0 / 子 T-10 163 T-2 161 / skip {('T-10', 'timeout'): 163, ('T-2', 'timeout'): 161, ('T-2', 'no_slot'): 7, ('T-10', 'no_slot'): 5}
+20261225 base: races 180 本判定の子 194 一致 True / 終了 0=0 / [異常] 一致 True / 最後の行一致 True / 重なり 0 / ガード違反 0 / 子 T-10 180 T-2 180 / skip {}
+20261225 slow: races 180 本判定の子 194 一致 True / 終了 0=0 / [異常] 一致 True / 最後の行一致 True / 重なり 0 / ガード違反 0 / 子 T-10 175 T-2 170 / skip {('T-10', 'timeout'): 175, ('T-2', 'timeout'): 170, ('T-2', 'no_slot'): 10, ('T-10', 'no_slot'): 5}
+結果: すべて一致

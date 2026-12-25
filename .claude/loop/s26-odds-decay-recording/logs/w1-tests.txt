@@ -1,0 +1,3013 @@
+........................................................................ [  4%]
+....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........... [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+..............EEEEEEEEF................................................. [ 24%]
+........................................................................ [ 28%]
+..............s......................................................... [ 33%]
+........................................................................ [ 37%]
+.....................................................................sss [ 41%]
+........................................................................ [ 45%]
+...................................................................s.... [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+...................................................................s.... [ 66%]
+.......................................sssssssssssssssssssssssssssssssss [ 70%]
+sssssssssssssssssss..................ss................................s [ 74%]
+...............................EEEEEEEEEEEEEEEEEEEEEEEEE................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+...ssss................................................................. [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.................                                                        [100%]
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_today_snapshot_dispatch ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CE15FD0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CE15FD0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+______ ERROR at setup of test_today_snapshot_rejects_bad_args[label-T-5] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEF19B0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEF19B0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_____ ERROR at setup of test_today_snapshot_rejects_bad_args[label-lower] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60750>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60750>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+____ ERROR at setup of test_today_snapshot_rejects_bad_args[label-no-dash] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60BB0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60BB0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_________ ERROR at setup of test_today_snapshot_rejects_bad_args[jcd] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60D00>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA60D00>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_________ ERROR at setup of test_today_snapshot_rejects_bad_args[rno] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA61320>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA61320>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_____________ ERROR at setup of test_today_snapshot_rejects_date ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA616A0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA616A0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_____ ERROR at setup of test_today_snapshot_is_exclusive_with_other_modes _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4BFF57F0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+>           snapshot = importlib.import_module("boatev.snapshot")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_cli.py:1331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'boatev.snapshot', import_ = <function _gcd_import at 0x000001FA1850BE20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'boatev.snapshot'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4BFF57F0>
+
+    @pytest.fixture
+    def recorded_snapshot(monkeypatch):
+        """snapshot.run_snapshot の呼び出しを記録する（本物のシグネチャに束縛してから）。"""
+        import importlib
+        import inspect
+    
+        try:
+            snapshot = importlib.import_module("boatev.snapshot")
+        except ImportError:
+>           pytest.fail("boatev.snapshot が無い（s26 W2 の前）")
+E           Failed: boatev.snapshot が無い（s26 W2 の前）
+
+tests\test_cli.py:1333: Failed
+_________ ERROR at setup of test_snapshot_ok_records_six_boats[T-10] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C4F5630>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+__________ ERROR at setup of test_snapshot_ok_records_six_boats[T-2] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEF15C0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_________ ERROR at setup of test_snapshot_ok_exists_makes_no_request __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEF1080>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_______ ERROR at setup of test_consecutive_snapshots_keep_page_interval _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEF2A50>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+________________ ERROR at setup of test_after_close_no_request ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C398520>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_______________ ERROR at setup of test_t10_after_t5_no_request ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39B000>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+______________ ERROR at setup of test_busy_page_lock_no_request _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39B460>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+______________ ERROR at setup of test_no_race_and_no_close_time _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3983D0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_ ERROR at setup of test_failure_after_request_is_missing_and_waits[http_error] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39AF20>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_ ERROR at setup of test_failure_after_request_is_missing_and_waits[http_status] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39B1C0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_ ERROR at setup of test_failure_after_request_is_missing_and_waits[bad_page] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39BD90>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_ ERROR at setup of test_failure_after_request_is_missing_and_waits[parse_error] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C398830>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+__ ERROR at setup of test_failure_after_request_is_missing_and_waits[closed] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39BE70>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+___________ ERROR at setup of test_save_error_is_missing_and_waits ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39B000>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+____________ ERROR at setup of test_fetched_after_close_is_not_ok _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C39B2A0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+___ ERROR at setup of test_t10_fetched_after_t5_written_meanwhile_is_not_ok ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C2EB0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+____________ ERROR at setup of test_t2_fetched_before_t5_is_not_ok ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C2CF0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_____________ ERROR at setup of test_missing_replaced_by_later_ok _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C0590>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+___________ ERROR at setup of test_ctrl_c_exits_130_without_waiting ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C0520>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+___________ ERROR at setup of test_dev_role_exits_2_without_request ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C06E0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+______ ERROR at setup of test_bad_args_exit_2_without_request[99-3-T-10] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C3230>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+_____ ERROR at setup of test_bad_args_exit_2_without_request[04-13-T-10] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C2F90>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+______ ERROR at setup of test_bad_args_exit_2_without_request[04-3-T-5] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C4F47C0>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+______ ERROR at setup of test_bad_args_exit_2_without_request[04-3-T10] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C0130>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+__________ ERROR at setup of test_snapshot_never_writes_main_records __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4C3C0520>
+
+    @pytest.fixture(autouse=True)
+    def _guard(monkeypatch):
+        if shadow is None or snapshot is None:
+>           pytest.fail("boatev.shadow・boatev.snapshot が無い（W1・W2 の前）")
+E           Failed: boatev.shadow・boatev.snapshot が無い（W1・W2 の前）
+
+tests\test_snapshot.py:49: Failed
+================================== FAILURES ===================================
+___________________ test_snapshot_constants_and_child_args ____________________
+
+    def test_snapshot_constants_and_child_args() -> None:
+>       assert autorun.KIND_SNAPSHOT == "snapshot"
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'boatev.autorun' has no attribute 'KIND_SNAPSHOT'
+
+tests\test_autorun.py:1427: AttributeError
+________________________ test_snapshots_on_by_default _________________________
+
+    def test_snapshots_on_by_default() -> None:
+        for fn in (autorun.run_day, autorun.run_autorun):
+>           assert inspect.signature(fn).parameters["snapshots"].default is True
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'snapshots'
+
+tests\test_autorun.py:1448: KeyError
+________________ test_snapshot_children_around_main_judgement _________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_children_around_0')
+
+    def test_snapshot_children_around_main_judgement(tmp_path: Path) -> None:
+        races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+>       off, code_off, on, code_on = run_on_off(tmp_path, Scene(races))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_fixed_scenes[dense] __________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc0')
+name = 'dense'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________ test_on_off_same_main_fixed_scenes[not-exhibited-retry] ___________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc1')
+name = 'not-exhibited-retry'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_________________ test_on_off_same_main_fixed_scenes[failed] __________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc2')
+name = 'failed'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+______________ test_on_off_same_main_fixed_scenes[race-timeout] _______________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc3')
+name = 'race-timeout'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+______________ test_on_off_same_main_fixed_scenes[child-exit-2] _______________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc4')
+name = 'child-exit-2'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+________________ test_on_off_same_main_fixed_scenes[five-bad] _________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc5')
+name = 'five-bad'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_______________ test_on_off_same_main_fixed_scenes[late-start] ________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc6')
+name = 'late-start'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_________________ test_on_off_same_main_fixed_scenes[morning] _________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc7')
+name = 'morning'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________ test_on_off_same_main_fixed_scenes[stop-after-last-race] ___________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc8')
+name = 'stop-after-last-race'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_______ test_on_off_same_main_fixed_scenes[stop-during-snapshot-child] ________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc9')
+name = 'stop-during-snapshot-child'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+____________ test_on_off_same_main_fixed_scenes[stop-during-wait] _____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc10')
+name = 'stop-during-wait'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+____________ test_on_off_same_main_fixed_scenes[snapshot-failures] ____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_fixed_sc11')
+name = 'snapshot-failures'
+
+    @pytest.mark.parametrize("name", list(_fixed_scenes()))
+    def test_on_off_same_main_fixed_scenes(tmp_path: Path, name: str) -> None:
+        scene = _fixed_scenes()[name]
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[0] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s0')
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[1] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s1')
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[2] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s2')
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[3] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s3')
+seed = 3
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[4] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s4')
+seed = 4
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[5] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s5')
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[6] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s6')
+seed = 6
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[7] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s7')
+seed = 7
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[8] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s8')
+seed = 8
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+___________________ test_on_off_same_main_random_scripts[9] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s9')
+seed = 9
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[10] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s10')
+seed = 10
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[11] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s11')
+seed = 11
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[12] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s12')
+seed = 12
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[13] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s13')
+seed = 13
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[14] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s14')
+seed = 14
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[15] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s15')
+seed = 15
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[16] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s16')
+seed = 16
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[17] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s17')
+seed = 17
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[18] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s18')
+seed = 18
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[19] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s19')
+seed = 19
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[20] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s20')
+seed = 20
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[21] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s21')
+seed = 21
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[22] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s22')
+seed = 22
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[23] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s23')
+seed = 23
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[24] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s24')
+seed = 24
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[25] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s25')
+seed = 25
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[26] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s26')
+seed = 26
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[27] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s27')
+seed = 27
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[28] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s28')
+seed = 28
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________________ test_on_off_same_main_random_scripts[29] ___________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_on_off_same_main_random_s29')
+seed = 29
+
+    @pytest.mark.parametrize("seed", range(30))
+    def test_on_off_same_main_random_scripts(tmp_path: Path, seed: int) -> None:
+        scene = _random_scene(20261225 + seed)
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1593: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________ test_autorun_writes_missing_only_when_child_left_no_rows ___________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_autorun_writes_missing_on0')
+
+    def test_autorun_writes_missing_only_when_child_left_no_rows(tmp_path: Path) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+        holder: dict = {}
+    
+        def snap(cmd: str, n: int):
+            if cmd == "today --snapshot 04 1 T-10":
+                return 1, 5  # 行を書かずに失敗
+            if cmd == "today --snapshot 04 1 T-2":
+                return None, SNAP_TIMEOUT
+            if cmd == "today --snapshot 04 2 T-10":  # 行を書いた後に失敗
+                rows = snapshot_rows(
+                    date=D, jcd="04", rno=2, close=hm(11), label="T-10", fetched_at=holder["w"].clock.t
+                )
+                sh.record_snapshot(holder["w"].cfg.data_dir, D, rows)
+                return 1, 5
+            return 0, 5  # 04 2 T-2：終了 0 なら子を信じて書かない
+    
+        scene = Scene(races, snap=snap)
+        on = scene_world(tmp_path, scene, True)
+        holder["w"] = on
+>       assert on.run_autorun() == 0
+               ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_____________ test_no_slot_when_window_is_taken_by_main_judgement _____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_no_slot_when_window_is_ta0')
+
+    def test_no_slot_when_window_is_taken_by_main_judgement(tmp_path: Path) -> None:
+        # 04 1 の本判定（9:53〜9:56:20）が 04 2 の T-10 の窓（9:54〜9:56）をふさぐ
+        races = [("04", 1, hm(10)), ("04", 2, hm(10, 4))]
+        scene = Scene(races, main=by_cmd({"today --race 04 1": [(0, 200)]}))
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_____________ test_shadow_stop_file_skips_snapshot_children_only ______________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_shadow_stop_file_skips_sn0')
+
+    def test_shadow_stop_file_skips_snapshot_children_only(tmp_path: Path) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+        scene = Scene(races)
+        on = scene_world(tmp_path, scene, True)
+        stop = sh.stop_path(on.cfg.data_dir)
+        stop.parent.mkdir(parents=True, exist_ok=True)
+        stop.write_text("", encoding="utf-8")
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1666: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+______________ test_no_snapshot_rows_after_abort_or_stop[exit-2] ______________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_no_snapshot_rows_after_ab0')
+scene = Scene(races=[('04', 1, datetime.time(10, 0)), ('04', 2, datetime.time(11, 0))], start=(5, 40), prepared=True, yesterday=False, main=<function by_cmd.<locals>.f at 0x000001FA4BEE8B40>, snap=None, stop_at=None, stop_in_snap=None, duration=10)
+
+    @pytest.mark.parametrize(
+        "scene",
+        [
+            pytest.param(
+                Scene([("04", 1, hm(10)), ("04", 2, hm(11))], main=by_cmd({"today --race 04 1": [2]})),
+                id="exit-2",
+            ),
+            pytest.param(
+                Scene([("04", 1, hm(10)), ("04", 2, hm(11))], stop_at=at(10, 0, 30)), id="stop"
+            ),
+        ],
+    )
+    def test_no_snapshot_rows_after_abort_or_stop(tmp_path: Path, scene: Scene) -> None:
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+_______________ test_no_snapshot_rows_after_abort_or_stop[stop] _______________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_no_snapshot_rows_after_ab1')
+scene = Scene(races=[('04', 1, datetime.time(10, 0)), ('04', 2, datetime.time(11, 0))], start=(5, 40), prepared=True, yesterda...e(2026, 1, 15, 10, 0, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=32400))), stop_in_snap=None, duration=10)
+
+    @pytest.mark.parametrize(
+        "scene",
+        [
+            pytest.param(
+                Scene([("04", 1, hm(10)), ("04", 2, hm(11))], main=by_cmd({"today --race 04 1": [2]})),
+                id="exit-2",
+            ),
+            pytest.param(
+                Scene([("04", 1, hm(10)), ("04", 2, hm(11))], stop_at=at(10, 0, 30)), id="stop"
+            ),
+        ],
+    )
+    def test_no_snapshot_rows_after_abort_or_stop(tmp_path: Path, scene: Scene) -> None:
+>       off, code_off, on, code_on = run_on_off(tmp_path, scene)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:1380: in run_on_off
+    code_on = on.run_autorun()
+              ^^^^^^^^^^^^^^^^
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+__________ test_snapshot_exceptions_do_not_touch_main[corrupt_table] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA4BF1B5B0>
+where = 'corrupt_table'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+__________ test_snapshot_exceptions_do_not_touch_main[runner_raises] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CE8A750>
+where = 'runner_raises'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+_________ test_snapshot_exceptions_do_not_touch_main[record_snapshot] _________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8C985B50>
+where = 'record_snapshot'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+__________ test_snapshot_exceptions_do_not_touch_main[missing_rows] ___________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8C9853D0>
+where = 'missing_rows'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+____________ test_snapshot_exceptions_do_not_touch_main[read_day] _____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CE19B20>
+where = 'read_day'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+___________ test_snapshot_exceptions_do_not_touch_main[day_report] ____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CE1BCD0>
+where = 'day_report'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+            monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+        elif where != "runner_raises":
+            monkeypatch.setattr(sh, where, _boom)
+>       code_on = on.run_autorun()
+                  ^^^^^^^^^^^^^^^^
+
+tests\test_autorun.py:1738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun.py:192: in run_autorun
+    **_snapshots_kw(autorun.run_autorun, self.snapshots),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fn = <function run_autorun at 0x000001FA4BEC2F00>, snapshots = True
+
+    def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
+        """fn が snapshots を受けるときだけ渡す（s26 W3 の前は受けない。True を求めたら赤）。"""
+        if "snapshots" in inspect.signature(fn).parameters:
+            return {"snapshots": snapshots}
+        if snapshots:
+>           pytest.fail(f"{fn.__name__} に snapshots の引数が無い（s26 W3 の前）")
+E           Failed: run_autorun に snapshots の引数が無い（s26 W3 の前）
+
+tests\test_autorun.py:149: Failed
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+_________ test_snapshot_exceptions_do_not_touch_main[plan_snapshots] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_snapshot_exceptions_do_no6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CEECD70>
+where = 'plan_snapshots'
+
+    @pytest.mark.parametrize(
+        "where",
+        [
+            "corrupt_table",
+            "runner_raises",
+            "record_snapshot",
+            "missing_rows",
+            "read_day",
+            "day_report",
+            "plan_snapshots",
+        ],
+    )
+    def test_snapshot_exceptions_do_not_touch_main(tmp_path: Path, monkeypatch, where: str) -> None:
+        sh = _shadow()
+        races = [("04", 1, hm(10)), ("04", 2, hm(11)), ("20", 3, hm(11, 30))]
+        main = by_cmd({"today --race 04 2": [1, 0]})
+    
+        def snap(cmd: str, n: int):
+            if where == "runner_raises":
+                raise RuntimeError(INJECTED)
+            return 1, 5  # 行を書かずに失敗（autorun が欠測を読み書きする）
+    
+        scene = Scene(races, main=main, snap=snap)
+        off = scene_world(tmp_path, scene, False)
+        code_off = off.run_autorun()
+    
+        on = scene_world(tmp_path, scene, True)
+        if where == "corrupt_table":
+            p = sh.day_path(on.cfg.data_dir, sh.TABLE_SNAPSHOTS, D)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a parquet file")
+        elif where == "plan_snapshots":
+>           monkeypatch.setattr(autorun, "plan_snapshots", _boom)
+E           AttributeError: <module 'boatev.autorun' from 'C:\\Users\\81901\\boatev-s26-wt\\boatev\\autorun.py'> has no attribute 'plan_snapshots'
+
+tests\test_autorun.py:1735: AttributeError
+---------------------------- Captured stdout call -----------------------------
+05:40:00 autorun 開始: 2026-01-15
+05:40:00 当日の prepared.json があるので朝の段取りは飛ばす
+05:40:00 レース: 3 件中 3 件を実行する
+09:53:00 開始 race: boatev today --race 04 1 --config C:\boatev-test\config.yaml
+09:53:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 1
+10:53:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:53:10 終了 race: 終了コード 1（10 秒）
+    出力 today --race 04 2
+    展示前
+10:54:00 開始 race: boatev today --race 04 2 --config C:\boatev-test\config.yaml
+10:54:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 04 2
+11:23:00 開始 race: boatev today --race 20 3 --config C:\boatev-test\config.yaml
+11:23:10 終了 race: 終了コード 0（10 秒）
+    出力 today --race 20 3
+11:23:10 開始 status: boatev today --status --config C:\boatev-test\config.yaml
+11:23:20 終了 status: 終了コード 0（10 秒）
+    出力 today --status
+11:23:20 開始 weekly: boatev weekly --update --config C:\boatev-test\config.yaml
+11:23:30 終了 weekly: 終了コード 0（10 秒）
+    出力 weekly --update
+11:23:30 開始 weekly_status: boatev weekly --status --config C:\boatev-test\config.yaml
+11:23:40 終了 weekly_status: 終了コード 0（10 秒）
+    出力 weekly --status
+11:23:40 まとめ: 2026-01-15 レース 3 件（記録 3）、異常 0 行
+_____________________ test_cli_autorun_enables_snapshots ______________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s26/test_cli_autorun_enables_snaps0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FA8CA61C50>
+
+    def test_cli_autorun_enables_snapshots(tmp_path, monkeypatch):
+        import inspect
+    
+        from boatev import autorun
+    
+        text = (
+            (ROOT / "config.example.yaml")
+            .read_text(encoding="utf-8")
+            .replace("role: dev", "role: exec")
+        )
+        for key in ("data", "models", "reports"):
+            text = text.replace(f"{key}_dir: {key}", f"{key}_dir: {(tmp_path / key).as_posix()}")
+        cfg_path = tmp_path / "config.yaml"
+        cfg_path.write_text(text, encoding="utf-8")
+        sig = inspect.signature(autorun.run_autorun)
+        got: dict = {}
+    
+        def fake(*args, **kwargs):
+            bound = sig.bind(*args, **kwargs)
+            bound.apply_defaults()
+            got.update(bound.arguments)
+            return 0
+    
+        monkeypatch.setattr(autorun, "run_autorun", fake)
+        monkeypatch.setattr(autorun, "subprocess_runner", lambda **kw: "RUNNER")
+        monkeypatch.setattr("subprocess.run", lambda *a, **k: pytest.fail("子を起動した"))
+        assert main(["autorun", "--config", str(cfg_path)]) == 0
+>       assert got["snapshots"] is True
+               ^^^^^^^^^^^^^^^^
+E       KeyError: 'snapshots'
+
+tests\test_cli.py:1428: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_autorun.py::test_snapshot_constants_and_child_args - Attrib...
+FAILED tests/test_autorun.py::test_snapshots_on_by_default - KeyError: 'snaps...
+FAILED tests/test_autorun.py::test_snapshot_children_around_main_judgement - ...
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[dense] - Fai...
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[not-exhibited-retry]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[failed] - Fa...
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[race-timeout]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[child-exit-2]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[five-bad] - ...
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[late-start]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[morning] - F...
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[stop-after-last-race]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[stop-during-snapshot-child]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[stop-during-wait]
+FAILED tests/test_autorun.py::test_on_off_same_main_fixed_scenes[snapshot-failures]
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[0] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[1] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[2] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[3] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[4] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[5] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[6] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[7] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[8] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[9] - Faile...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[10] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[11] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[12] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[13] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[14] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[15] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[16] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[17] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[18] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[19] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[20] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[21] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[22] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[23] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[24] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[25] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[26] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[27] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[28] - Fail...
+FAILED tests/test_autorun.py::test_on_off_same_main_random_scripts[29] - Fail...
+FAILED tests/test_autorun.py::test_autorun_writes_missing_only_when_child_left_no_rows
+FAILED tests/test_autorun.py::test_no_slot_when_window_is_taken_by_main_judgement
+FAILED tests/test_autorun.py::test_shadow_stop_file_skips_snapshot_children_only
+FAILED tests/test_autorun.py::test_no_snapshot_rows_after_abort_or_stop[exit-2]
+FAILED tests/test_autorun.py::test_no_snapshot_rows_after_abort_or_stop[stop]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[corrupt_table]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[runner_raises]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[record_snapshot]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[missing_rows]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[read_day]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[day_report]
+FAILED tests/test_autorun.py::test_snapshot_exceptions_do_not_touch_main[plan_snapshots]
+FAILED tests/test_cli.py::test_cli_autorun_enables_snapshots - KeyError: 'sna...
+ERROR tests/test_cli.py::test_today_snapshot_dispatch - Failed: boatev.snapsh...
+ERROR tests/test_cli.py::test_today_snapshot_rejects_bad_args[label-T-5] - Fa...
+ERROR tests/test_cli.py::test_today_snapshot_rejects_bad_args[label-lower] - ...
+ERROR tests/test_cli.py::test_today_snapshot_rejects_bad_args[label-no-dash]
+ERROR tests/test_cli.py::test_today_snapshot_rejects_bad_args[jcd] - Failed: ...
+ERROR tests/test_cli.py::test_today_snapshot_rejects_bad_args[rno] - Failed: ...
+ERROR tests/test_cli.py::test_today_snapshot_rejects_date - Failed: boatev.sn...
+ERROR tests/test_cli.py::test_today_snapshot_is_exclusive_with_other_modes - ...
+ERROR tests/test_snapshot.py::test_snapshot_ok_records_six_boats[T-10] - Fail...
+ERROR tests/test_snapshot.py::test_snapshot_ok_records_six_boats[T-2] - Faile...
+ERROR tests/test_snapshot.py::test_snapshot_ok_exists_makes_no_request - Fail...
+ERROR tests/test_snapshot.py::test_consecutive_snapshots_keep_page_interval
+ERROR tests/test_snapshot.py::test_after_close_no_request - Failed: boatev.sh...
+ERROR tests/test_snapshot.py::test_t10_after_t5_no_request - Failed: boatev.s...
+ERROR tests/test_snapshot.py::test_busy_page_lock_no_request - Failed: boatev...
+ERROR tests/test_snapshot.py::test_no_race_and_no_close_time - Failed: boatev...
+ERROR tests/test_snapshot.py::test_failure_after_request_is_missing_and_waits[http_error]
+ERROR tests/test_snapshot.py::test_failure_after_request_is_missing_and_waits[http_status]
+ERROR tests/test_snapshot.py::test_failure_after_request_is_missing_and_waits[bad_page]
+ERROR tests/test_snapshot.py::test_failure_after_request_is_missing_and_waits[parse_error]
+ERROR tests/test_snapshot.py::test_failure_after_request_is_missing_and_waits[closed]
+ERROR tests/test_snapshot.py::test_save_error_is_missing_and_waits - Failed: ...
+ERROR tests/test_snapshot.py::test_fetched_after_close_is_not_ok - Failed: bo...
+ERROR tests/test_snapshot.py::test_t10_fetched_after_t5_written_meanwhile_is_not_ok
+ERROR tests/test_snapshot.py::test_t2_fetched_before_t5_is_not_ok - Failed: b...
+ERROR tests/test_snapshot.py::test_missing_replaced_by_later_ok - Failed: boa...
+ERROR tests/test_snapshot.py::test_ctrl_c_exits_130_without_waiting - Failed:...
+ERROR tests/test_snapshot.py::test_dev_role_exits_2_without_request - Failed:...
+ERROR tests/test_snapshot.py::test_bad_args_exit_2_without_request[99-3-T-10]
+ERROR tests/test_snapshot.py::test_bad_args_exit_2_without_request[04-13-T-10]
+ERROR tests/test_snapshot.py::test_bad_args_exit_2_without_request[04-3-T-5]
+ERROR tests/test_snapshot.py::test_bad_args_exit_2_without_request[04-3-T10]
+ERROR tests/test_snapshot.py::test_snapshot_never_writes_main_records - Faile...
+58 failed, 1589 passed, 65 skipped, 33 errors in 99.60s (0:01:39)

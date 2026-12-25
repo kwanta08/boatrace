@@ -1,0 +1,4 @@
+  File "C:\Users\81901\boatrace\.claude\loop\s26-odds-decay-recording\tools\replay_check.py", line 242
+    args.signature.write_text("
+                              ^
+SyntaxError: unterminated string literal (detected at line 242)

@@ -1,0 +1,5 @@
+final odds entries 1001 rows 996 races 166
+final_state {'priced': 989, 'none': 7} p_source {'bets_log': 92, None: 904}
+bet: 10 艇、確定あり 10、変化率の中央値 -63.3%（10 件）、確定で EV>=1.0 0
+candidate: 82 艇、確定あり 82、変化率の中央値 -62.6%（82 件）、確定で EV>=1.0 11
+全艇: 変化率の中央値 +0.0%（820 艇）

@@ -20,7 +20,8 @@ prepared.json は features_base.parquet の後に書く（prepared.json があ�
 書き込みはどちらも同じディレクトリの一時ファイル → `os.replace`。
 
 時刻は日本時間（`pageparse.JST`）。
-終了コード：0 成功 / 1 エラー / 2 使い方・設定 / 3 展示前（--race のみ）/ 130 Ctrl-C。
+終了コード：0 成功 / 1 エラー / 2 使い方・設定 / 3 展示前（--race のみ）/
+4 まだ早い（--race のみ。締切が変更され、変更後の締切の 8 分前より前）/ 130 Ctrl-C。
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ from boatev import (
     betslog,
     betting,
     blend,
+    closesched,
     download,
     features,
     fetch,
@@ -69,6 +71,9 @@ EXIT_OK = 0
 EXIT_ERRORS = 1
 EXIT_USAGE = 2
 EXIT_NOT_EXHIBITED = 3  # 展示前（何も記録していない。展示の後に再実行する）
+# まだ早い（--race のみ。締切が変更され、変更後の締切の CHANGED_CLOSE_LEAD より前に取得した。
+# オッズは取らず何も記録しない。s27）
+EXIT_TOO_EARLY = 4
 EXIT_INTERRUPTED = 130
 
 PREPARED_FORMAT = "boatev.today_prepared/1"
@@ -922,6 +927,9 @@ def run_status(cfg: Config, *, now: dt.datetime | None = None) -> int:
 
 # 締切のこの時間より前は「展示前の可能性」と警告する（spec：展示の掲載後、締切 7〜5 分前が目安）
 EXHIBITION_WINDOW = dt.timedelta(minutes=10)
+# 締切が変更されたレースで判定してよい最も早い時刻（変更後の締切の 8 分前。autorun の初回
+# 締切 7 分前 + 1 分の余裕。s27）
+CHANGED_CLOSE_LEAD = dt.timedelta(minutes=8)
 _RACE_KINDS = ("beforeinfo", "odds")  # 取る順（オッズを判断の直前に）
 
 
@@ -1174,7 +1182,14 @@ def run_race(
 
     自動投票はしない（表示と記録だけ）。終了コード：0 買い・見送り / 1 エラー / 2 使い方・role /
     3 展示前（直前情報に展示タイムが無い。オッズは取らず何も記録しない。展示の後に再実行）/
-    130 Ctrl-C。
+    4 まだ早い（締切が変更され、変更後の締切の CHANGED_CLOSE_LEAD より前に直前情報を取った。
+    オッズは取らず何も記録しない）/ 130 Ctrl-C。
+
+    締切の変更（s27）：取得前の検査は、本判定が保存した直前情報ページの「締切予定時刻」の表からの
+    今の締切（`closesched.close_of`）で行う。取得した直前情報の表も当て、今の締切が番組表と違う
+    ときだけ、取得時刻が今の締切以後 → 終了 1、今の締切 − CHANGED_CLOSE_LEAD より前 → 終了 4、
+    その間は今の締切で判定・記録する。今の締切が番組表と同じ（表が無い・読めない・例外を含む）
+    なら今までと同じ動き・同じ出力。
     """
     if not isinstance(jcd, str) or jcd not in VENUES:
         print(f"場コードは 01〜24: {jcd!r}")
@@ -1223,8 +1238,26 @@ def run_race(
             print(f"{label} は当日の番組表に無い（場・R を確かめる）")
             return EXIT_ERRORS
         close_time = race.get("close_time")
+        # 保存済みの直前情報ページからの今の締切（s27。読めない・例外は番組表の締切）
+        known_close = _known_close(data_dir, date, jcd, rno, close_time)
         if close_time is None:
             print(f"警告：{label} の締切時刻が番組表に無い。締切前か自分で確かめる")
+        elif known_close != close_time:
+            # 締切が変更されている（s27）：変更後の締切で検査する
+            assert known_close is not None
+            changed = _changed_text(known_close, close_time)
+            close_at = dt.datetime.combine(date, known_close, tzinfo=JST)
+            if at >= close_at:
+                print(
+                    f"{label} は締切 {_fmt_time(known_close)} を過ぎている（{changed}）。取得しない"
+                )
+                return EXIT_ERRORS
+            if at < close_at - EXHIBITION_WINDOW:
+                print(
+                    f"警告：締切 {_fmt_time(known_close)}（{changed}）の 10 分より前"
+                    "（展示前の可能性）。展示の掲載後（締切 7〜5 分前が目安）に実行するのが"
+                    "本来の手順"
+                )
         else:
             close_at = dt.datetime.combine(date, close_time, tzinfo=JST)
             if at >= close_at:
@@ -1259,6 +1292,7 @@ def run_race(
                     rid=rid,
                     label=label,
                     close_time=close_time,
+                    known_close=known_close,
                     race_entries=race_entries,
                     races=races,
                     frozen=frozen,
@@ -1298,6 +1332,98 @@ def _not_exhibited(label: str, jcd: str, rno: int, close_time: dt.time | None, p
     return EXIT_NOT_EXHIBITED
 
 
+def _changed_text(close: dt.time, programmed: dt.time) -> str:
+    return f"締切が {_fmt_time(close)} に変更（番組表 {_fmt_time(programmed)}）"
+
+
+def _known_close(
+    data_dir: Path, date: dt.date, jcd: str, rno: int, programmed: dt.time | None
+) -> dt.time | None:
+    """本判定が保存した直前情報ページの表からの今の締切（s27）。読めない・例外は番組表の締切。"""
+    if programmed is None:
+        return None
+    try:
+        got = closesched.close_of(programmed, closesched.venue_schedule(data_dir, date, jcd), rno)
+    except Exception:
+        return programmed
+    return got if isinstance(got, dt.time) else programmed
+
+
+def _page_close(
+    text: str,
+    date: dt.date,
+    jcd: str,
+    rno: int,
+    programmed: dt.time | None,
+    known: dt.time | None,
+) -> dt.time | None:
+    """取得した直前情報ページの表からの今の締切（s27）。表が無い・読めない・例外は known。"""
+    if programmed is None:
+        return programmed
+    try:
+        sched = closesched.parse_close_schedule(text, date, jcd)
+        if sched is None:
+            return known
+        got = closesched.close_of(programmed, sched, rno)
+    except Exception:
+        return known
+    return got if isinstance(got, dt.time) else known
+
+
+def _check_changed_close(
+    label: str,
+    jcd: str,
+    rno: int,
+    *,
+    date: dt.date,
+    close_now: dt.time,
+    programmed: dt.time,
+    fetched_at: dt.datetime,
+    path: Path,
+) -> int | None:
+    """締切が変更されたレースの取得後の検査（s27）。続けてよければ None、止めるなら終了コード。"""
+    changed = _changed_text(close_now, programmed)
+    close_at = dt.datetime.combine(date, close_now, tzinfo=JST)
+    got = f"{fetched_at.astimezone(JST):%H:%M:%S}"
+    if fetched_at >= close_at:
+        print(
+            f"{label} は締切 {_fmt_time(close_now)} を過ぎている（{changed}。取得 {got}）。"
+            f"オッズは取っていない・記録していない（保存した {path}）"
+        )
+        return EXIT_ERRORS
+    if fetched_at < close_at - CHANGED_CLOSE_LEAD:
+        lead = int(CHANGED_CLOSE_LEAD.total_seconds() // 60)
+        print(
+            f"{label} はまだ早い（{changed}。取得 {got} が変更後の締切の {lead} 分前より前）。"
+            "オッズは取っていない・記録していない。"
+            f"締切 7〜5 分前に boatev today --race {jcd} {rno} をもう一度実行する"
+            f"（保存した {path}）"
+        )
+        return EXIT_TOO_EARLY
+    print(f"{label} は{changed}。変更後の締切で判定する")
+    return None
+
+
+def _check_reverted_close(
+    label: str,
+    *,
+    date: dt.date,
+    programmed: dt.time,
+    fetched_at: dt.datetime,
+    path: Path,
+) -> int | None:
+    """保存ページの変更が取得したページで番組表の締切に戻ったときの検査（s27）。"""
+    close_at = dt.datetime.combine(date, programmed, tzinfo=JST)
+    if fetched_at < close_at:
+        return None
+    print(
+        f"{label} は締切 {_fmt_time(programmed)} を過ぎている（取得したページでは番組表の締切。"
+        f"取得 {fetched_at.astimezone(JST):%H:%M:%S}）。"
+        f"オッズは取っていない・記録していない（保存した {path}）"
+    )
+    return EXIT_ERRORS
+
+
 def _race_locked(
     cfg: Config,
     jcd: str,
@@ -1307,6 +1433,7 @@ def _race_locked(
     rid: str,
     label: str,
     close_time: dt.time | None,
+    known_close: dt.time | None,
     race_entries: list[dict[str, Any]],
     races: list[dict[str, Any]],
     frozen: FrozenHistoryView,
@@ -1319,7 +1446,12 @@ def _race_locked(
     clock: Callable[[], float],
     sleep: Callable[[float], None],
 ) -> int:
-    """page ロックの中：両端の待ち・取得・判定・記録。"""
+    """page ロックの中：両端の待ち・取得・判定・記録。
+
+    close_time は番組表の締切、known_close は保存ページからの今の締切（s27）。取得した直前情報の
+    表での今の締切が番組表と違うときだけ、その締切で検査し、以後の表示・記録に使う。
+    """
+    programmed = close_time
     interval = _page_interval(cfg)
     last_response: float | None = None
     interrupted = False
@@ -1353,6 +1485,36 @@ def _race_locked(
             try:
                 text = parse_pages.decode_page(body)
                 if kind == "beforeinfo":
+                    close_now = _page_close(text, date, jcd, rno, programmed, known_close)
+                    if close_now != programmed:
+                        # 締切が変更されている（s27）。変更が無ければここを通らない
+                        assert close_now is not None and programmed is not None
+                        stop = _check_changed_close(
+                            label,
+                            jcd,
+                            rno,
+                            date=date,
+                            close_now=close_now,
+                            programmed=programmed,
+                            fetched_at=fetched_at[kind],
+                            path=path,
+                        )
+                        if stop is not None:
+                            return stop
+                        close_time = close_now
+                    elif known_close != programmed and programmed is not None:
+                        # 保存ページでは変更されていたが、取得したページでは番組表の締切に
+                        # 戻っていた（s27）。取得前の検査は変更後の締切で通したので、番組表の
+                        # 締切を過ぎた取得はここで止める（締切後の記録を作らない）
+                        stop = _check_reverted_close(
+                            label,
+                            date=date,
+                            programmed=programmed,
+                            fetched_at=fetched_at[kind],
+                            path=path,
+                        )
+                        if stop is not None:
+                            return stop
                     parsed[kind] = parse_pages.parse_beforeinfo_page(text, date, jcd, rno)
                 else:
                     parsed[kind] = parse_pages.parse_odds_page(
@@ -1376,6 +1538,19 @@ def _race_locked(
             if kind == "odds" and parsed[kind].final:
                 print(f"{label} のオッズは締切時オッズ（締切後）。記録しない")
                 return EXIT_ERRORS
+            if kind == "odds" and close_time != programmed and close_time is not None:
+                assert programmed is not None
+                # 締切が変更されたレース（s27）だけ：オッズの取得が変更後の締切以後なら記録しない。
+                # 変更が無ければここを通らない
+                close_at = dt.datetime.combine(date, close_time, tzinfo=JST)
+                if fetched_at[kind] >= close_at:
+                    print(
+                        f"{label} のオッズの取得（{fetched_at[kind].astimezone(JST):%H:%M:%S}）が"
+                        f"締切 {_fmt_time(close_time)} の後（"
+                        f"{_changed_text(close_time, programmed)}）。"
+                        f"記録しない（保存した {path}）"
+                    )
+                    return EXIT_ERRORS
         return _decide_and_record(
             cfg,
             jcd,

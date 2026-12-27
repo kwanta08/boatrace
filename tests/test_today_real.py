@@ -26,7 +26,7 @@ from today_helpers import (
     save_synth_models,
 )
 
-from boatev import betslog, download, pageparse, pages, parse, today
+from boatev import betslog, closesched, download, pageparse, pages, parse, parse_pages, today
 from boatev.lzh import extract_lzh, lzh_path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,21 +106,40 @@ def test_real_sample_prepare_race_record_settle(tmp_path, monkeypatch, sevenzip_
         "beforeinfo": _page("beforeinfo").read_bytes(),
         "odds": _pre_close_odds(_page("odds").read_bytes()),
     }
+    # s27：実サンプルの直前情報ページの締切予定時刻の表では 1R が番組表より遅れている
+    # （番組表 10:59 → 11:07）。autorun と同じく、番組表の 7 分前の 1 回目は「まだ早い」
+    # （終了 4。直前情報だけ取って保存し、記録しない）、今の締切（変更後）の 7 分前の 2 回目で
+    # 判定・記録する（2 回目の取得前の検査は 1 回目に保存したページの変更後の締切で行う）
+    page_close = closesched.close_of(
+        close,
+        closesched.parse_close_schedule(parse_pages.decode_page(bodies["beforeinfo"]), D, JCD),
+        RNO,
+    )
+    assert page_close is not None and page_close > close
     fc = FakeClock()
     session = PageSession(fc, handler=lambda url, kind, n: FakeResponse(url, content=bodies[kind]))
-    race_now = dt.datetime.combine(D, close, tzinfo=today.JST) - dt.timedelta(minutes=7)
+    early_now = dt.datetime.combine(D, close, tzinfo=today.JST) - dt.timedelta(minutes=7)
     capsys.readouterr()
+    code = today.run_race(
+        cfg, JCD, RNO, now=early_now, session=session, clock=fc.monotonic, sleep=fc.sleep
+    )
+    out = capsys.readouterr().out
+    assert code == today.EXIT_TOO_EARLY, out
+    assert betslog.read_day(cfg.data_dir, "bets_log", D) == []
+    race_now = dt.datetime.combine(D, page_close, tzinfo=today.JST) - dt.timedelta(minutes=7)
     code = today.run_race(
         cfg, JCD, RNO, now=race_now, session=session, clock=fc.monotonic, sleep=fc.sleep
     )
     out = capsys.readouterr().out
     assert code == today.EXIT_OK, out
     assert session.urls == [
-        pages.page_url(cfg.race_page_base, k, JCD, RNO, D) for k in ("beforeinfo", "odds")
+        pages.page_url(cfg.race_page_base, k, JCD, RNO, D)
+        for k in ("beforeinfo", "beforeinfo", "odds")
     ]
     assert not pages.page_path(cfg.data_dir, "odds", JCD, RNO, D).exists()  # 長期の保存先に置かない
     (row,) = betslog.read_day(cfg.data_dir, "bets_log", D)
     assert row["race_id"] == RID
+    assert row["close_time"] == page_close  # bets_log の締切は変更後の締切
     t5 = {r["boat"]: r["odds"] for r in betslog.read_day(cfg.data_dir, "odds_t5", D)}
     assert t5 and {r for r in t5.values()} != {None}
     # 合成モデル（固定シード）では買いになる。精算の経路を通すため見送りは失敗にする

@@ -90,6 +90,8 @@ REASON_NO_CLOSE_TIME = "no_close_time"
 REASON_NO_SLOT = "no_slot"
 REASON_TIMEOUT = "timeout"
 REASON_CHILD_ERROR = "child_error"
+# 取得したページの締切予定時刻の表で、使った締切から変わっていた（s27。ok と書かない）
+REASON_CLOSE_CHANGED = "close_changed"
 
 BOATS: tuple[int, ...] = (1, 2, 3, 4, 5, 6)
 
@@ -330,14 +332,18 @@ def _group_key(rows: Sequence[Mapping[str, Any]]) -> tuple[str, str, str]:
 def record_snapshot(data_dir: Path, date: dt.date, rows: Sequence[Mapping[str, Any]]) -> bool:
     """1 つの (race_id, label) の艇 1〜6 の行を書き方の規則で書く。書いたら True。
 
-    行が無い → 書く / 既存が欠測で新しいのが ok → 置き換える / それ以外 → 書かない
-    （ok は上書きしない。欠測は欠測を置き換えない）。
+    行が無い → 書く / 新しい行の close_time が None でなく、既存の行（ok・欠測）の close_time と
+    違う（締切が変わる前の行。s27）→ 置き換える / 既存が欠測で新しいのが ok → 置き換える /
+    それ以外 → 書かない（ok は上書きしない。欠測は欠測を置き換えない）。
     """
     rid, label, status = _group_key(rows)
+    new_close = rows[0].get("close_time")
     with shadow_lock(data_dir):
         old = read_day(data_dir, TABLE_SNAPSHOTS, date)
         mine = [r for r in old if r["race_id"] == rid and r["label"] == label]
-        if mine:
+        # 締切の分からない行（no_race・no_close_time の欠測。close_time が None）は締切の変更と
+        # みなさず、s26 の規則のまま（取れていた ok を置き換えない）
+        if mine and (new_close is None or all(r.get("close_time") == new_close for r in mine)):
             if status != STATUS_OK or any(r["status"] == STATUS_OK for r in mine):
                 return False
         rest = [r for r in old if not (r["race_id"] == rid and r["label"] == label)]

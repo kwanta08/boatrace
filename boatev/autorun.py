@@ -21,6 +21,16 @@ s26：本判定の空きで T-10・T-2 のオッズのスナップショット�
 例外はその日の残りのスナップショットをやめるだけ（本判定の子・時刻・終了コード・最後の行は
 スナップショットを切ったときと同じ）。`data/today/shadow/STOP` があればスナップショットの子だけ
 起動しない。
+
+s27：締切の変更（遅延・中止）に追随する。`today --race` の子の後（終了 2 を除く）と起動時に、
+本判定が保存した直前情報ページ（`data/today/pages/beforeinfo/`）の「締切予定時刻」の一覧を
+`closesched.venue_schedule` で読み、その場のまだ結末の無いレースの締切を今の締切
+（`closesched.close_of`）に直す（試行済みの再試行・最後の試行時刻・スナップショットの窓が動く。
+未試行の初回は番組表の締切 − 7 分のまま）。
+当日のタブが順延・中止なら `cancelled`、一覧の時刻が番組表と違い取得時刻以前なら `closed`、
+番組表 + `MAX_CLOSE_DELAY` を超える遅れは `not_followed`。1 レースの試行は `MAX_RACE_ATTEMPTS`
+まで。一覧が無い・番組表と同じ・読めない（例外）ときは今までと同じ動き。スナップショットの
+ページは本判定の予定に使わない。
 """
 
 from __future__ import annotations
@@ -38,7 +48,7 @@ import traceback
 from collections.abc import Callable
 from pathlib import Path
 
-from boatev import betslog, fetch, parse, shadow, today
+from boatev import betslog, closesched, fetch, parse, parse_b, shadow, today
 from boatev.config import Config
 
 JST = today.JST
@@ -53,6 +63,9 @@ SETTLE_RETRY_GAP = dt.timedelta(minutes=10)
 SETTLE_MAX_ATTEMPTS = 4  # 精算（`--settle`・`--settle --date`）の試行は朝の合計でこの回数まで
 STOP_POLL_SEC = 30  # 待ちの間に STOP ファイルを確かめる間隔
 MAX_CONSECUTIVE_BAD_RACES = 5  # pagefetch.MAX_CONSECUTIVE_FAILURES と同じ数
+# s27 締切の変更への追随の上限
+MAX_CLOSE_DELAY = dt.timedelta(hours=3)  # 今の締切が番組表からこれを超えて遅れたら追わない
+MAX_RACE_ATTEMPTS = 12  # 1 レースの `--race` の試行の上限（締切が変わり続けても止める）
 
 KIND_RACE = "race"
 KIND_PREPARE = "prepare"
@@ -102,6 +115,9 @@ MISSED = "missed"
 BEFORE_START = "before_start"
 NO_CLOSE_TIME = "no_close_time"
 UNATTEMPTED = "unattempted"  # STOP・打ち切りで試行しなかった
+CANCELLED = "cancelled"  # 場の当日のタブが順延・中止（s27）
+CLOSED = "closed"  # 締切一覧の時刻が番組表と違い、ページの取得時刻以前（中止の処理など。s27）
+NOT_FOLLOWED = "not_followed"  # 今の締切が番組表 + MAX_CLOSE_DELAY を超える（s27）
 OUTCOMES = (
     RECORDED,
     EXISTING,
@@ -111,6 +127,9 @@ OUTCOMES = (
     BEFORE_START,
     NO_CLOSE_TIME,
     UNATTEMPTED,
+    CANCELLED,
+    CLOSED,
+    NOT_FOLLOWED,
 )
 _OUTCOME_LABEL = {
     RECORDED: "記録",
@@ -121,6 +140,9 @@ _OUTCOME_LABEL = {
     BEFORE_START: "起動前に締切",
     NO_CLOSE_TIME: "締切なし",
     UNATTEMPTED: "未実施",
+    CANCELLED: "中止",
+    CLOSED: "締切済み（一覧）",
+    NOT_FOLLOWED: "締切変更を追わない",
 }
 
 ANOMALY_MARK = "[異常]"
@@ -254,12 +276,18 @@ class _Race:
     race_id: str
     jcd: str
     rno: int
-    close: dt.datetime | None
+    close: dt.datetime | None  # 今の締切（s27：締切一覧で変わる）
     next_time: dt.datetime | None = None
     attempts: int = 0
     errors: int = 0
-    last: str = FAILED  # 直前の試行の結末（展示前か失敗）
+    last: str = FAILED  # 直前の試行の結末（展示前・まだ早い（時間切れ）・失敗）
     outcome: str | None = None
+    programmed: dt.datetime | None = None  # 番組表の締切（None なら close と同じ）
+    retry_after: dt.datetime | None = None  # 前の試行の開始 + RETRY_GAP
+
+    def __post_init__(self) -> None:
+        if self.programmed is None:
+            self.programmed = self.close
 
     @property
     def last_start(self) -> dt.datetime:
@@ -278,6 +306,9 @@ class SnapshotSlot:
     close: dt.datetime
     window_start: dt.datetime
     window_end: dt.datetime
+    # s27：締切が変わった後に窓が過ぎていた取得済みのラベル。古い締切の行があるときだけ
+    # 今の締切の no_slot で置き換える（子は起動しない）
+    replace_stale: bool = False
 
 
 def _slot_order(s: SnapshotSlot) -> tuple:
@@ -507,6 +538,7 @@ class _Day:
         return {r["race_id"] for r in rows}
 
     def run_races(self, races: list[_Race]) -> None:
+        self.races = races  # _refresh が同じ場のレースを引く（summary も同じ list）
         no_close = [r for r in races if r.outcome == NO_CLOSE_TIME]
         if no_close:
             ids = ", ".join(r.race_id for r in no_close)
@@ -520,6 +552,9 @@ class _Day:
             )
             known = set()
         start = self.now()
+        # s27 起動時（再起動を含む）の 3 段：①保存ページの既知の変更で締切だけを直す
+        # ②今の締切で記録済み・起動前に締切（下、今までと同じ文と行）③残りに打ち切りを当てる
+        schedules = self._startup_closes(races)
         for r in races:
             if r.outcome is None and start > r.last_start:
                 r.outcome = EXISTING if r.race_id in known else BEFORE_START
@@ -528,6 +563,7 @@ class _Day:
             ids = ", ".join(r.race_id for r in before[:3])
             more = " …" if len(before) > 3 else ""
             self.log.anomaly(f"起動前に締切: {len(before)} レースは試行しない（{ids}{more}）")
+        self._startup_settle(schedules, known)
 
         pending = [r for r in races if r.outcome is None]
         self.log.line(f"レース: {len(races)} 件中 {len(pending)} 件を実行する")
@@ -550,9 +586,11 @@ class _Day:
                     r.outcome = FAILED
             if self.abort_code:
                 break
+            # 試行したレースと、締切一覧で結末の付いた同じ場のレース（s27）を外す。
+            # 一覧で付いた結末（中止・締切済み・追わない）は bad の数に入れず、戻しもしない
+            pending = [x for x in pending if x.outcome is None]
             if r.outcome is None:
                 continue
-            pending.remove(r)
             if r.outcome == RECORDED:
                 bad = 0
             elif r.outcome in (FAILED, NOT_EXHIBITED):
@@ -566,11 +604,11 @@ class _Day:
         for r in pending:
             if r.outcome is None:
                 r.outcome = UNATTEMPTED
-        self.races = races
 
     def _attempt(self, r: _Race) -> None:
         r.attempts += 1
         started = self.now()
+        r.retry_after = started + RETRY_GAP
         try:
             known = self._recorded_ids()
         except Exception as e:  # 確かめられないので実行しない（二重記録を避ける）
@@ -588,22 +626,226 @@ class _Day:
         code = res.exit_code
         if code == 0:
             r.outcome = RECORDED
-            return
-        if self._usage_abort(KIND_RACE, res):
+        elif self._usage_abort(KIND_RACE, res):
             r.outcome = FAILED
-            return
-        r.next_time = started + RETRY_GAP
-        if code == today.EXIT_NOT_EXHIBITED:
+            return  # その日を打ち切る（今までと同じ。締切一覧は読まない）
+        elif code == today.EXIT_NOT_EXHIBITED:
             r.last = NOT_EXHIBITED
+        elif code == today.EXIT_TOO_EARLY:
+            r.last = MISSED
+        else:
+            r.last = FAILED
+            r.errors += 1
+        # s27：子が保存した直前情報ページの締切一覧を同じ場に当てる（終了 0 でも締切は直す）
+        self._refresh(r.jcd, r)
+        if r.outcome is not None:  # 記録・一覧で中止／締切済み／追わない
+            return
+        # 締切が変わらないとき started ≥ close − 7 分なので、今までと同じ started + 60 秒。
+        # 締切が遅れたとき（未試行の初回は番組表の 7 分前のまま）は新しい締切 − 7 分まで待つ
+        r.next_time = max(r.retry_after, r.close - FIRST_LEAD)
+        if code == today.EXIT_NOT_EXHIBITED:
             if r.next_time > r.last_start:
                 self.log.anomaly(f"{r.race_id}: 締切 3 分前まで展示前のまま（{r.attempts} 回試行）")
                 r.outcome = NOT_EXHIBITED
-            return
-        r.last = FAILED
-        r.errors += 1
-        if r.errors >= MAX_ERROR_ATTEMPTS or r.next_time > r.last_start:
+                return
+        elif code == today.EXIT_TOO_EARLY:
+            if r.next_time > r.last_start:
+                self.log.anomaly(
+                    f"{r.race_id}: 締切の変更に追いつけない（まだ早いのまま締切 "
+                    f"{r.close:%H:%M} の 3 分前を過ぎる、{r.attempts} 回試行）"
+                )
+                r.outcome = MISSED
+                return
+        elif r.errors >= MAX_ERROR_ATTEMPTS or r.next_time > r.last_start:
             self.log.anomaly(f"{r.race_id}: 失敗（{_shown(res)}、{r.attempts} 回試行）")
             r.outcome = FAILED
+            return
+        if r.attempts >= MAX_RACE_ATTEMPTS:
+            self.log.anomaly(
+                f"{r.race_id}: 試行が {MAX_RACE_ATTEMPTS} 回に達した: "
+                f"{_OUTCOME_LABEL[r.last]}で終える（締切 {r.close:%H:%M}）"
+            )
+            r.outcome = r.last
+
+    # -- s27 締切一覧（本判定が保存した直前情報ページ）への追随
+    #
+    # 読むのは closesched.venue_schedule（data/today/pages/beforeinfo/ だけ）。例外はここで受けて
+    # ログ 1 行（[異常] にしない）にし、予定を何も変えない（番組表の締切の今までの動き）。
+
+    def _read_schedule(self, jcd: str) -> closesched.VenueSchedule | None:
+        try:
+            return closesched.venue_schedule(self.data_dir, self.date, jcd)
+        except Exception as e:
+            self.log.line(f"締切一覧が読めない（{jcd}、{type(e).__name__}: {e}）: 予定はそのまま")
+            return None
+
+    def _decide(
+        self,
+        vs: closesched.VenueSchedule,
+        cands: list[_Race],
+        *,
+        settle: bool,
+    ) -> tuple[list[_Race], list[_Race], list[_Race], list[tuple[_Race, dt.datetime]]]:
+        """一覧を cands に当てた結果（純粋）：(中止, 締切済み, 追わない, [(レース, 今の締切)])。
+
+        結末を付けるのは settle かつ結末の無いレースだけ（記録したばかりのレースは締切だけ直す）。
+        """
+        cancelled: list[_Race] = []
+        closed: list[_Race] = []
+        not_followed: list[_Race] = []
+        changes: list[tuple[_Race, dt.datetime]] = []
+        if vs.schedule.day_cancelled:
+            if settle:
+                cancelled = [x for x in cands if x.outcome is None]
+            return cancelled, closed, not_followed, changes
+        for x in cands:
+            assert x.programmed is not None and x.close is not None
+            eligible = settle and x.outcome is None
+            prog = x.programmed.time()
+            if eligible and closesched.is_closed(vs, x.rno, prog):
+                closed.append(x)
+                continue
+            t = closesched.close_of(prog, vs, x.rno)
+            assert t is not None
+            new = dt.datetime.combine(self.date, t, tzinfo=JST)
+            if new - x.programmed > MAX_CLOSE_DELAY:
+                if eligible:
+                    not_followed.append(x)
+                continue  # 締切は直さない（追わない）
+            if new != x.close:
+                changes.append((x, new))
+        return cancelled, closed, not_followed, changes
+
+    def _apply(
+        self,
+        vs: closesched.VenueSchedule,
+        decision: tuple[list[_Race], list[_Race], list[_Race], list[tuple[_Race, dt.datetime]]],
+    ) -> None:
+        cancelled, closed, not_followed, changes = decision
+        now = self.now()
+        for x, new in changes:
+            assert x.programmed is not None and x.close is not None
+            old = x.close
+            self.log.line(
+                f"締切変更: {x.race_id} {parse_b.VENUES.get(x.jcd, '?')} {x.rno}R "
+                f"{old:%H:%M} → {new:%H:%M}（番組表 {x.programmed:%H:%M}、{vs.source}）"
+            )
+            self.log.record(
+                {
+                    "ts": now.isoformat(timespec="seconds"),
+                    "kind": "close_change",
+                    "race_id": x.race_id,
+                    "programmed": f"{x.programmed:%H:%M}",
+                    "from": f"{old:%H:%M}",
+                    "to": f"{new:%H:%M}",
+                    "source": vs.source,
+                }
+            )
+            x.close = new
+            # 未試行のレースの初回は番組表の締切 − 7 分のまま（plan rev 4。前のレースのページの
+            # 遅れを信じて遅らせると、縮んだ実締切を過ぎて取りこぼす）。試行済みだけ組み直す
+            if x.attempts > 0 and x.retry_after is not None:
+                x.next_time = max(x.retry_after, new - FIRST_LEAD)
+        if cancelled:
+            jcd = cancelled[0].jcd
+            label = vs.schedule.day_label
+            ids = [x.race_id for x in cancelled]
+            for x in cancelled:
+                x.outcome = CANCELLED
+            self.log.anomaly(
+                f"{jcd} {parse_b.VENUES.get(jcd, '?')} の当日の表示が「{label}」（{vs.source}）: "
+                f"{len(ids)} レースは試行しない（{', '.join(ids)}）"
+            )
+            self.log.record(
+                {
+                    "ts": now.isoformat(timespec="seconds"),
+                    "kind": "venue_cancelled",
+                    "jcd": jcd,
+                    "source": vs.source,
+                    "race_ids": ids,
+                }
+            )
+        if closed:
+            for x in closed:
+                x.outcome = CLOSED
+            self.log.anomaly(
+                f"締切一覧で締切済み（{vs.source}）: {len(closed)} レースは試行しない（"
+                + ", ".join(
+                    f"{x.race_id} {vs.schedule.times[x.rno]:%H:%M}（番組表 {x.programmed:%H:%M}）"
+                    for x in closed
+                )
+                + "）"
+            )
+        if not_followed:
+            for x in not_followed:
+                x.outcome = NOT_FOLLOWED
+            self.log.anomaly(
+                f"締切の変更が番組表から {MAX_CLOSE_DELAY.total_seconds() / 3600:g} 時間を超える"
+                f"（{vs.source}）: {len(not_followed)} レースは追わない（"
+                + ", ".join(
+                    f"{x.race_id} {vs.schedule.times[x.rno]:%H:%M}（番組表 {x.programmed:%H:%M}）"
+                    for x in not_followed
+                )
+                + "）"
+            )
+        self._snap_replan([x for x, _ in changes], cancelled + closed + not_followed)
+
+    def _refresh(self, jcd: str, current: _Race) -> None:
+        """`--race` の子の後：場の最新の一覧を、結末の無いレースと今試行したレースに当てる。"""
+        vs = self._read_schedule(jcd)
+        if vs is None:
+            return
+        try:
+            cands = [
+                x
+                for x in self.races
+                if x.jcd == jcd and x.close is not None and (x.outcome is None or x is current)
+            ]
+            decision = self._decide(vs, cands, settle=True)
+        except Exception as e:
+            self.log.line(
+                f"締切一覧を当てられない（{jcd}、{type(e).__name__}: {e}）: 予定はそのまま"
+            )
+            return
+        self._apply(vs, decision)
+
+    def _startup_closes(self, races: list[_Race]) -> dict[str, closesched.VenueSchedule]:
+        """起動時①：場ごとに保存ページの既知の変更で締切だけを直す（結末は付けない）。"""
+        schedules: dict[str, closesched.VenueSchedule] = {}
+        for jcd in sorted({r.jcd for r in races if r.outcome is None}):
+            vs = self._read_schedule(jcd)
+            if vs is None:
+                continue
+            try:
+                cands = [x for x in races if x.jcd == jcd and x.outcome is None]
+                decision = self._decide(vs, cands, settle=False)
+            except Exception as e:
+                self.log.line(
+                    f"締切一覧を当てられない（{jcd}、{type(e).__name__}: {e}）: 予定はそのまま"
+                )
+                continue
+            schedules[jcd] = vs
+            self._apply(vs, decision)
+        return schedules
+
+    def _startup_settle(
+        self, schedules: dict[str, closesched.VenueSchedule], known: set[str]
+    ) -> None:
+        """起動時③：まだ結末が無く bets_log に無いレースに中止・締切済み・追わないを当てる。"""
+        for jcd, vs in schedules.items():
+            try:
+                cands = [
+                    x
+                    for x in self.races
+                    if x.jcd == jcd and x.outcome is None and x.race_id not in known
+                ]
+                decision = self._decide(vs, cands, settle=True)
+            except Exception as e:
+                self.log.line(
+                    f"締切一覧を当てられない（{jcd}、{type(e).__name__}: {e}）: 予定はそのまま"
+                )
+                continue
+            self._apply(vs, decision)
 
     # -- s26 スナップショット（T-10・T-2）
     #
@@ -661,6 +903,9 @@ class _Day:
             if expired:
                 s = min(expired, key=_slot_order)
                 self._snap_todo.remove(s)
+                if s.replace_stale:
+                    self._snap_replace_stale(s)
+                    continue
                 self._snap_not_taken += 1
                 self._snap_write_missing(s, shadow.REASON_NO_SLOT, skip_always=True)
                 continue
@@ -715,7 +960,12 @@ class _Day:
             return
         reason = shadow.REASON_TIMEOUT if res.exit_code is None else shadow.REASON_CHILD_ERROR
         rows = shadow.read_day(self.data_dir, shadow.TABLE_SNAPSHOTS, self.date)
-        if any(r["race_id"] == slot.race_id and r["label"] == slot.label for r in rows):
+        # 今の締切の close_time の行だけを見る（締切が変わる前の行は置き換えの対象。s27）
+        close_t = slot.close.time()
+        if any(
+            r["race_id"] == slot.race_id and r["label"] == slot.label and r["close_time"] == close_t
+            for r in rows
+        ):
             self.log.line(
                 f"スナップショット {slot.race_id} {slot.label}: 子が{_shown(res)}だが行はある"
             )
@@ -743,6 +993,45 @@ class _Day:
             f"スナップショット {slot.race_id} {slot.label}: 欠測 {reason}"
             + ("" if wrote else "（行が既にあるので書かない）")
         )
+
+    def _snap_replace_stale(self, slot: SnapshotSlot) -> None:
+        """締切が変わる前の close_time の行だけがあるなら、今の締切の no_slot で置き換える。"""
+        rows = shadow.read_day(self.data_dir, shadow.TABLE_SNAPSHOTS, self.date)
+        mine = [r for r in rows if r["race_id"] == slot.race_id and r["label"] == slot.label]
+        close_t = slot.close.time()
+        if mine and all(r["close_time"] != close_t for r in mine):
+            self._snap_write_missing(slot, shadow.REASON_NO_SLOT, skip_always=True)
+
+    def _snap_replan(self, changed: list[_Race], settled: list[_Race]) -> None:
+        """s27：締切の直ったレースの窓を作り直し、一覧で結末の付いたレースの予定を外す。
+
+        本判定の状態は読むだけ。子は起動せず行も書かない（書くのはスナップショットの段）。
+        """
+        if not (self.snapshots and self._snap_active) or not (changed or settled):
+            return
+        try:
+            now = self.now()
+            for x in settled:
+                for s in [s for s in self._snap_todo if s.race_id == x.race_id]:
+                    self._snap_todo.remove(s)
+                    assert x.outcome is not None
+                    self._snap_skip_record(s, x.outcome)
+            for x in changed:
+                assert x.close is not None
+                todo = {s.label for s in self._snap_todo if s.race_id == x.race_id}
+                self._snap_todo = [s for s in self._snap_todo if s.race_id != x.race_id]
+                for label in shadow.LABELS:
+                    ws = x.close - SNAPSHOT_LEAD[label]
+                    we = ws + SNAPSHOT_WINDOW[label]
+                    # 予定にあったラベルは新しい窓へ（過ぎていれば今までどおり no_slot）。
+                    # 取った・欠測を書いたラベルは、新しい窓がまだなら取り直し（子が古い行を
+                    # 置き換える）、過ぎていれば古い締切の行を今の締切の no_slot で置き換える
+                    stale = label not in todo and we < now
+                    self._snap_todo.append(
+                        SnapshotSlot(x.race_id, x.jcd, x.rno, label, x.close, ws, we, stale)
+                    )
+        except Exception as e:
+            self._snap_give_up("予定の組み直し", e)
 
     def snap_final(self) -> None:
         """一日の最後の段（status・週次の後）の残りのスナップショット。STOP なら残りをやめる。"""
@@ -798,16 +1087,17 @@ class _Day:
     def summary(self, races: list[_Race]) -> None:
         ts = self.now().isoformat(timespec="seconds")
         for r in races:
-            self.log.record(
-                {
-                    "ts": ts,
-                    "kind": "race_outcome",
-                    "race_id": r.race_id,
-                    "outcome": r.outcome,
-                    "attempts": r.attempts,
-                    "close": None if r.close is None else f"{r.close:%H:%M}",
-                }
-            )
+            entry = {
+                "ts": ts,
+                "kind": "race_outcome",
+                "race_id": r.race_id,
+                "outcome": r.outcome,
+                "attempts": r.attempts,
+                "close": None if r.close is None else f"{r.close:%H:%M}",
+            }
+            if r.programmed is not None and r.programmed != r.close:
+                entry["programmed"] = f"{r.programmed:%H:%M}"
+            self.log.record(entry)
         counts = {o: sum(1 for r in races if r.outcome == o) for o in OUTCOMES}
         parts = " / ".join(f"{_OUTCOME_LABEL[o]} {n}" for o, n in counts.items() if n)
         self.log.line(
@@ -933,8 +1223,6 @@ def _decode(data: bytes | str | None) -> str:
 
 def run_plan(cfg: Config, *, now: Callable[[], dt.datetime] | None = None) -> int:
     """当日の予定を表示するだけ（子を起動しない・ファイルを書かない・HTTP なし）。"""
-    from boatev import parse_b
-
     date = (now or _default_now)().date()
     data_dir = Path(cfg.data_dir)
     try:
@@ -962,15 +1250,37 @@ def run_plan(cfg: Config, *, now: Callable[[], dt.datetime] | None = None) -> in
         f"boatev autorun --plan：{date}（{len(venues)} 場 {len(rows)} R、"
         f"準備 {prepared}、STOP {stop}）"
     )
+    # s27：保存ページ（本判定の直前情報）の締切一覧。読めない・例外の場は今までの表示
+    schedules: dict[str, closesched.VenueSchedule | None] = {}
+    for jcd in sorted(venues):
+        try:
+            schedules[jcd] = closesched.venue_schedule(data_dir, date, jcd)
+        except Exception:
+            schedules[jcd] = None
     for r in rows:
         name = parse_b.VENUES.get(r["jcd"], "?")
         ct = r["close_time"]
+        rno = int(r["rno"])
+        note = ""
         if ct is None:
             times = "初回 なし／締切なし"
         else:
             close = dt.datetime.combine(date, ct)
             times = f"初回 {close - FIRST_LEAD:%H:%M}／締切 {close:%H:%M}"
-        print(f"{times}　{r['jcd']} {name} {int(r['rno'])}R")
+            vs = schedules.get(r["jcd"])
+            if vs is not None:
+                now_t = closesched.close_of(ct, vs, rno)
+                if now_t is not None and now_t != ct:
+                    cur = dt.datetime.combine(date, now_t)
+                    times = (
+                        f"初回 {close - FIRST_LEAD:%H:%M}／締切 {cur:%H:%M}"
+                        f"（番組表 {close:%H:%M} から変更）"
+                    )
+                if vs.schedule.day_cancelled:
+                    note = "（場に順延・中止の表示）"
+                elif closesched.is_closed(vs, rno, ct):
+                    note = "（締切済み）"
+        print(f"{times}　{r['jcd']} {name} {rno}R{note}")
     return EXIT_OK
 
 

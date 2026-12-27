@@ -21,7 +21,14 @@
    bets_log の順。全艇 0.0 の見送りは odds_t5 に行が無いため）
 6. 艇 1〜6 の行（priced / zero_votes / absent / unlisted）を書く
 
-bets_log・odds_t5・probs は読むだけ。本判定のページ置き場（`data/today/pages/`）も使わない。
+締切の変更（s27）：締切は番組表の締切に、本判定が保存した直前情報ページ（`data/today/pages/
+beforeinfo/`）の「締切予定時刻」の表を当てた今の締切（`closesched.close_of`。読めない・例外は
+番組表の締切）。2 の「行が既にある」は ok の行の close_time が今の締切と同じときだけ（締切が変わる
+前に取った行は取り直し、`record_snapshot` が close_time の違う行を置き換える）。5 の前に、取得した
+オッズページの表での今の締切が使った締切と違えば close_changed の欠測（ページは保存したまま）。
+
+bets_log・odds_t5・probs は読むだけ。本判定のページ置き場（`data/today/pages/`）は締切の表を
+読むだけ。
 終了コード：0 行を書いた（ok・欠測）か行が既にある / 1 書けなかった・入力を読めない /
 2 引数・role / 130 中断。
 """
@@ -38,7 +45,7 @@ from typing import Any
 import pyarrow as pa
 import requests
 
-from boatev import betslog, fetch, pages, parse, parse_pages, shadow, today
+from boatev import betslog, closesched, fetch, pages, parse, parse_pages, shadow, today
 from boatev.config import Config
 from boatev.parse_b import VENUES
 from boatev.textnorm import ParseError
@@ -64,6 +71,32 @@ def _read_close(data_dir: Path, date: dt.date, rid: str) -> tuple[bool, dt.time 
     if race is None:
         return False, None
     return True, race.get("close_time")
+
+
+def _current_close(
+    data_dir: Path, date: dt.date, jcd: str, rno: int, programmed: dt.time | None
+) -> dt.time | None:
+    """保存済みの直前情報ページの表からの今の締切（s27）。読めない・例外は番組表の締切。"""
+    if programmed is None:
+        return None
+    try:
+        got = closesched.close_of(programmed, closesched.venue_schedule(data_dir, date, jcd), rno)
+    except Exception:
+        return programmed
+    return got if isinstance(got, dt.time) else programmed
+
+
+def _page_close(text: str, ctx: _Ctx, programmed: dt.time) -> dt.time:
+    """取得したオッズページの表での今の締切（s27）。表が無い・読めない・例外は ctx.close_time。"""
+    assert ctx.close_time is not None
+    try:
+        sched = closesched.parse_close_schedule(text, ctx.date, ctx.jcd)
+        if sched is None:
+            return ctx.close_time
+        got = closesched.close_of(programmed, sched, ctx.rno)
+    except Exception:
+        return ctx.close_time
+    return got if isinstance(got, dt.time) else ctx.close_time
 
 
 @dataclass(frozen=True)
@@ -149,7 +182,8 @@ class _Ctx:
         self.date = date
         self.rid = betslog.race_id_of(date, jcd, rno)
         self.text = f"{date.isoformat()} {jcd} {VENUES[jcd]} {rno}R {label}"
-        self.close_time: dt.time | None = None
+        self.close_time: dt.time | None = None  # 今の締切（s27）
+        self.programmed: dt.time | None = None  # 番組表の締切
 
     def missing(self, reason: str) -> list[dict[str, Any]]:
         return shadow.missing_rows(
@@ -280,13 +314,18 @@ def _run(
         return _record(ctx, ctx.missing(shadow.REASON_NO_RACE))
     if ctx.close_time is None:
         return _record(ctx, ctx.missing(shadow.REASON_NO_CLOSE_TIME))
+    ctx.programmed = ctx.close_time
+    ctx.close_time = _current_close(ctx.data_dir, ctx.date, ctx.jcd, ctx.rno, ctx.programmed)
     try:
         existing = shadow.read_day(ctx.data_dir, shadow.TABLE_SNAPSHOTS, ctx.date)
     except shadow.ShadowError as e:
         print(f"{ctx.text}: スナップショットの表が読めない（取得していない）: {e}")
         return EXIT_ERRORS
     if any(
-        r["race_id"] == ctx.rid and r["label"] == ctx.label and r["status"] == shadow.STATUS_OK
+        r["race_id"] == ctx.rid
+        and r["label"] == ctx.label
+        and r["status"] == shadow.STATUS_OK
+        and r["close_time"] == ctx.close_time
         for r in existing
     ):
         print(f"{ctx.text}: 既に取得済み（取得しない）")
@@ -358,8 +397,9 @@ def _fetch_locked(
             print(f"{ctx.text}: オッズページを保存できない: {e}")
             return ctx.missing(shadow.REASON_SAVE_ERROR)
         try:
+            text = parse_pages.decode_page(body)
             op = parse_pages.parse_odds_page(
-                parse_pages.decode_page(body),
+                text,
                 ctx.date,
                 ctx.jcd,
                 ctx.rno,
@@ -372,6 +412,15 @@ def _fetch_locked(
         if op.final:
             print(f"{ctx.text}: 締切時オッズ（締切後）。保存した {path}")
             return ctx.missing(shadow.REASON_CLOSED)
+        # 取得したページの表で締切が変わっていたら ok と書かない（s27）
+        assert ctx.programmed is not None and ctx.close_time is not None
+        page_close = _page_close(text, ctx, ctx.programmed)
+        if page_close != ctx.close_time:
+            print(
+                f"{ctx.text}: 締切が {page_close:%H:%M} に変更（使った締切 "
+                f"{ctx.close_time:%H:%M}、番組表 {ctx.programmed:%H:%M}）。保存した {path}"
+            )
+            return ctx.missing(shadow.REASON_CLOSE_CHANGED)
         # 取得の後の検査（本判定の T-5 との順序。ロックの中で）
         if fetched_at >= close_at:
             print(f"{ctx.text}: 取得が締切の後（{fetched_at:%H:%M:%S}）。保存した {path}")

@@ -31,6 +31,10 @@ s27：締切の変更（遅延・中止）に追随する。`today --race` の�
 番組表 + `MAX_CLOSE_DELAY` を超える遅れは `not_followed`。1 レースの試行は `MAX_RACE_ATTEMPTS`
 まで。一覧が無い・番組表と同じ・読めない（例外）ときは今までと同じ動き。スナップショットの
 ページは本判定の予定に使わない。
+
+s28：一日の最後（status・週次・最後のスナップショットの後、まとめの前）に減衰補正のシャドー採点
+（`decay --update`）を 1 回回す。週次と同じく打ち切り・STOP の日は動かず、失敗・例外は 1 行の
+ログだけで `[異常]` にせず打ち切らない。`data/today/shadow/decay/STOP` があればこの段だけ飛ばす。
 """
 
 from __future__ import annotations
@@ -76,6 +80,7 @@ KIND_STATUS = "status"
 KIND_WEEKLY = "weekly"
 KIND_WEEKLY_STATUS = "weekly_status"
 KIND_SNAPSHOT = "snapshot"
+KIND_DECAY = "decay"  # s28 シャドー採点
 CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_RACE: 300,
     KIND_PREPARE: 3600,
@@ -86,6 +91,7 @@ CHILD_TIMEOUT_SEC: dict[str, float] = {
     KIND_WEEKLY: 600,
     KIND_WEEKLY_STATUS: 300,
     KIND_SNAPSHOT: 35,
+    KIND_DECAY: 600,
 }
 
 # s26 スナップショット（T-10・T-2）。窓 = [締切 − リード, 締切 − リード + 窓の長さ]
@@ -200,6 +206,8 @@ def child_args(
         return ["weekly", "--update", *cfg]
     if kind == KIND_WEEKLY_STATUS:
         return ["weekly", "--status", *cfg]
+    if kind == KIND_DECAY:
+        return ["decay", "--update", *cfg]
     raise ValueError(f"未知の種類: {kind!r}")
 
 
@@ -224,6 +232,11 @@ def stop_path(data_dir: Path) -> Path:
 
 def weekly_stop_path(data_dir: Path) -> Path:
     return today.today_dir(data_dir) / "weekly" / "STOP"
+
+
+def decay_stop_path(data_dir: Path) -> Path:
+    """s28 シャドー採点の段の STOP（decay.stop_path と同じ場所。decay は import しない）。"""
+    return shadow.shadow_dir(data_dir) / "decay" / "STOP"
 
 
 def lock_path(data_dir: Path) -> Path:
@@ -1084,6 +1097,32 @@ class _Day:
                     f"週次の並行記録（{name}）が失敗（{_shown(res)}）：本判定には影響しない"
                 )
 
+    def decay(self) -> None:
+        """s28 シャドー採点（一日の最後、まとめの前）。失敗・例外は 1 行だけで、異常にも打ち切りにも
+        しない。snap_final の待ちの間に置かれた autorun の STOP は stopped を立てないので、ここで
+        ファイルだけを見て、あれば何も書かずに戻る（stop_requested は呼ばない）。"""
+        name = "decay --update"
+        try:
+            if stop_path(self.data_dir).exists():
+                return
+            stop = decay_stop_path(self.data_dir)
+            if stop.exists():
+                self.log.line(f"シャドー採点は止めてある: {stop}")
+                return
+            res = self.run_child(
+                KIND_DECAY, child_args(KIND_DECAY, self.config_path), check_stop=False
+            )
+            if res.exit_code != 0:
+                self.log.line(
+                    f"シャドー採点（{name}）が失敗（{_shown(res)}）：本判定には影響しない"
+                )
+        except Exception as e:
+            with contextlib.suppress(Exception):
+                self.log.line(
+                    f"シャドー採点（{name}）を起動できない（{type(e).__name__}: {e}）："
+                    "本判定には影響しない"
+                )
+
     def summary(self, races: list[_Race]) -> None:
         ts = self.now().isoformat(timespec="seconds")
         for r in races:
@@ -1115,9 +1154,11 @@ def run_day(
     sleep: Callable[[float], None] | None = None,
     log: DayLog | None = None,
     snapshots: bool = True,
+    decay: bool = True,
 ) -> int:
-    """1 日分（朝の段取り → レース → status → 週次 → 残りのスナップショット → まとめ）。
-    終了コードを返す。snapshots=False ならスナップショット（s26）を取らない。"""
+    """1 日分（朝の段取り → レース → status → 週次 → 残りのスナップショット → シャドー採点 →
+    まとめ）。終了コードを返す。snapshots=False ならスナップショット（s26）を取らない。
+    decay=False ならシャドー採点（s28）の段を飛ばす。"""
     now = now or _default_now
     sleep = sleep or time.sleep
     date = now().date()
@@ -1140,6 +1181,8 @@ def run_day(
         day.status()
         day.weekly()
         day.snap_final()
+        if decay:
+            day.decay()
     day.snap_report()
     if day.stopped:
         day.summary(day.races)
@@ -1299,6 +1342,7 @@ def run_autorun(
     now: Callable[[], dt.datetime] | None = None,
     sleep: Callable[[float], None] | None = None,
     snapshots: bool = True,
+    decay: bool = True,
 ) -> int:
     """二重起動の防止・ログを開く・内部エラーと中断の捕捉を含む外側。終了コードを返す。"""
     now = now or _default_now
@@ -1321,6 +1365,7 @@ def run_autorun(
                     sleep=sleep,
                     log=log,
                     snapshots=snapshots,
+                    decay=decay,
                 )
             finally:
                 with contextlib.suppress(OSError):

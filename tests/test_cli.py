@@ -20,6 +20,7 @@ NAMES = [
     "precheck",
     "autorun",
     "weekly",
+    "decay",
 ]
 
 
@@ -49,6 +50,7 @@ IMPLEMENTED = (
     "today",
     "autorun",
     "weekly",
+    "decay",
 )
 
 
@@ -1426,3 +1428,4 @@ def test_cli_autorun_enables_snapshots(tmp_path, monkeypatch):
     monkeypatch.setattr("subprocess.run", lambda *a, **k: pytest.fail("子を起動した"))
     assert main(["autorun", "--config", str(cfg_path)]) == 0
     assert got["snapshots"] is True
+    assert got["decay"] is True  # CLI は decay を渡さない（既定 True：一日の最後にシャドー採点）

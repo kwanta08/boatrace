@@ -1,7 +1,7 @@
 """boatev コマンド。
 
 実装済みは precheck・download・parse・odds・beforeinfo・pageparse・features・train・backtest・
-today・autorun・weekly（IMPLEMENTED_COMMANDS）。
+today・autorun・weekly・decay（IMPLEMENTED_COMMANDS）。
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ COMMANDS: dict[str, str] = {
     "precheck": "取得できるデータの事前確認をする",
     "autorun": "当日運用（朝の段取りと各レースの --race）を 1 日分自動で回す",
     "weekly": "週次残高連動上限の並行記録（仮想）を更新・表示する",
+    "decay": "オッズ減衰のシャドー補正（M1/M2 の並行採点。本判定は変えない）",
 }
 
 PAGE_COMMANDS = ("odds", "beforeinfo")
@@ -40,6 +41,7 @@ IMPLEMENTED_COMMANDS = (
     "today",
     "autorun",
     "weekly",
+    "decay",
     *PAGE_COMMANDS,
 )
 EXIT_NOT_IMPLEMENTED = 2
@@ -546,6 +548,88 @@ def _run_weekly(args: argparse.Namespace) -> int:
         return weekly.EXIT_INTERRUPTED
 
 
+def _add_decay_args(p: argparse.ArgumentParser) -> None:
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--report",
+        action="store_true",
+        help="全艇・候補・買いの減衰の分布を出す（読むだけ。既定の期間は最初の記録の日〜昨日）",
+    )
+    mode.add_argument(
+        "--estimate",
+        action="store_true",
+        help="--from〜--to の候補から補正の版を次の版数で書く（既存の版は変えない）",
+    )
+    mode.add_argument(
+        "--update",
+        action="store_true",
+        help="選別の書き足し・採点・集計を進める（autorun が一日の最後に回す）",
+    )
+    mode.add_argument(
+        "--status", action="store_true", help="集計（summary.txt）を表示する（何も書かない）"
+    )
+    p.add_argument("--from", dest="start", type=_date, help="期間の始まり YYYY-MM-DD")
+    p.add_argument("--to", dest="end", type=_date, help="期間の終わり YYYY-MM-DD")
+    p.add_argument("--json", type=Path, help="--report：同じ内容の JSON を書くパス")
+    p.add_argument(
+        "--official", action="store_true", help="--estimate：正式版（status=official）として書く"
+    )
+    p.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="--estimate：完全でない日を含む期間でも承知のうえで書く",
+    )
+    p.add_argument(
+        "--config", type=Path, default=DEFAULT_CONFIG, help="設定ファイル（既定 ./config.yaml）"
+    )
+
+
+def _run_decay(args: argparse.Namespace) -> int:
+    mode = next(m for m in ("report", "estimate", "update", "status") if getattr(args, m))
+    name = f"boatev decay --{mode}"
+
+    def usage(msg: str) -> int:
+        print(f"{name}: {msg}", file=sys.stderr)
+        raise SystemExit(EXIT_USAGE)
+
+    if mode == "estimate" and (args.start is None or args.end is None):
+        return usage("--estimate には --from と --to が要る")
+    if mode in ("update", "status") and (args.start is not None or args.end is not None):
+        return usage("--from・--to は --report・--estimate だけ")
+    if mode != "report" and args.json is not None:
+        return usage("--json は --report だけ")
+    if mode != "estimate" and (args.official or args.allow_incomplete):
+        return usage("--official・--allow-incomplete は --estimate だけ")
+    # 遅延 import：decay は betslog・shadow などを読むので、他のコマンドの起動では読み込まない。
+    # 取得しないので role は見ない
+    from boatev.config import ConfigError, load_config
+
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        print(f"{name}: 設定エラー: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    from boatev import decay
+
+    try:
+        if mode == "report":
+            return decay.run_report(cfg, start=args.start, end=args.end, json_path=args.json)
+        if mode == "estimate":
+            return decay.run_estimate(
+                cfg,
+                start=args.start,
+                end=args.end,
+                official=args.official,
+                allow_incomplete=args.allow_incomplete,
+            )
+        if mode == "update":
+            return decay.run_update(cfg)
+        return decay.run_status(cfg)
+    except KeyboardInterrupt:
+        print(f"{name}: 中断した", file=sys.stderr)
+        return decay.EXIT_INTERRUPTED
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boatev", description="ボートレース単勝の期待値予測")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
@@ -573,6 +657,8 @@ def build_parser() -> argparse.ArgumentParser:
             _add_autorun_args(p)
         elif name == "weekly":
             _add_weekly_args(p)
+        elif name == "decay":
+            _add_decay_args(p)
     return parser
 
 
@@ -831,6 +917,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_autorun(args)
         if args.command == "weekly":
             return _run_weekly(args)
+        if args.command == "decay":
+            return _run_decay(args)
         return _run_pagefetch(args)
     print(f"boatev {args.command}: 未実装", file=sys.stderr)
     return EXIT_NOT_IMPLEMENTED

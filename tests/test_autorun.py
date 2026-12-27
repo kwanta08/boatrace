@@ -150,6 +150,13 @@ def _snapshots_kw(fn: Callable, snapshots: bool) -> dict:
     return {}
 
 
+def _decay_kw(fn: Callable, decay: bool) -> dict:
+    """fn が decay を受けるときだけ渡す（s28 W3 の前は受けない）。"""
+    if "decay" in inspect.signature(fn).parameters:
+        return {"decay": decay}
+    return {}
+
+
 class World:
     def __init__(
         self,
@@ -161,6 +168,7 @@ class World:
         script: Script | None = None,
         duration: float = 10,
         snapshots: bool = False,
+        decay: bool = False,
     ) -> None:
         self.cfg = make_cfg(tmp_path)
         if races is not None:
@@ -171,6 +179,8 @@ class World:
         self.runner = FakeRunner(self.clock, script, duration)
         # 既存のテストは本判定だけの基準（s26 のスナップショットは切る）
         self.snapshots = snapshots
+        # 同じく s28 のシャドー採点の段（`decay --update`）も切る（段の有無は test_autorun_decay）
+        self.decay = decay
 
     def run_day(self) -> int:
         return autorun.run_day(
@@ -180,6 +190,7 @@ class World:
             now=self.clock.now,
             sleep=self.clock.sleep,
             **_snapshots_kw(autorun.run_day, self.snapshots),
+            **_decay_kw(autorun.run_day, self.decay),
         )
 
     def run_autorun(self) -> int:
@@ -190,6 +201,7 @@ class World:
             now=self.clock.now,
             sleep=self.clock.sleep,
             **_snapshots_kw(autorun.run_autorun, self.snapshots),
+            **_decay_kw(autorun.run_autorun, self.decay),
         )
 
     @property
@@ -1446,6 +1458,43 @@ def test_snapshot_constants_and_child_args() -> None:
 def test_snapshots_on_by_default() -> None:
     for fn in (autorun.run_day, autorun.run_autorun):
         assert inspect.signature(fn).parameters["snapshots"].default is True
+
+
+def test_decay_on_by_default() -> None:
+    """s28：本番の CLI は decay を渡さないので、run_day・run_autorun の既定で段が動く。"""
+    for fn in (autorun.run_day, autorun.run_autorun):
+        assert inspect.signature(fn).parameters["decay"].default is True
+
+
+def _decay_end_of_day(w: World) -> None:
+    cmds = [c.cmd for c in w.runner.calls]
+    assert cmds.count("decay --update") == 1
+    assert cmds[-4:] == [
+        "weekly --update",
+        "weekly --status",
+        "today --snapshot 04 2 T-2",
+        "decay --update",
+    ]
+    assert w.anomaly_lines() == []
+    assert strip_ts(w.log_text.splitlines()[-1]).startswith("まとめ:")
+
+
+def test_decay_runs_from_run_autorun(tmp_path: Path) -> None:
+    races = [("04", 1, hm(10)), ("04", 2, hm(11))]
+    w = World(tmp_path / "w", races=races, snapshots=True, decay=True)
+    assert w.run_autorun() == 0
+    _decay_end_of_day(w)
+    # CLI と同じ形（snapshots・decay を渡さない）でも段が動く
+    cli_like = World(tmp_path / "cli", races=races)
+    code = autorun.run_autorun(
+        cli_like.cfg,
+        CONFIG,
+        runner=cli_like.runner,
+        now=cli_like.clock.now,
+        sleep=cli_like.clock.sleep,
+    )
+    assert code == 0
+    _decay_end_of_day(cli_like)
 
 
 def test_snapshot_children_around_main_judgement(tmp_path: Path) -> None:

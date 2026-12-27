@@ -1,0 +1,6 @@
+FAILED tests/test_autorun_close_change.py::test_miyajima_delay_found_on_first_attempt
+FAILED tests/test_autorun_close_change.py::test_omura_one_hour_delay_moves_all_races
+FAILED tests/test_autorun_close_change.py::test_delay_shrinks[13:05-13:05-codes70-starts70]
+FAILED tests/test_autorun_close_change.py::test_restart_applies_known_changes_from_saved_pages
+FAILED tests/test_autorun_close_change.py::test_plan_shows_changed_close
+5 failed, 1885 passed, 36 skipped in 122.70s (0:02:02)

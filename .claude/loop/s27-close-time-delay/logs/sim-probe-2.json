@@ -1,0 +1,3362 @@
+{
+ "202612252301": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:28:00",
+  "decided": "08:28:00",
+  "min_before_final": 7.0,
+  "programmed": "08:35",
+  "final": "08:35",
+  "held": true
+ },
+ "202612251801": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:36:00",
+  "decided": "08:36:00",
+  "min_before_final": 7.0,
+  "programmed": "08:43",
+  "final": "08:43",
+  "held": true
+ },
+ "202612251001": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:44:00",
+  "decided": "08:44:00",
+  "min_before_final": 7.0,
+  "programmed": "08:51",
+  "final": "08:51",
+  "held": true
+ },
+ "202612252302": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:54:00",
+  "decided": "08:54:00",
+  "min_before_final": 7.0,
+  "programmed": "09:01",
+  "final": "09:01",
+  "held": true
+ },
+ "202612251802": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:02:00",
+  "decided": "09:02:00",
+  "min_before_final": 7.0,
+  "programmed": "09:09",
+  "final": "09:09",
+  "held": true
+ },
+ "202612251002": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "09:10:00",
+  "decided": "09:12:00",
+  "min_before_final": 7.0,
+  "programmed": "09:17",
+  "final": "09:19",
+  "held": true
+ },
+ "202612252303": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:20:00",
+  "decided": "09:20:00",
+  "min_before_final": 7.0,
+  "programmed": "09:27",
+  "final": "09:27",
+  "held": true
+ },
+ "202612251803": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:28:00",
+  "decided": "09:28:00",
+  "min_before_final": 7.0,
+  "programmed": "09:35",
+  "final": "09:35",
+  "held": true
+ },
+ "202612251003": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "09:36:00",
+  "decided": "09:38:00",
+  "min_before_final": 7.0,
+  "programmed": "09:43",
+  "final": "09:45",
+  "held": true
+ },
+ "202612252304": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:46:00",
+  "decided": "09:46:00",
+  "min_before_final": 7.0,
+  "programmed": "09:53",
+  "final": "09:53",
+  "held": true
+ },
+ "202612251804": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:54:00",
+  "decided": "09:54:00",
+  "min_before_final": 7.0,
+  "programmed": "10:01",
+  "final": "10:01",
+  "held": true
+ },
+ "202612251004": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "10:02:00",
+  "decided": "10:04:00",
+  "min_before_final": 7.0,
+  "programmed": "10:09",
+  "final": "10:11",
+  "held": true
+ },
+ "202612251701": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:11:00",
+  "decided": "10:11:00",
+  "min_before_final": 7.0,
+  "programmed": "10:18",
+  "final": "10:18",
+  "held": true
+ },
+ "202612250801": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:13:00",
+  "decided": "10:13:00",
+  "min_before_final": 7.0,
+  "programmed": "10:20",
+  "final": "10:20",
+  "held": true
+ },
+ "202612252305": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:15:00",
+  "decided": "10:15:00",
+  "min_before_final": 7.0,
+  "programmed": "10:22",
+  "final": "10:22",
+  "held": true
+ },
+ "202612251101": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:18:00",
+  "decided": "10:18:00",
+  "min_before_final": 7.0,
+  "programmed": "10:25",
+  "final": "10:25",
+  "held": true
+ },
+ "202612251805": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:21:00",
+  "decided": "10:21:00",
+  "min_before_final": 7.0,
+  "programmed": "10:28",
+  "final": "10:28",
+  "held": true
+ },
+ "202612250601": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:22:00",
+  "decided": "10:22:00",
+  "min_before_final": 7.0,
+  "programmed": "10:29",
+  "final": "10:29",
+  "held": true
+ },
+ "202612250901": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:24:00",
+  "decided": "10:24:00",
+  "min_before_final": 7.0,
+  "programmed": "10:31",
+  "final": "10:31",
+  "held": true
+ },
+ "202612251301": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:28:00",
+  "decided": "10:28:00",
+  "min_before_final": 7.0,
+  "programmed": "10:35",
+  "final": "10:35",
+  "held": true
+ },
+ "202612251005": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:30:00",
+  "decided": "10:30:00",
+  "min_before_final": 7.0,
+  "programmed": "10:37",
+  "final": "10:37",
+  "held": true
+ },
+ "202612251702": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:35:00",
+  "decided": "10:35:00",
+  "min_before_final": 7.0,
+  "programmed": "10:42",
+  "final": "10:42",
+  "held": true
+ },
+ "202612252201": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:39:00",
+  "decided": "10:39:00",
+  "min_before_final": 7.0,
+  "programmed": "10:46",
+  "final": "10:46",
+  "held": true
+ },
+ "202612250802": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:42:00",
+  "decided": "10:42:00",
+  "min_before_final": 7.0,
+  "programmed": "10:49",
+  "final": "10:49",
+  "held": true
+ },
+ "202612251102": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:43:00",
+  "decided": "10:43:00",
+  "min_before_final": 7.0,
+  "programmed": "10:50",
+  "final": "10:50",
+  "held": true
+ },
+ "202612252306": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:45:00",
+  "decided": "10:45:00",
+  "min_before_final": 7.0,
+  "programmed": "10:52",
+  "final": "10:52",
+  "held": true
+ },
+ "202612250602": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:48:00",
+  "decided": "10:48:00",
+  "min_before_final": 7.0,
+  "programmed": "10:55",
+  "final": "10:55",
+  "held": true
+ },
+ "202612251806": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:51:00",
+  "decided": "10:51:00",
+  "min_before_final": 7.0,
+  "programmed": "10:58",
+  "final": "10:58",
+  "held": true
+ },
+ "202612250301": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:52:00",
+  "decided": "10:52:00",
+  "min_before_final": 7.0,
+  "programmed": "10:59",
+  "final": "10:59",
+  "held": true
+ },
+ "202612250902": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:54:00",
+  "decided": "10:54:00",
+  "min_before_final": 7.0,
+  "programmed": "11:01",
+  "final": "11:01",
+  "held": true
+ },
+ "202612251302": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:56:00",
+  "decided": "10:56:00",
+  "min_before_final": 7.0,
+  "programmed": "11:03",
+  "final": "11:03",
+  "held": true
+ },
+ "202612251006": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:00:00",
+  "decided": "11:00:00",
+  "min_before_final": 7.0,
+  "programmed": "11:07",
+  "final": "11:07",
+  "held": true
+ },
+ "202612251703": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:03:00",
+  "decided": "11:03:00",
+  "min_before_final": 7.0,
+  "programmed": "11:10",
+  "final": "11:10",
+  "held": true
+ },
+ "202612252202": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:07:00",
+  "decided": "11:07:00",
+  "min_before_final": 7.0,
+  "programmed": "11:14",
+  "final": "11:14",
+  "held": true
+ },
+ "202612251103": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:10:00",
+  "decided": "11:10:00",
+  "min_before_final": 7.0,
+  "programmed": "11:17",
+  "final": "11:17",
+  "held": true
+ },
+ "202612250803": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:11:00",
+  "decided": "11:11:00",
+  "min_before_final": 7.0,
+  "programmed": "11:18",
+  "final": "11:18",
+  "held": true
+ },
+ "202612250603": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:13:00",
+  "decided": "11:13:00",
+  "min_before_final": 7.0,
+  "programmed": "11:20",
+  "final": "11:20",
+  "held": true
+ },
+ "202612252307": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:15:00",
+  "decided": "11:15:00",
+  "min_before_final": 7.0,
+  "programmed": "11:22",
+  "final": "11:22",
+  "held": true
+ },
+ "202612250302": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:18:00",
+  "decided": "11:18:00",
+  "min_before_final": 7.0,
+  "programmed": "11:25",
+  "final": "11:25",
+  "held": true
+ },
+ "202612250903": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:20:00",
+  "decided": "11:20:00",
+  "min_before_final": 7.0,
+  "programmed": "11:27",
+  "final": "11:27",
+  "held": true
+ },
+ "202612251303": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:23:00",
+  "decided": "11:23:00",
+  "min_before_final": 7.0,
+  "programmed": "11:30",
+  "final": "11:30",
+  "held": true
+ },
+ "202612251807": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:26:00",
+  "decided": "11:26:00",
+  "min_before_final": 7.0,
+  "programmed": "11:33",
+  "final": "11:33",
+  "held": true
+ },
+ "202612251704": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:30:00",
+  "decided": "11:30:00",
+  "min_before_final": 7.0,
+  "programmed": "11:37",
+  "final": "11:37",
+  "held": true
+ },
+ "202612251007": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:32:00",
+  "decided": "11:32:00",
+  "min_before_final": 7.0,
+  "programmed": "11:39",
+  "final": "11:39",
+  "held": true
+ },
+ "202612251104": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:35:00",
+  "decided": "11:35:00",
+  "min_before_final": 7.0,
+  "programmed": "11:42",
+  "final": "11:42",
+  "held": true
+ },
+ "202612252203": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:38:00",
+  "decided": "11:38:00",
+  "min_before_final": 7.0,
+  "programmed": "11:45",
+  "final": "11:45",
+  "held": true
+ },
+ "202612250804": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:40:00",
+  "decided": "11:40:00",
+  "min_before_final": 7.0,
+  "programmed": "11:47",
+  "final": "11:47",
+  "held": true
+ },
+ "202612250604": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:42:00",
+  "decided": "11:42:00",
+  "min_before_final": 7.0,
+  "programmed": "11:49",
+  "final": "11:49",
+  "held": true
+ },
+ "202612250303": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:44:00",
+  "decided": "11:44:00",
+  "min_before_final": 7.0,
+  "programmed": "11:51",
+  "final": "11:51",
+  "held": true
+ },
+ "202612252308": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:46:00",
+  "decided": "11:46:00",
+  "min_before_final": 7.0,
+  "programmed": "11:53",
+  "final": "11:53",
+  "held": true
+ },
+ "202612251304": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:49:00",
+  "decided": "11:49:00",
+  "min_before_final": 7.0,
+  "programmed": "11:56",
+  "final": "11:56",
+  "held": true
+ },
+ "202612250904": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:52:00",
+  "decided": "11:52:00",
+  "min_before_final": 7.0,
+  "programmed": "11:59",
+  "final": "11:59",
+  "held": true
+ },
+ "202612251705": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:56:00",
+  "decided": "11:56:00",
+  "min_before_final": 7.0,
+  "programmed": "12:03",
+  "final": "12:03",
+  "held": true
+ },
+ "202612251808": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:58:00",
+  "decided": "11:58:00",
+  "min_before_final": 7.0,
+  "programmed": "12:05",
+  "final": "12:05",
+  "held": true
+ },
+ "202612251105": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:01:00",
+  "decided": "12:01:00",
+  "min_before_final": 7.0,
+  "programmed": "12:08",
+  "final": "12:08",
+  "held": true
+ },
+ "202612251008": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:03:00",
+  "decided": "12:03:00",
+  "min_before_final": 7.0,
+  "programmed": "12:10",
+  "final": "12:10",
+  "held": true
+ },
+ "202612252204": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:07:00",
+  "decided": "12:07:00",
+  "min_before_final": 7.0,
+  "programmed": "12:14",
+  "final": "12:14",
+  "held": true
+ },
+ "202612250304": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:10:00",
+  "decided": "12:10:00",
+  "min_before_final": 14.0,
+  "programmed": "12:17",
+  "final": "12:24",
+  "held": true
+ },
+ "202612250605": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:12:00",
+  "decided": "12:12:00",
+  "min_before_final": 7.0,
+  "programmed": "12:19",
+  "final": "12:19",
+  "held": true
+ },
+ "202612251305": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:15:00",
+  "decided": "12:15:00",
+  "min_before_final": 7.0,
+  "programmed": "12:22",
+  "final": "12:22",
+  "held": true
+ },
+ "202612250805": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:17:00",
+  "decided": "12:17:00",
+  "min_before_final": 7.0,
+  "programmed": "12:24",
+  "final": "12:24",
+  "held": true
+ },
+ "202612252309": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:19:00",
+  "decided": "12:19:00",
+  "min_before_final": 7.0,
+  "programmed": "12:26",
+  "final": "12:26",
+  "held": true
+ },
+ "202612250905": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:20:00",
+  "decided": "12:20:00",
+  "min_before_final": 7.0,
+  "programmed": "12:27",
+  "final": "12:27",
+  "held": true
+ },
+ "202612251706": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:28:00",
+  "decided": "12:28:00",
+  "min_before_final": 7.0,
+  "programmed": "12:35",
+  "final": "12:35",
+  "held": true
+ },
+ "202612251809": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:30:00",
+  "decided": "12:30:00",
+  "min_before_final": 7.0,
+  "programmed": "12:37",
+  "final": "12:37",
+  "held": true
+ },
+ "202612251106": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:32:00",
+  "decided": "12:32:00",
+  "min_before_final": 7.0,
+  "programmed": "12:39",
+  "final": "12:39",
+  "held": true
+ },
+ "202612252205": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:34:00",
+  "decided": "12:34:00",
+  "min_before_final": 7.0,
+  "programmed": "12:41",
+  "final": "12:41",
+  "held": true
+ },
+ "202612250305": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "12:36:00",
+  "decided": "12:42:00",
+  "min_before_final": 7.0,
+  "programmed": "12:43",
+  "final": "12:49",
+  "held": true
+ },
+ "202612251009": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:39:00",
+  "decided": "12:39:00",
+  "min_before_final": 7.0,
+  "programmed": "12:46",
+  "final": "12:46",
+  "held": true
+ },
+ "202612250606": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:41:00",
+  "decided": "12:41:00",
+  "min_before_final": 7.0,
+  "programmed": "12:48",
+  "final": "12:48",
+  "held": true
+ },
+ "202612251306": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:46:00",
+  "decided": "12:46:00",
+  "min_before_final": 7.0,
+  "programmed": "12:53",
+  "final": "12:53",
+  "held": true
+ },
+ "202612250906": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:48:00",
+  "decided": "12:48:00",
+  "min_before_final": 7.0,
+  "programmed": "12:55",
+  "final": "12:55",
+  "held": true
+ },
+ "202612250806": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:51:00",
+  "decided": "12:51:00",
+  "min_before_final": 7.0,
+  "programmed": "12:58",
+  "final": "12:58",
+  "held": true
+ },
+ "202612252310": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:53:00",
+  "decided": "12:53:00",
+  "min_before_final": 7.0,
+  "programmed": "13:00",
+  "final": "13:00",
+  "held": true
+ },
+ "202612251707": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:56:00",
+  "decided": "12:56:00",
+  "min_before_final": 7.0,
+  "programmed": "13:03",
+  "final": "13:03",
+  "held": true
+ },
+ "202612251107": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:58:00",
+  "decided": "12:58:00",
+  "min_before_final": 7.0,
+  "programmed": "13:05",
+  "final": "13:05",
+  "held": true
+ },
+ "202612251810": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:01:00",
+  "decided": "13:01:00",
+  "min_before_final": 7.0,
+  "programmed": "13:08",
+  "final": "13:08",
+  "held": true
+ },
+ "202612250306": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "13:02:00",
+  "decided": "13:07:00",
+  "min_before_final": 7.0,
+  "programmed": "13:09",
+  "final": "13:14",
+  "held": true
+ },
+ "202612252206": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:07:18",
+  "decided": "13:07:18",
+  "min_before_final": 6.7,
+  "programmed": "13:14",
+  "final": "13:14",
+  "held": true
+ },
+ "202612251010": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:09:00",
+  "decided": "13:09:00",
+  "min_before_final": 7.0,
+  "programmed": "13:16",
+  "final": "13:16",
+  "held": true
+ },
+ "202612250607": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:12:00",
+  "decided": "13:12:00",
+  "min_before_final": 7.0,
+  "programmed": "13:19",
+  "final": "13:19",
+  "held": true
+ },
+ "202612250907": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:16:00",
+  "decided": "13:16:00",
+  "min_before_final": 7.0,
+  "programmed": "13:23",
+  "final": "13:23",
+  "held": true
+ },
+ "202612250807": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:19:00",
+  "decided": "13:19:00",
+  "min_before_final": 7.0,
+  "programmed": "13:26",
+  "final": "13:26",
+  "held": true
+ },
+ "202612251307": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:21:00",
+  "decided": "13:21:00",
+  "min_before_final": 7.0,
+  "programmed": "13:28",
+  "final": "13:28",
+  "held": true
+ },
+ "202612251708": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:24:00",
+  "decided": "13:24:00",
+  "min_before_final": 7.0,
+  "programmed": "13:31",
+  "final": "13:31",
+  "held": true
+ },
+ "202612252311": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:26:00",
+  "decided": "13:26:00",
+  "min_before_final": 7.0,
+  "programmed": "13:33",
+  "final": "13:33",
+  "held": true
+ },
+ "202612250307": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "13:28:00",
+  "decided": "13:32:00",
+  "min_before_final": 7.0,
+  "programmed": "13:35",
+  "final": "13:39",
+  "held": true
+ },
+ "202612251108": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:33:00",
+  "decided": "13:33:00",
+  "min_before_final": 7.0,
+  "programmed": "13:40",
+  "final": "13:40",
+  "held": true
+ },
+ "202612252207": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:37:00",
+  "decided": "13:37:00",
+  "min_before_final": 7.0,
+  "programmed": "13:44",
+  "final": "13:44",
+  "held": true
+ },
+ "202612251811": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:38:00",
+  "decided": "13:38:00",
+  "min_before_final": 7.0,
+  "programmed": "13:45",
+  "final": "13:45",
+  "held": true
+ },
+ "202612250608": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:41:00",
+  "decided": "13:41:00",
+  "min_before_final": 7.0,
+  "programmed": "13:48",
+  "final": "13:48",
+  "held": true
+ },
+ "202612251011": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:45:00",
+  "decided": "13:45:00",
+  "min_before_final": 7.0,
+  "programmed": "13:52",
+  "final": "13:52",
+  "held": true
+ },
+ "202612250908": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:48:00",
+  "decided": "13:48:00",
+  "min_before_final": 7.0,
+  "programmed": "13:55",
+  "final": "13:55",
+  "held": true
+ },
+ "202612250808": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:50:00",
+  "decided": "13:50:00",
+  "min_before_final": 7.0,
+  "programmed": "13:57",
+  "final": "13:57",
+  "held": true
+ },
+ "202612251308": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:53:00",
+  "decided": "13:53:00",
+  "min_before_final": 8.0,
+  "programmed": "14:00",
+  "final": "14:01",
+  "held": true
+ },
+ "202612250308": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "13:55:00",
+  "decided": "13:57:00",
+  "min_before_final": 7.0,
+  "programmed": "14:02",
+  "final": "14:04",
+  "held": true
+ },
+ "202612251709": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:56:00",
+  "decided": "13:56:00",
+  "min_before_final": 7.0,
+  "programmed": "14:03",
+  "final": "14:03",
+  "held": true
+ },
+ "202612251109": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:00:00",
+  "decided": "14:00:00",
+  "min_before_final": 7.0,
+  "programmed": "14:07",
+  "final": "14:07",
+  "held": true
+ },
+ "202612252312": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:03:00",
+  "decided": "14:03:00",
+  "min_before_final": 7.0,
+  "programmed": "14:10",
+  "final": "14:10",
+  "held": true
+ },
+ "202612252208": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:07:00",
+  "decided": "14:07:00",
+  "min_before_final": 7.0,
+  "programmed": "14:14",
+  "final": "14:14",
+  "held": true
+ },
+ "202612251812": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:12:00",
+  "decided": "14:12:00",
+  "min_before_final": 7.0,
+  "programmed": "14:19",
+  "final": "14:19",
+  "held": true
+ },
+ "202612250609": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:15:00",
+  "decided": "14:15:00",
+  "min_before_final": 7.0,
+  "programmed": "14:22",
+  "final": "14:22",
+  "held": true
+ },
+ "202612250909": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:17:00",
+  "decided": "14:17:00",
+  "min_before_final": 7.0,
+  "programmed": "14:24",
+  "final": "14:24",
+  "held": true
+ },
+ "202612251012": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:20:00",
+  "decided": "14:20:00",
+  "min_before_final": 7.0,
+  "programmed": "14:27",
+  "final": "14:27",
+  "held": true
+ },
+ "202612251710": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:21:00",
+  "decided": "14:21:00",
+  "min_before_final": 7.0,
+  "programmed": "14:28",
+  "final": "14:28",
+  "held": true
+ },
+ "202612250309": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:23:00",
+  "decided": "14:23:00",
+  "min_before_final": 7.0,
+  "programmed": "14:30",
+  "final": "14:30",
+  "held": true
+ },
+ "202612250809": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:25:00",
+  "decided": "14:25:00",
+  "min_before_final": 7.0,
+  "programmed": "14:32",
+  "final": "14:32",
+  "held": true
+ },
+ "202612251309": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:35:00",
+  "decided": "14:35:00",
+  "min_before_final": 7.0,
+  "programmed": "14:42",
+  "final": "14:42",
+  "held": true
+ },
+ "202612252209": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:40:00",
+  "decided": "14:40:00",
+  "min_before_final": 7.0,
+  "programmed": "14:47",
+  "final": "14:47",
+  "held": true
+ },
+ "202612251110": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:42:00",
+  "decided": "14:42:00",
+  "min_before_final": 7.0,
+  "programmed": "14:49",
+  "final": "14:49",
+  "held": true
+ },
+ "202612250610": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:45:00",
+  "decided": "14:45:00",
+  "min_before_final": 7.0,
+  "programmed": "14:52",
+  "final": "14:52",
+  "held": true
+ },
+ "202612251711": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:47:00",
+  "decided": "14:47:00",
+  "min_before_final": 7.0,
+  "programmed": "14:54",
+  "final": "14:54",
+  "held": true
+ },
+ "202612250910": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:49:00",
+  "decided": "14:49:00",
+  "min_before_final": 7.0,
+  "programmed": "14:56",
+  "final": "14:56",
+  "held": true
+ },
+ "202612250310": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:52:00",
+  "decided": "14:52:00",
+  "min_before_final": 7.0,
+  "programmed": "14:59",
+  "final": "14:59",
+  "held": true
+ },
+ "202612251310": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:58:00",
+  "decided": "14:58:00",
+  "min_before_final": 7.0,
+  "programmed": "15:05",
+  "final": "15:05",
+  "held": true
+ },
+ "202612250810": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:00:00",
+  "decided": "15:00:00",
+  "min_before_final": 7.0,
+  "programmed": "15:07",
+  "final": "15:07",
+  "held": true
+ },
+ "202612252210": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:05:00",
+  "decided": "15:05:00",
+  "min_before_final": 7.0,
+  "programmed": "15:12",
+  "final": "15:12",
+  "held": true
+ },
+ "202612252401": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:10:00",
+  "decided": "15:10:00",
+  "min_before_final": 7.0,
+  "programmed": "15:17",
+  "final": "15:17",
+  "held": true
+ },
+ "202612250701": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:12:00",
+  "decided": "15:12:00",
+  "min_before_final": 7.0,
+  "programmed": "15:19",
+  "final": "15:19",
+  "held": true
+ },
+ "202612251501": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:14:00",
+  "decided": "15:14:00",
+  "min_before_final": 7.0,
+  "programmed": "15:21",
+  "final": "15:21",
+  "held": true
+ },
+ "202612251901": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:16:00",
+  "decided": "15:16:00",
+  "min_before_final": 7.0,
+  "programmed": "15:23",
+  "final": "15:23",
+  "held": true
+ },
+ "202612251111": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:17:00",
+  "decided": "15:17:00",
+  "min_before_final": 7.0,
+  "programmed": "15:24",
+  "final": "15:24",
+  "held": true
+ },
+ "202612250611": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:19:00",
+  "decided": "15:19:00",
+  "min_before_final": 7.0,
+  "programmed": "15:26",
+  "final": "15:26",
+  "held": true
+ },
+ "202612250311": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:22:00",
+  "decided": "15:22:00",
+  "min_before_final": 7.0,
+  "programmed": "15:29",
+  "final": "15:29",
+  "held": true
+ },
+ "202612251712": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:23:00",
+  "decided": "15:23:00",
+  "min_before_final": 7.0,
+  "programmed": "15:30",
+  "final": "15:30",
+  "held": true
+ },
+ "202612250911": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:25:00",
+  "decided": "15:25:00",
+  "min_before_final": 7.0,
+  "programmed": "15:32",
+  "final": "15:32",
+  "held": true
+ },
+ "202612250811": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:27:00",
+  "decided": "15:27:00",
+  "min_before_final": 7.0,
+  "programmed": "15:34",
+  "final": "15:34",
+  "held": true
+ },
+ "202612251311": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:34:00",
+  "decided": "15:34:00",
+  "min_before_final": 7.0,
+  "programmed": "15:41",
+  "final": "15:41",
+  "held": true
+ },
+ "202612250702": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:36:00",
+  "decided": "15:36:00",
+  "min_before_final": 7.0,
+  "programmed": "15:43",
+  "final": "15:43",
+  "held": true
+ },
+ "202612251902": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:39:00",
+  "decided": "15:39:00",
+  "min_before_final": 7.0,
+  "programmed": "15:46",
+  "final": "15:46",
+  "held": true
+ },
+ "202612251502": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:41:00",
+  "decided": "15:41:00",
+  "min_before_final": 7.0,
+  "programmed": "15:48",
+  "final": "15:48",
+  "held": true
+ },
+ "202612251112": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:44:00",
+  "decided": "15:44:00",
+  "min_before_final": 7.0,
+  "programmed": "15:51",
+  "final": "15:51",
+  "held": true
+ },
+ "202612252402": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:46:00",
+  "decided": "15:46:00",
+  "min_before_final": 7.0,
+  "programmed": "15:53",
+  "final": "15:53",
+  "held": true
+ },
+ "202612252211": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:48:00",
+  "decided": "15:48:00",
+  "min_before_final": 7.0,
+  "programmed": "15:55",
+  "final": "15:55",
+  "held": true
+ },
+ "202612250612": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:51:00",
+  "decided": "15:51:00",
+  "min_before_final": 7.0,
+  "programmed": "15:58",
+  "final": "15:58",
+  "held": true
+ },
+ "202612250312": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:53:00",
+  "decided": "15:53:00",
+  "min_before_final": 7.0,
+  "programmed": "16:00",
+  "final": "16:00",
+  "held": true
+ },
+ "202612250812": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:56:00",
+  "decided": "15:56:00",
+  "min_before_final": 7.0,
+  "programmed": "16:03",
+  "final": "16:03",
+  "held": true
+ },
+ "202612251312": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:59:00",
+  "decided": "15:59:00",
+  "min_before_final": 7.0,
+  "programmed": "16:06",
+  "final": "16:06",
+  "held": true
+ },
+ "202612250703": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:01:00",
+  "decided": "16:01:00",
+  "min_before_final": 7.0,
+  "programmed": "16:08",
+  "final": "16:08",
+  "held": true
+ },
+ "202612250912": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:03:00",
+  "decided": "16:03:00",
+  "min_before_final": 7.0,
+  "programmed": "16:10",
+  "final": "16:10",
+  "held": true
+ },
+ "202612251903": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:06:00",
+  "decided": "16:06:00",
+  "min_before_final": 7.0,
+  "programmed": "16:13",
+  "final": "16:13",
+  "held": true
+ },
+ "202612251503": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:13:00",
+  "decided": "16:13:00",
+  "min_before_final": 7.0,
+  "programmed": "16:20",
+  "final": "16:20",
+  "held": true
+ },
+ "202612252403": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:19:00",
+  "decided": "16:19:00",
+  "min_before_final": 7.0,
+  "programmed": "16:26",
+  "final": "16:26",
+  "held": true
+ },
+ "202612252212": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:24:00",
+  "decided": "16:24:00",
+  "min_before_final": 7.0,
+  "programmed": "16:31",
+  "final": "16:31",
+  "held": true
+ },
+ "202612250704": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:28:00",
+  "decided": "16:28:00",
+  "min_before_final": 7.0,
+  "programmed": "16:35",
+  "final": "16:35",
+  "held": true
+ },
+ "202612251904": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:34:00",
+  "decided": "16:34:00",
+  "min_before_final": 7.0,
+  "programmed": "16:41",
+  "final": "16:41",
+  "held": true
+ },
+ "202612251504": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:41:00",
+  "decided": "16:41:00",
+  "min_before_final": 7.0,
+  "programmed": "16:48",
+  "final": "16:48",
+  "held": true
+ },
+ "202612252404": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:48:00",
+  "decided": "16:48:00",
+  "min_before_final": 7.0,
+  "programmed": "16:55",
+  "final": "16:55",
+  "held": true
+ },
+ "202612250705": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:54:00",
+  "decided": "16:54:00",
+  "min_before_final": 7.0,
+  "programmed": "17:01",
+  "final": "17:01",
+  "held": true
+ },
+ "202612251905": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:01:00",
+  "decided": "17:01:00",
+  "min_before_final": 7.0,
+  "programmed": "17:08",
+  "final": "17:08",
+  "held": true
+ },
+ "202612251505": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:08:00",
+  "decided": "17:08:00",
+  "min_before_final": 7.0,
+  "programmed": "17:15",
+  "final": "17:15",
+  "held": true
+ },
+ "202612252405": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:15:00",
+  "decided": "17:15:00",
+  "min_before_final": 7.0,
+  "programmed": "17:22",
+  "final": "17:22",
+  "held": true
+ },
+ "202612250706": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:22:00",
+  "decided": "17:22:00",
+  "min_before_final": 7.0,
+  "programmed": "17:29",
+  "final": "17:29",
+  "held": true
+ },
+ "202612251906": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:30:00",
+  "decided": "17:30:00",
+  "min_before_final": 7.0,
+  "programmed": "17:37",
+  "final": "17:37",
+  "held": true
+ },
+ "202612251506": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:37:00",
+  "decided": "17:37:00",
+  "min_before_final": 7.0,
+  "programmed": "17:44",
+  "final": "17:44",
+  "held": true
+ },
+ "202612252406": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "17:44:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "17:51",
+  "final": "18:19",
+  "held": false
+ },
+ "202612250707": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:50:00",
+  "decided": "17:50:00",
+  "min_before_final": 7.0,
+  "programmed": "17:57",
+  "final": "17:57",
+  "held": true
+ },
+ "202612251907": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:57:16",
+  "decided": "17:57:16",
+  "min_before_final": 6.7,
+  "programmed": "18:04",
+  "final": "18:04",
+  "held": true
+ },
+ "202612251507": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:04:00",
+  "decided": "18:04:00",
+  "min_before_final": 7.0,
+  "programmed": "18:11",
+  "final": "18:11",
+  "held": true
+ },
+ "202612252407": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "18:11:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "18:18",
+  "final": "18:20",
+  "held": false
+ },
+ "202612250708": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:18:00",
+  "decided": "18:18:00",
+  "min_before_final": 7.0,
+  "programmed": "18:25",
+  "final": "18:25",
+  "held": true
+ },
+ "202612251908": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:25:00",
+  "decided": "18:25:00",
+  "min_before_final": 7.0,
+  "programmed": "18:32",
+  "final": "18:32",
+  "held": true
+ },
+ "202612251508": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:32:16",
+  "decided": "18:32:16",
+  "min_before_final": 6.7,
+  "programmed": "18:39",
+  "final": "18:39",
+  "held": true
+ },
+ "202612252408": {
+  "outcome": "closed",
+  "attempts": 1,
+  "first": "18:39:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "18:46",
+  "final": "18:26",
+  "held": false
+ },
+ "202612250709": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:47:00",
+  "decided": "18:47:00",
+  "min_before_final": 7.0,
+  "programmed": "18:54",
+  "final": "18:54",
+  "held": true
+ },
+ "202612251909": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:55:00",
+  "decided": "18:55:00",
+  "min_before_final": 7.0,
+  "programmed": "19:02",
+  "final": "19:02",
+  "held": true
+ },
+ "202612251509": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "19:02:00",
+  "decided": "19:07:00",
+  "min_before_final": 7.0,
+  "programmed": "19:09",
+  "final": "19:14",
+  "held": true
+ },
+ "202612252409": {
+  "outcome": "closed",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "19:16",
+  "final": "18:32",
+  "held": false
+ },
+ "202612250710": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "19:17:00",
+  "decided": "19:17:00",
+  "min_before_final": 7.0,
+  "programmed": "19:24",
+  "final": "19:24",
+  "held": true
+ },
+ "202612251910": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "19:25:00",
+  "decided": "19:29:00",
+  "min_before_final": 7.0,
+  "programmed": "19:32",
+  "final": "19:36",
+  "held": true
+ },
+ "202612251510": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "19:33:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "19:40",
+  "final": "20:00",
+  "held": false
+ },
+ "202612252410": {
+  "outcome": "closed",
+  "attempts": 1,
+  "first": "19:41:16",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "19:48",
+  "final": "18:38",
+  "held": false
+ },
+ "202612250711": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "19:50:00",
+  "decided": "19:50:00",
+  "min_before_final": 7.0,
+  "programmed": "19:57",
+  "final": "19:57",
+  "held": true
+ },
+ "202612251911": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "19:57:00",
+  "decided": "20:00:00",
+  "min_before_final": 7.0,
+  "programmed": "20:04",
+  "final": "20:07",
+  "held": true
+ },
+ "202612251511": {
+  "outcome": "closed",
+  "attempts": 5,
+  "first": "20:03:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "20:10",
+  "final": "20:02",
+  "held": false
+ },
+ "202612252411": {
+  "outcome": "closed",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "20:16",
+  "final": "18:44",
+  "held": false
+ },
+ "202612250712": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "20:23:00",
+  "decided": "20:23:00",
+  "min_before_final": 7.0,
+  "programmed": "20:30",
+  "final": "20:30",
+  "held": true
+ },
+ "202612251912": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "20:28:00",
+  "decided": "20:38:00",
+  "min_before_final": 7.0,
+  "programmed": "20:35",
+  "final": "20:45",
+  "held": true
+ },
+ "202612251512": {
+  "outcome": "closed",
+  "attempts": 1,
+  "first": "20:33:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "20:40",
+  "final": "20:20",
+  "held": false
+ },
+ "202612252412": {
+  "outcome": "closed",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "20:45",
+  "final": "19:11",
+  "held": false
+ },
+ "202612261801": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:28:00",
+  "decided": "08:28:00",
+  "min_before_final": 7.0,
+  "programmed": "08:35",
+  "final": "08:35",
+  "held": true
+ },
+ "202612261001": {
+  "outcome": "not_exhibited",
+  "attempts": 5,
+  "first": "08:40:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "08:47",
+  "final": "09:47",
+  "held": false
+ },
+ "202612261802": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "08:54:00",
+  "decided": "08:54:00",
+  "min_before_final": 7.0,
+  "programmed": "09:01",
+  "final": "09:01",
+  "held": true
+ },
+ "202612261002": {
+  "outcome": "cancelled",
+  "attempts": 1,
+  "first": "09:06:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "09:13",
+  "final": "09:48",
+  "held": false
+ },
+ "202612261803": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:20:00",
+  "decided": "09:20:00",
+  "min_before_final": 7.0,
+  "programmed": "09:27",
+  "final": "09:27",
+  "held": true
+ },
+ "202612261003": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "09:39",
+  "final": "09:50",
+  "held": false
+ },
+ "202612261804": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "09:46:00",
+  "decided": "09:46:00",
+  "min_before_final": 7.0,
+  "programmed": "09:53",
+  "final": "09:53",
+  "held": true
+ },
+ "202612261004": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "10:05",
+  "final": "09:51",
+  "held": false
+ },
+ "202612261701": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:07:00",
+  "decided": "10:07:00",
+  "min_before_final": 7.0,
+  "programmed": "10:14",
+  "final": "10:14",
+  "held": true
+ },
+ "202612260801": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:10:00",
+  "decided": "10:10:00",
+  "min_before_final": 7.0,
+  "programmed": "10:17",
+  "final": "10:17",
+  "held": true
+ },
+ "202612261805": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:14:00",
+  "decided": "10:14:00",
+  "min_before_final": 7.0,
+  "programmed": "10:21",
+  "final": "10:21",
+  "held": true
+ },
+ "202612260501": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:23:00",
+  "decided": "10:23:00",
+  "min_before_final": 7.0,
+  "programmed": "10:30",
+  "final": "10:30",
+  "held": true
+ },
+ "202612261005": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "10:33",
+  "final": "09:57",
+  "held": false
+ },
+ "202612261702": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:31:00",
+  "decided": "10:31:00",
+  "min_before_final": 7.0,
+  "programmed": "10:38",
+  "final": "10:38",
+  "held": true
+ },
+ "202612261301": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:35:00",
+  "decided": "10:35:00",
+  "min_before_final": 7.0,
+  "programmed": "10:42",
+  "final": "10:42",
+  "held": true
+ },
+ "202612260802": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:37:00",
+  "decided": "10:37:00",
+  "min_before_final": 7.0,
+  "programmed": "10:44",
+  "final": "10:44",
+  "held": true
+ },
+ "202612262201": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:40:00",
+  "decided": "10:40:00",
+  "min_before_final": 7.0,
+  "programmed": "10:47",
+  "final": "10:47",
+  "held": true
+ },
+ "202612261806": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:43:00",
+  "decided": "10:43:00",
+  "min_before_final": 7.0,
+  "programmed": "10:50",
+  "final": "10:50",
+  "held": true
+ },
+ "202612260401": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:45:00",
+  "decided": "10:45:00",
+  "min_before_final": 7.0,
+  "programmed": "10:52",
+  "final": "10:52",
+  "held": true
+ },
+ "202612260502": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:50:00",
+  "decided": "10:50:00",
+  "min_before_final": 7.0,
+  "programmed": "10:57",
+  "final": "10:57",
+  "held": true
+ },
+ "202612260301": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:52:00",
+  "decided": "10:52:00",
+  "min_before_final": 7.0,
+  "programmed": "10:59",
+  "final": "10:59",
+  "held": true
+ },
+ "202612261006": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "11:03",
+  "final": "10:03",
+  "held": false
+ },
+ "202612261703": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "10:59:00",
+  "decided": "10:59:00",
+  "min_before_final": 7.0,
+  "programmed": "11:06",
+  "final": "11:06",
+  "held": true
+ },
+ "202612261302": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:03:00",
+  "decided": "11:03:00",
+  "min_before_final": 7.0,
+  "programmed": "11:10",
+  "final": "11:10",
+  "held": true
+ },
+ "202612260803": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:05:00",
+  "decided": "11:05:00",
+  "min_before_final": 7.0,
+  "programmed": "11:12",
+  "final": "11:12",
+  "held": true
+ },
+ "202612262202": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:09:00",
+  "decided": "11:09:00",
+  "min_before_final": 7.0,
+  "programmed": "11:16",
+  "final": "11:16",
+  "held": true
+ },
+ "202612260402": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:12:00",
+  "decided": "11:12:00",
+  "min_before_final": 7.0,
+  "programmed": "11:19",
+  "final": "11:19",
+  "held": true
+ },
+ "202612261807": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:15:00",
+  "decided": "11:15:00",
+  "min_before_final": 7.0,
+  "programmed": "11:22",
+  "final": "11:22",
+  "held": true
+ },
+ "202612260503": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:17:00",
+  "decided": "11:17:00",
+  "min_before_final": 7.0,
+  "programmed": "11:24",
+  "final": "11:24",
+  "held": true
+ },
+ "202612260302": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:18:00",
+  "decided": "11:18:00",
+  "min_before_final": 8.0,
+  "programmed": "11:25",
+  "final": "11:26",
+  "held": true
+ },
+ "202612261704": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:25:00",
+  "decided": "11:25:00",
+  "min_before_final": 7.0,
+  "programmed": "11:32",
+  "final": "11:32",
+  "held": true
+ },
+ "202612261007": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "11:35",
+  "final": "10:09",
+  "held": false
+ },
+ "202612261303": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:32:00",
+  "decided": "11:32:00",
+  "min_before_final": 7.0,
+  "programmed": "11:39",
+  "final": "11:39",
+  "held": true
+ },
+ "202612260804": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:34:00",
+  "decided": "11:34:00",
+  "min_before_final": 7.0,
+  "programmed": "11:41",
+  "final": "11:41",
+  "held": true
+ },
+ "202612260403": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:39:00",
+  "decided": "11:39:00",
+  "min_before_final": 7.0,
+  "programmed": "11:46",
+  "final": "11:46",
+  "held": true
+ },
+ "202612262203": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:42:00",
+  "decided": "11:42:00",
+  "min_before_final": 7.0,
+  "programmed": "11:49",
+  "final": "11:49",
+  "held": true
+ },
+ "202612260303": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:44:00",
+  "decided": "11:44:00",
+  "min_before_final": 7.0,
+  "programmed": "11:51",
+  "final": "11:51",
+  "held": true
+ },
+ "202612260504": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:45:00",
+  "decided": "11:45:00",
+  "min_before_final": 7.0,
+  "programmed": "11:52",
+  "final": "11:52",
+  "held": true
+ },
+ "202612261808": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:48:00",
+  "decided": "11:48:00",
+  "min_before_final": 7.0,
+  "programmed": "11:55",
+  "final": "11:55",
+  "held": true
+ },
+ "202612261705": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:54:00",
+  "decided": "11:54:00",
+  "min_before_final": 7.0,
+  "programmed": "12:01",
+  "final": "12:01",
+  "held": true
+ },
+ "202612261201": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "11:55:00",
+  "decided": "11:55:00",
+  "min_before_final": 7.0,
+  "programmed": "12:02",
+  "final": "12:02",
+  "held": true
+ },
+ "202612261008": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "12:06",
+  "final": "10:15",
+  "held": false
+ },
+ "202612261304": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:02:00",
+  "decided": "12:02:00",
+  "min_before_final": 7.0,
+  "programmed": "12:09",
+  "final": "12:09",
+  "held": true
+ },
+ "202612260805": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:05:00",
+  "decided": "12:05:00",
+  "min_before_final": 7.0,
+  "programmed": "12:12",
+  "final": "12:12",
+  "held": true
+ },
+ "202612260404": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:06:00",
+  "decided": "12:06:00",
+  "min_before_final": 7.0,
+  "programmed": "12:13",
+  "final": "12:13",
+  "held": true
+ },
+ "202612260304": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:10:00",
+  "decided": "12:10:00",
+  "min_before_final": 7.0,
+  "programmed": "12:17",
+  "final": "12:17",
+  "held": true
+ },
+ "202612262204": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:13:00",
+  "decided": "12:13:00",
+  "min_before_final": 7.0,
+  "programmed": "12:20",
+  "final": "12:20",
+  "held": true
+ },
+ "202612260505": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:16:00",
+  "decided": "12:16:00",
+  "min_before_final": 7.0,
+  "programmed": "12:23",
+  "final": "12:23",
+  "held": true
+ },
+ "202612261706": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "12:19:00",
+  "decided": "12:29:00",
+  "min_before_final": 9.0,
+  "programmed": "12:26",
+  "final": "12:38",
+  "held": true
+ },
+ "202612261809": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:20:00",
+  "decided": "12:20:00",
+  "min_before_final": 7.0,
+  "programmed": "12:27",
+  "final": "12:27",
+  "held": true
+ },
+ "202612261202": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:23:00",
+  "decided": "12:23:00",
+  "min_before_final": 7.0,
+  "programmed": "12:30",
+  "final": "12:30",
+  "held": true
+ },
+ "202612261305": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:30:00",
+  "decided": "12:30:00",
+  "min_before_final": 7.0,
+  "programmed": "12:37",
+  "final": "12:37",
+  "held": true
+ },
+ "202612261009": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "12:39",
+  "final": "10:21",
+  "held": false
+ },
+ "202612260405": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:33:00",
+  "decided": "12:33:00",
+  "min_before_final": 7.0,
+  "programmed": "12:40",
+  "final": "12:40",
+  "held": true
+ },
+ "202612260806": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:34:00",
+  "decided": "12:34:00",
+  "min_before_final": 7.0,
+  "programmed": "12:41",
+  "final": "12:41",
+  "held": true
+ },
+ "202612260305": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:36:00",
+  "decided": "12:36:00",
+  "min_before_final": 7.0,
+  "programmed": "12:43",
+  "final": "12:43",
+  "held": true
+ },
+ "202612262205": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:39:00",
+  "decided": "12:39:00",
+  "min_before_final": 7.0,
+  "programmed": "12:46",
+  "final": "12:46",
+  "held": true
+ },
+ "202612260506": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:42:00",
+  "decided": "12:42:00",
+  "min_before_final": 7.0,
+  "programmed": "12:49",
+  "final": "12:49",
+  "held": true
+ },
+ "202612261707": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "12:48:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "12:55",
+  "final": "13:06",
+  "held": true
+ },
+ "202612261203": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:51:00",
+  "decided": "12:51:00",
+  "min_before_final": 7.0,
+  "programmed": "12:58",
+  "final": "12:58",
+  "held": true
+ },
+ "202612261306": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:55:00",
+  "decided": "12:55:00",
+  "min_before_final": 7.0,
+  "programmed": "13:02",
+  "final": "13:02",
+  "held": true
+ },
+ "202612261810": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "12:57:00",
+  "decided": "12:57:00",
+  "min_before_final": 7.0,
+  "programmed": "13:04",
+  "final": "13:04",
+  "held": true
+ },
+ "202612260406": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:00:00",
+  "decided": "13:00:00",
+  "min_before_final": 7.0,
+  "programmed": "13:07",
+  "final": "13:07",
+  "held": true
+ },
+ "202612260306": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:02:00",
+  "decided": "13:02:00",
+  "min_before_final": 7.0,
+  "programmed": "13:09",
+  "final": "13:09",
+  "held": true
+ },
+ "202612260807": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:04:00",
+  "decided": "13:04:00",
+  "min_before_final": 7.0,
+  "programmed": "13:11",
+  "final": "13:11",
+  "held": true
+ },
+ "202612261010": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "13:13",
+  "final": "10:27",
+  "held": false
+ },
+ "202612260507": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:09:00",
+  "decided": "13:09:00",
+  "min_before_final": 7.0,
+  "programmed": "13:16",
+  "final": "13:16",
+  "held": true
+ },
+ "202612262206": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:15:00",
+  "decided": "13:15:00",
+  "min_before_final": 7.0,
+  "programmed": "13:22",
+  "final": "13:22",
+  "held": true
+ },
+ "202612261708": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "13:17:00",
+  "decided": "13:27:00",
+  "min_before_final": 7.0,
+  "programmed": "13:24",
+  "final": "13:34",
+  "held": true
+ },
+ "202612261204": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:19:00",
+  "decided": "13:19:00",
+  "min_before_final": 7.0,
+  "programmed": "13:26",
+  "final": "13:26",
+  "held": true
+ },
+ "202612261307": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:26:00",
+  "decided": "13:26:00",
+  "min_before_final": 7.0,
+  "programmed": "13:33",
+  "final": "13:33",
+  "held": true
+ },
+ "202612260307": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:28:00",
+  "decided": "13:28:00",
+  "min_before_final": 7.0,
+  "programmed": "13:35",
+  "final": "13:35",
+  "held": true
+ },
+ "202612260407": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:30:00",
+  "decided": "13:30:00",
+  "min_before_final": 7.0,
+  "programmed": "13:37",
+  "final": "13:37",
+  "held": true
+ },
+ "202612261811": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:32:00",
+  "decided": "13:32:00",
+  "min_before_final": 7.0,
+  "programmed": "13:39",
+  "final": "13:39",
+  "held": true
+ },
+ "202612260808": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:35:00",
+  "decided": "13:35:00",
+  "min_before_final": 7.0,
+  "programmed": "13:42",
+  "final": "13:42",
+  "held": true
+ },
+ "202612260508": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:39:00",
+  "decided": "13:39:00",
+  "min_before_final": 7.0,
+  "programmed": "13:46",
+  "final": "13:46",
+  "held": true
+ },
+ "202612261011": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "13:49",
+  "final": "10:33",
+  "held": false
+ },
+ "202612262207": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:44:00",
+  "decided": "13:44:00",
+  "min_before_final": 7.0,
+  "programmed": "13:51",
+  "final": "13:51",
+  "held": true
+ },
+ "202612261205": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:48:00",
+  "decided": "13:48:00",
+  "min_before_final": 7.0,
+  "programmed": "13:55",
+  "final": "13:55",
+  "held": true
+ },
+ "202612261709": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "13:51:00",
+  "decided": "14:00:00",
+  "min_before_final": 7.0,
+  "programmed": "13:58",
+  "final": "14:07",
+  "held": true
+ },
+ "202612261308": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:53:00",
+  "decided": "13:53:00",
+  "min_before_final": 7.0,
+  "programmed": "14:00",
+  "final": "14:00",
+  "held": true
+ },
+ "202612260308": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:55:00",
+  "decided": "13:55:00",
+  "min_before_final": 7.0,
+  "programmed": "14:02",
+  "final": "14:02",
+  "held": true
+ },
+ "202612260408": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "13:58:00",
+  "decided": "13:58:00",
+  "min_before_final": 7.0,
+  "programmed": "14:05",
+  "final": "14:05",
+  "held": true
+ },
+ "202612260809": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "14:01:00",
+  "decided": "14:04:00",
+  "min_before_final": 7.0,
+  "programmed": "14:08",
+  "final": "14:11",
+  "held": true
+ },
+ "202612261812": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:06:00",
+  "decided": "14:06:00",
+  "min_before_final": 7.0,
+  "programmed": "14:13",
+  "final": "14:13",
+  "held": true
+ },
+ "202612260509": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:10:00",
+  "decided": "14:10:00",
+  "min_before_final": 7.0,
+  "programmed": "14:17",
+  "final": "14:17",
+  "held": true
+ },
+ "202612262208": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:13:00",
+  "decided": "14:13:00",
+  "min_before_final": 7.0,
+  "programmed": "14:20",
+  "final": "14:20",
+  "held": true
+ },
+ "202612261710": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "14:15:00",
+  "decided": "14:24:00",
+  "min_before_final": 7.0,
+  "programmed": "14:22",
+  "final": "14:31",
+  "held": true
+ },
+ "202612261206": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:17:00",
+  "decided": "14:17:00",
+  "min_before_final": 7.0,
+  "programmed": "14:24",
+  "final": "14:24",
+  "held": true
+ },
+ "202612261012": {
+  "outcome": "cancelled",
+  "attempts": 0,
+  "first": null,
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "14:27",
+  "final": "10:44",
+  "held": false
+ },
+ "202612260309": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:23:00",
+  "decided": "14:23:00",
+  "min_before_final": 7.0,
+  "programmed": "14:30",
+  "final": "14:30",
+  "held": true
+ },
+ "202612260409": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:26:00",
+  "decided": "14:26:00",
+  "min_before_final": 7.0,
+  "programmed": "14:33",
+  "final": "14:33",
+  "held": true
+ },
+ "202612260810": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "14:29:00",
+  "decided": "14:32:00",
+  "min_before_final": 7.0,
+  "programmed": "14:36",
+  "final": "14:39",
+  "held": true
+ },
+ "202612261309": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:34:00",
+  "decided": "14:34:00",
+  "min_before_final": 7.0,
+  "programmed": "14:41",
+  "final": "14:41",
+  "held": true
+ },
+ "202612260510": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:38:00",
+  "decided": "14:38:00",
+  "min_before_final": 7.0,
+  "programmed": "14:45",
+  "final": "14:45",
+  "held": true
+ },
+ "202612261711": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "14:42:00",
+  "decided": "14:51:00",
+  "min_before_final": 7.0,
+  "programmed": "14:49",
+  "final": "14:58",
+  "held": true
+ },
+ "202612262209": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:44:00",
+  "decided": "14:44:00",
+  "min_before_final": 7.0,
+  "programmed": "14:51",
+  "final": "14:51",
+  "held": true
+ },
+ "202612261207": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:48:00",
+  "decided": "14:48:00",
+  "min_before_final": 7.0,
+  "programmed": "14:55",
+  "final": "14:55",
+  "held": true
+ },
+ "202612260310": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:52:00",
+  "decided": "14:52:00",
+  "min_before_final": 7.0,
+  "programmed": "14:59",
+  "final": "14:59",
+  "held": true
+ },
+ "202612260410": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "14:56:00",
+  "decided": "14:56:00",
+  "min_before_final": 7.0,
+  "programmed": "15:03",
+  "final": "15:03",
+  "held": true
+ },
+ "202612260811": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "15:00:00",
+  "decided": "15:03:00",
+  "min_before_final": 7.0,
+  "programmed": "15:07",
+  "final": "15:10",
+  "held": true
+ },
+ "202612261310": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:05:00",
+  "decided": "15:05:00",
+  "min_before_final": 7.0,
+  "programmed": "15:12",
+  "final": "15:12",
+  "held": true
+ },
+ "202612260511": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:07:00",
+  "decided": "15:07:00",
+  "min_before_final": 7.0,
+  "programmed": "15:14",
+  "final": "15:14",
+  "held": true
+ },
+ "202612262401": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "15:10:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "15:17",
+  "final": "16:28",
+  "held": true
+ },
+ "202612260701": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:12:00",
+  "decided": "15:12:00",
+  "min_before_final": 7.0,
+  "programmed": "15:19",
+  "final": "15:19",
+  "held": true
+ },
+ "202612261501": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:14:00",
+  "decided": "15:14:00",
+  "min_before_final": 7.0,
+  "programmed": "15:21",
+  "final": "15:21",
+  "held": true
+ },
+ "202612262210": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:16:00",
+  "decided": "15:16:00",
+  "min_before_final": 7.0,
+  "programmed": "15:23",
+  "final": "15:23",
+  "held": true
+ },
+ "202612261712": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:18:00",
+  "decided": "15:18:00",
+  "min_before_final": 7.0,
+  "programmed": "15:25",
+  "final": "15:25",
+  "held": true
+ },
+ "202612261208": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:19:00",
+  "decided": "15:19:00",
+  "min_before_final": 7.0,
+  "programmed": "15:26",
+  "final": "15:26",
+  "held": true
+ },
+ "202612260311": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "15:22:00",
+  "decided": "15:32:00",
+  "min_before_final": 7.0,
+  "programmed": "15:29",
+  "final": "15:39",
+  "held": true
+ },
+ "202612260411": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:27:00",
+  "decided": "15:27:00",
+  "min_before_final": 7.0,
+  "programmed": "15:34",
+  "final": "15:34",
+  "held": true
+ },
+ "202612261311": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:31:00",
+  "decided": "15:31:00",
+  "min_before_final": 7.0,
+  "programmed": "15:38",
+  "final": "15:38",
+  "held": true
+ },
+ "202612262402": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "15:34:00",
+  "decided": "16:43:00",
+  "min_before_final": 6.0,
+  "programmed": "15:41",
+  "final": "16:49",
+  "held": true
+ },
+ "202612260702": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:36:00",
+  "decided": "15:36:00",
+  "min_before_final": 7.0,
+  "programmed": "15:43",
+  "final": "15:43",
+  "held": true
+ },
+ "202612260512": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:38:00",
+  "decided": "15:38:00",
+  "min_before_final": 7.0,
+  "programmed": "15:45",
+  "final": "15:45",
+  "held": true
+ },
+ "202612261502": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:40:00",
+  "decided": "15:40:00",
+  "min_before_final": 7.0,
+  "programmed": "15:47",
+  "final": "15:47",
+  "held": true
+ },
+ "202612260812": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:44:00",
+  "decided": "15:44:00",
+  "min_before_final": 7.0,
+  "programmed": "15:51",
+  "final": "15:51",
+  "held": true
+ },
+ "202612262211": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:48:00",
+  "decided": "15:48:00",
+  "min_before_final": 7.0,
+  "programmed": "15:55",
+  "final": "15:55",
+  "held": true
+ },
+ "202612261209": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:51:00",
+  "decided": "15:51:00",
+  "min_before_final": 7.0,
+  "programmed": "15:58",
+  "final": "15:58",
+  "held": true
+ },
+ "202612260312": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "15:53:00",
+  "decided": "16:00:00",
+  "min_before_final": 7.0,
+  "programmed": "16:00",
+  "final": "16:07",
+  "held": true
+ },
+ "202612261312": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:58:00",
+  "decided": "15:58:00",
+  "min_before_final": 7.0,
+  "programmed": "16:05",
+  "final": "16:05",
+  "held": true
+ },
+ "202612260412": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "15:59:00",
+  "decided": "15:59:00",
+  "min_before_final": 7.0,
+  "programmed": "16:06",
+  "final": "16:06",
+  "held": true
+ },
+ "202612260703": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:02:00",
+  "decided": "16:02:00",
+  "min_before_final": 7.0,
+  "programmed": "16:09",
+  "final": "16:09",
+  "held": true
+ },
+ "202612261503": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:09:16",
+  "decided": "16:09:16",
+  "min_before_final": 6.7,
+  "programmed": "16:16",
+  "final": "16:16",
+  "held": true
+ },
+ "202612262212": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:16:00",
+  "decided": "16:16:00",
+  "min_before_final": 7.0,
+  "programmed": "16:23",
+  "final": "16:23",
+  "held": true
+ },
+ "202612262403": {
+  "outcome": "recorded",
+  "attempts": 5,
+  "first": "16:19:00",
+  "decided": "17:06:00",
+  "min_before_final": 9.0,
+  "programmed": "16:26",
+  "final": "17:15",
+  "held": true
+ },
+ "202612261210": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:24:00",
+  "decided": "16:24:00",
+  "min_before_final": 7.0,
+  "programmed": "16:31",
+  "final": "16:31",
+  "held": true
+ },
+ "202612260704": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:28:00",
+  "decided": "16:28:00",
+  "min_before_final": 7.0,
+  "programmed": "16:35",
+  "final": "16:35",
+  "held": true
+ },
+ "202612261504": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:36:00",
+  "decided": "16:36:00",
+  "min_before_final": 7.0,
+  "programmed": "16:43",
+  "final": "16:43",
+  "held": true
+ },
+ "202612262404": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "16:45:00",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "16:52",
+  "final": "18:03",
+  "held": true
+ },
+ "202612260705": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:54:00",
+  "decided": "16:54:00",
+  "min_before_final": 7.0,
+  "programmed": "17:01",
+  "final": "17:01",
+  "held": true
+ },
+ "202612261211": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "16:58:00",
+  "decided": "16:58:00",
+  "min_before_final": 7.0,
+  "programmed": "17:05",
+  "final": "17:05",
+  "held": true
+ },
+ "202612261505": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:03:16",
+  "decided": "17:03:16",
+  "min_before_final": 6.7,
+  "programmed": "17:10",
+  "final": "17:10",
+  "held": true
+ },
+ "202612262405": {
+  "outcome": "recorded",
+  "attempts": 6,
+  "first": "17:12:00",
+  "decided": "18:18:00",
+  "min_before_final": 9.0,
+  "programmed": "17:19",
+  "final": "18:27",
+  "held": true
+ },
+ "202612260706": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:21:00",
+  "decided": "17:21:00",
+  "min_before_final": 7.0,
+  "programmed": "17:28",
+  "final": "17:28",
+  "held": true
+ },
+ "202612261506": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:28:00",
+  "decided": "17:28:00",
+  "min_before_final": 7.0,
+  "programmed": "17:35",
+  "final": "17:35",
+  "held": true
+ },
+ "202612261212": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:33:16",
+  "decided": "17:33:16",
+  "min_before_final": 6.7,
+  "programmed": "17:40",
+  "final": "17:40",
+  "held": true
+ },
+ "202612262406": {
+  "outcome": "recorded",
+  "attempts": 3,
+  "first": "17:39:00",
+  "decided": "18:40:00",
+  "min_before_final": 7.0,
+  "programmed": "17:46",
+  "final": "18:47",
+  "held": true
+ },
+ "202612260707": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:48:00",
+  "decided": "17:48:00",
+  "min_before_final": 7.0,
+  "programmed": "17:55",
+  "final": "17:55",
+  "held": true
+ },
+ "202612261507": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "17:57:00",
+  "decided": "17:57:00",
+  "min_before_final": 7.0,
+  "programmed": "18:04",
+  "final": "18:04",
+  "held": true
+ },
+ "202612262407": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "18:06:16",
+  "decided": "19:00:00",
+  "min_before_final": 7.0,
+  "programmed": "18:13",
+  "final": "19:07",
+  "held": true
+ },
+ "202612260708": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:16:16",
+  "decided": "18:16:16",
+  "min_before_final": 6.7,
+  "programmed": "18:23",
+  "final": "18:23",
+  "held": true
+ },
+ "202612261508": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:26:00",
+  "decided": "18:26:00",
+  "min_before_final": 7.0,
+  "programmed": "18:33",
+  "final": "18:33",
+  "held": true
+ },
+ "202612262408": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "18:36:16",
+  "decided": "19:20:00",
+  "min_before_final": 7.0,
+  "programmed": "18:43",
+  "final": "19:27",
+  "held": true
+ },
+ "202612260709": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:47:00",
+  "decided": "18:47:00",
+  "min_before_final": 7.0,
+  "programmed": "18:54",
+  "final": "18:54",
+  "held": true
+ },
+ "202612261509": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "18:57:00",
+  "decided": "18:57:00",
+  "min_before_final": 7.0,
+  "programmed": "19:04",
+  "final": "19:04",
+  "held": true
+ },
+ "202612262409": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "19:07:00",
+  "decided": "19:40:00",
+  "min_before_final": 7.0,
+  "programmed": "19:14",
+  "final": "19:47",
+  "held": true
+ },
+ "202612260710": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "19:18:00",
+  "decided": "19:18:00",
+  "min_before_final": 7.0,
+  "programmed": "19:25",
+  "final": "19:25",
+  "held": true
+ },
+ "202612261510": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "19:29:00",
+  "decided": "19:29:00",
+  "min_before_final": 7.0,
+  "programmed": "19:36",
+  "final": "19:36",
+  "held": true
+ },
+ "202612262410": {
+  "outcome": "not_exhibited",
+  "attempts": 6,
+  "first": "19:40:18",
+  "decided": null,
+  "min_before_final": null,
+  "programmed": "19:47",
+  "final": "20:16",
+  "held": true
+ },
+ "202612260711": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "19:51:00",
+  "decided": "19:51:00",
+  "min_before_final": 7.0,
+  "programmed": "19:58",
+  "final": "19:58",
+  "held": true
+ },
+ "202612261511": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "20:00:16",
+  "decided": "20:00:16",
+  "min_before_final": 6.7,
+  "programmed": "20:07",
+  "final": "20:07",
+  "held": true
+ },
+ "202612262411": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "20:09:00",
+  "decided": "20:28:00",
+  "min_before_final": 7.0,
+  "programmed": "20:16",
+  "final": "20:35",
+  "held": true
+ },
+ "202612260712": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "20:23:00",
+  "decided": "20:23:00",
+  "min_before_final": 7.0,
+  "programmed": "20:30",
+  "final": "20:30",
+  "held": true
+ },
+ "202612261512": {
+  "outcome": "recorded",
+  "attempts": 1,
+  "first": "20:31:00",
+  "decided": "20:31:00",
+  "min_before_final": 7.0,
+  "programmed": "20:38",
+  "final": "20:38",
+  "held": true
+ },
+ "202612262412": {
+  "outcome": "recorded",
+  "attempts": 2,
+  "first": "20:38:00",
+  "decided": "20:47:00",
+  "min_before_final": 7.0,
+  "programmed": "20:45",
+  "final": "20:54",
+  "held": true
+ }
+}

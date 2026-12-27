@@ -1,0 +1,1510 @@
+boatev: C:\Users\81901\boatrace\boatev\__init__.py（子の規則: 旧）
+07:30:00 autorun 開始: 2026-12-25
+07:30:00 当日の prepared.json があるので朝の段取りは飛ばす
+07:30:00 レース: 180 件中 180 件を実行する
+08:28:00 開始 race: boatev today --race 23 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+08:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252301 終了 0
+08:36:00 開始 race: boatev today --race 18 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+08:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251801 終了 0
+08:44:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+08:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251001 終了 0
+08:54:00 開始 race: boatev today --race 23 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+08:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252302 終了 0
+09:02:00 開始 race: boatev today --race 18 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251802 終了 0
+09:10:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251002 終了 0
+09:20:00 開始 race: boatev today --race 23 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252303 終了 0
+09:28:00 開始 race: boatev today --race 18 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251803 終了 0
+09:36:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251003 終了 0
+09:46:00 開始 race: boatev today --race 23 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252304 終了 0
+09:54:00 開始 race: boatev today --race 18 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+09:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251804 終了 0
+10:02:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251004 終了 0
+10:11:00 開始 race: boatev today --race 17 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:11:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251701 終了 0
+10:13:00 開始 race: boatev today --race 08 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250801 終了 0
+10:15:00 開始 race: boatev today --race 23 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252305 終了 0
+10:18:00 開始 race: boatev today --race 11 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251101 終了 0
+10:21:00 開始 race: boatev today --race 18 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251805 終了 0
+10:22:00 開始 race: boatev today --race 06 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250601 終了 0
+10:24:00 開始 race: boatev today --race 09 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250901 終了 0
+10:28:00 開始 race: boatev today --race 13 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251301 終了 0
+10:30:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251005 終了 0
+10:35:00 開始 race: boatev today --race 17 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251702 終了 0
+10:39:00 開始 race: boatev today --race 22 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252201 終了 0
+10:42:00 開始 race: boatev today --race 08 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250802 終了 0
+10:43:00 開始 race: boatev today --race 11 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:43:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251102 終了 0
+10:45:00 開始 race: boatev today --race 23 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252306 終了 0
+10:48:00 開始 race: boatev today --race 06 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250602 終了 0
+10:51:00 開始 race: boatev today --race 18 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251806 終了 0
+10:52:00 開始 race: boatev today --race 03 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250301 終了 0
+10:54:00 開始 race: boatev today --race 09 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250902 終了 0
+10:56:00 開始 race: boatev today --race 13 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+10:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251302 終了 0
+11:00:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251006 終了 0
+11:03:00 開始 race: boatev today --race 17 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251703 終了 0
+11:07:00 開始 race: boatev today --race 22 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252202 終了 0
+11:10:00 開始 race: boatev today --race 11 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251103 終了 0
+11:11:00 開始 race: boatev today --race 08 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:11:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250803 終了 0
+11:13:00 開始 race: boatev today --race 06 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250603 終了 0
+11:15:00 開始 race: boatev today --race 23 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252307 終了 0
+11:18:00 開始 race: boatev today --race 03 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250302 終了 0
+11:20:00 開始 race: boatev today --race 09 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250903 終了 0
+11:23:00 開始 race: boatev today --race 13 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251303 終了 0
+11:26:00 開始 race: boatev today --race 18 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251807 終了 0
+11:30:00 開始 race: boatev today --race 17 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251704 終了 0
+11:32:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251007 終了 0
+11:35:00 開始 race: boatev today --race 11 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251104 終了 0
+11:38:00 開始 race: boatev today --race 22 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252203 終了 0
+11:40:00 開始 race: boatev today --race 08 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250804 終了 0
+11:42:00 開始 race: boatev today --race 06 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250604 終了 0
+11:44:00 開始 race: boatev today --race 03 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250303 終了 0
+11:46:00 開始 race: boatev today --race 23 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252308 終了 0
+11:49:00 開始 race: boatev today --race 13 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:49:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251304 終了 0
+11:52:00 開始 race: boatev today --race 09 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250904 終了 0
+11:56:00 開始 race: boatev today --race 17 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251705 終了 0
+11:58:00 開始 race: boatev today --race 18 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+11:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251808 終了 0
+12:01:00 開始 race: boatev today --race 11 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251105 終了 0
+12:03:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251008 終了 0
+12:07:00 開始 race: boatev today --race 22 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252204 終了 0
+12:10:00 開始 race: boatev today --race 03 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250304 終了 0
+12:12:00 開始 race: boatev today --race 06 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250605 終了 0
+12:15:00 開始 race: boatev today --race 13 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251305 終了 0
+12:17:00 開始 race: boatev today --race 08 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250805 終了 0
+12:19:00 開始 race: boatev today --race 23 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252309 終了 0
+12:20:00 開始 race: boatev today --race 09 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250905 終了 0
+12:28:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251706 終了 0
+12:30:00 開始 race: boatev today --race 18 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251809 終了 0
+12:32:00 開始 race: boatev today --race 11 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251106 終了 0
+12:34:00 開始 race: boatev today --race 22 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252205 終了 0
+12:36:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612250305 終了 3
+12:37:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250305 終了 0
+12:39:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251009 終了 0
+12:41:00 開始 race: boatev today --race 06 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250606 終了 0
+12:46:00 開始 race: boatev today --race 13 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251306 終了 0
+12:48:00 開始 race: boatev today --race 09 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250906 終了 0
+12:51:00 開始 race: boatev today --race 08 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250806 終了 0
+12:53:00 開始 race: boatev today --race 23 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252310 終了 0
+12:56:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251707 終了 0
+12:58:00 開始 race: boatev today --race 11 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+12:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251107 終了 0
+13:01:00 開始 race: boatev today --race 18 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251810 終了 0
+13:02:00 開始 race: boatev today --race 03 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250306 終了 0
+13:07:00 開始 race: boatev today --race 22 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252206 終了 0
+13:09:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251010 終了 0
+13:12:00 開始 race: boatev today --race 06 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250607 終了 0
+13:16:00 開始 race: boatev today --race 09 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250907 終了 0
+13:19:00 開始 race: boatev today --race 08 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250807 終了 0
+13:21:00 開始 race: boatev today --race 13 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251307 終了 0
+13:24:00 開始 race: boatev today --race 17 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251708 終了 0
+13:26:00 開始 race: boatev today --race 23 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252311 終了 0
+13:28:00 開始 race: boatev today --race 03 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250307 終了 0
+13:33:00 開始 race: boatev today --race 11 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:33:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251108 終了 0
+13:37:00 開始 race: boatev today --race 22 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252207 終了 0
+13:38:00 開始 race: boatev today --race 18 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251811 終了 0
+13:41:00 開始 race: boatev today --race 06 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250608 終了 0
+13:45:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251011 終了 0
+13:48:00 開始 race: boatev today --race 09 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250908 終了 0
+13:50:00 開始 race: boatev today --race 08 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250808 終了 0
+13:53:00 開始 race: boatev today --race 13 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251308 終了 0
+13:55:00 開始 race: boatev today --race 03 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250308 終了 0
+13:56:00 開始 race: boatev today --race 17 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+13:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251709 終了 0
+14:00:00 開始 race: boatev today --race 11 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251109 終了 0
+14:03:00 開始 race: boatev today --race 23 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252312 終了 0
+14:07:00 開始 race: boatev today --race 22 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252208 終了 0
+14:12:00 開始 race: boatev today --race 18 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251812 終了 0
+14:15:00 開始 race: boatev today --race 06 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250609 終了 0
+14:17:00 開始 race: boatev today --race 09 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250909 終了 0
+14:20:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251012 終了 0
+14:21:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251710 終了 0
+14:23:00 開始 race: boatev today --race 03 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250309 終了 0
+14:25:00 開始 race: boatev today --race 08 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250809 終了 0
+14:35:00 開始 race: boatev today --race 13 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251309 終了 0
+14:40:00 開始 race: boatev today --race 22 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252209 終了 0
+14:42:00 開始 race: boatev today --race 11 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251110 終了 0
+14:45:00 開始 race: boatev today --race 06 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250610 終了 0
+14:47:00 開始 race: boatev today --race 17 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251711 終了 0
+14:49:00 開始 race: boatev today --race 09 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:49:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250910 終了 0
+14:52:00 開始 race: boatev today --race 03 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250310 終了 0
+14:58:00 開始 race: boatev today --race 13 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+14:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251310 終了 0
+15:00:00 開始 race: boatev today --race 08 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250810 終了 0
+15:05:00 開始 race: boatev today --race 22 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252210 終了 0
+15:10:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252401 終了 0
+15:12:00 開始 race: boatev today --race 07 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250701 終了 0
+15:14:00 開始 race: boatev today --race 15 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:14:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251501 終了 0
+15:16:00 開始 race: boatev today --race 19 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251901 終了 0
+15:17:00 開始 race: boatev today --race 11 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251111 終了 0
+15:19:00 開始 race: boatev today --race 06 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250611 終了 0
+15:22:00 開始 race: boatev today --race 03 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250311 終了 0
+15:23:00 開始 race: boatev today --race 17 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251712 終了 0
+15:25:00 開始 race: boatev today --race 09 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250911 終了 0
+15:27:00 開始 race: boatev today --race 08 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:27:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250811 終了 0
+15:34:00 開始 race: boatev today --race 13 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251311 終了 0
+15:36:00 開始 race: boatev today --race 07 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250702 終了 0
+15:39:00 開始 race: boatev today --race 19 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251902 終了 0
+15:41:00 開始 race: boatev today --race 15 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251502 終了 0
+15:44:00 開始 race: boatev today --race 11 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251112 終了 0
+15:46:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252402 終了 0
+15:48:00 開始 race: boatev today --race 22 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252211 終了 0
+15:51:00 開始 race: boatev today --race 06 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250612 終了 0
+15:53:00 開始 race: boatev today --race 03 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250312 終了 0
+15:56:00 開始 race: boatev today --race 08 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250812 終了 0
+15:59:00 開始 race: boatev today --race 13 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+15:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251312 終了 0
+16:01:00 開始 race: boatev today --race 07 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250703 終了 0
+16:03:00 開始 race: boatev today --race 09 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250912 終了 0
+16:06:00 開始 race: boatev today --race 19 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251903 終了 0
+16:13:00 開始 race: boatev today --race 15 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251503 終了 0
+16:19:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252403 終了 0
+16:24:00 開始 race: boatev today --race 22 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252212 終了 0
+16:28:00 開始 race: boatev today --race 07 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250704 終了 0
+16:34:00 開始 race: boatev today --race 19 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251904 終了 0
+16:41:00 開始 race: boatev today --race 15 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251504 終了 0
+16:48:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252404 終了 0
+16:54:00 開始 race: boatev today --race 07 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+16:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250705 終了 0
+17:01:00 開始 race: boatev today --race 19 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251905 終了 0
+17:08:00 開始 race: boatev today --race 15 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:08:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251505 終了 0
+17:15:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252405 終了 0
+17:22:00 開始 race: boatev today --race 07 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250706 終了 0
+17:30:00 開始 race: boatev today --race 19 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251906 終了 0
+17:37:00 開始 race: boatev today --race 15 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251506 終了 0
+17:44:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:44:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252406 終了 3
+17:45:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:45:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252406 終了 3
+17:46:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:46:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252406 終了 3
+17:47:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:47:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252406 終了 3
+17:48:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:48:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252406 終了 3
+[異常] 17:48:16 202612252406: 締切 3 分前まで展示前のまま（5 回試行）
+17:50:00 開始 race: boatev today --race 07 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250707 終了 0
+17:57:00 開始 race: boatev today --race 19 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+17:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251907 終了 0
+18:04:00 開始 race: boatev today --race 15 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251507 終了 0
+18:11:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252407 終了 3
+18:12:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252407 終了 3
+18:13:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252407 終了 3
+18:14:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:14:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252407 終了 3
+18:15:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:15:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252407 終了 3
+[異常] 18:15:16 202612252407: 締切 3 分前まで展示前のまま（5 回試行）
+18:18:00 開始 race: boatev today --race 07 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250708 終了 0
+18:25:00 開始 race: boatev today --race 19 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251908 終了 0
+18:32:00 開始 race: boatev today --race 15 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251508 終了 0
+18:39:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:39:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252408 終了 3
+18:40:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252408 終了 3
+18:41:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252408 終了 3
+18:42:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252408 終了 3
+18:43:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252408 終了 3
+[異常] 18:43:16 202612252408: 締切 3 分前まで展示前のまま（5 回試行）
+18:47:00 開始 race: boatev today --race 07 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250709 終了 0
+18:55:00 開始 race: boatev today --race 19 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+18:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251909 終了 0
+19:02:00 開始 race: boatev today --race 15 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251509 終了 0
+19:09:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252409 終了 3
+19:10:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252409 終了 3
+19:11:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252409 終了 3
+19:12:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252409 終了 3
+19:13:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252409 終了 3
+[異常] 19:13:16 202612252409: 締切 3 分前まで展示前のまま（5 回試行）
+19:17:00 開始 race: boatev today --race 07 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250710 終了 0
+19:25:00 開始 race: boatev today --race 19 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251910 終了 0
+19:33:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:33:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251510 終了 3
+19:34:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:34:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251510 終了 3
+19:35:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:35:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251510 終了 3
+19:36:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251510 終了 3
+19:37:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:37:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251510 終了 3
+[異常] 19:37:16 202612251510: 締切 3 分前まで展示前のまま（5 回試行）
+19:41:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252410 終了 3
+19:42:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252410 終了 3
+19:43:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252410 終了 3
+19:44:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:44:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252410 終了 3
+19:45:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:45:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252410 終了 3
+[異常] 19:45:16 202612252410: 締切 3 分前まで展示前のまま（5 回試行）
+19:50:00 開始 race: boatev today --race 07 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250711 終了 0
+19:57:00 開始 race: boatev today --race 19 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+19:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251911 終了 0
+20:03:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:03:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251511 終了 3
+20:04:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:04:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251511 終了 3
+20:05:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:05:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251511 終了 3
+20:06:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:06:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251511 終了 3
+20:07:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:07:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251511 終了 3
+[異常] 20:07:16 202612251511: 締切 3 分前まで展示前のまま（5 回試行）
+20:09:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252411 終了 3
+20:10:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252411 終了 3
+20:11:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252411 終了 3
+20:12:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252411 終了 3
+20:13:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252411 終了 3
+[異常] 20:13:16 202612252411: 締切 3 分前まで展示前のまま（5 回試行）
+20:23:00 開始 race: boatev today --race 07 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250712 終了 0
+20:28:00 開始 race: boatev today --race 19 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251912 終了 0
+20:33:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:33:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251512 終了 3
+20:34:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:34:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251512 終了 3
+20:35:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:35:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251512 終了 3
+20:36:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251512 終了 3
+20:37:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:37:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612251512 終了 3
+[異常] 20:37:16 202612251512: 締切 3 分前まで展示前のまま（5 回試行）
+20:38:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:38:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252412 終了 3
+20:39:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:39:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252412 終了 3
+20:40:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252412 終了 3
+20:41:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252412 終了 3
+20:42:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612252412 終了 3
+[異常] 20:42:16 202612252412: 締切 3 分前まで展示前のまま（5 回試行）
+20:42:16 開始 status: boatev today --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:42:18 終了 status: 終了コード 0（2 秒）
+20:42:18 開始 weekly: boatev weekly --update --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:42:20 終了 weekly: 終了コード 0（2 秒）
+20:42:20 開始 weekly_status: boatev weekly --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261225-old\config.yaml
+20:42:22 終了 weekly_status: 終了コード 0（2 秒）
+20:42:22 まとめ: 2026-12-25 レース 180 件（記録 170 / 展示前のまま 10）、異常 10 行
+20261225: 終了 1、レース 180、結末 {'recorded': 170, 'not_exhibited': 10}、--race の子 221 本、[異常] 10 行
+   最後の行: 20:42:22 まとめ: 2026-12-25 レース 180 件（記録 170 / 展示前のまま 10）、異常 10 行
+07:30:00 autorun 開始: 2026-12-26
+07:30:00 当日の prepared.json があるので朝の段取りは飛ばす
+07:30:00 レース: 156 件中 156 件を実行する
+08:28:00 開始 race: boatev today --race 18 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261801 終了 0
+08:40:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261001 終了 3
+08:41:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261001 終了 3
+08:42:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261001 終了 3
+08:43:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261001 終了 3
+08:44:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:44:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261001 終了 3
+[異常] 08:44:16 202612261001: 締切 3 分前まで展示前のまま（5 回試行）
+08:54:00 開始 race: boatev today --race 18 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+08:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261802 終了 0
+09:06:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:06:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261002 終了 3
+09:07:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:07:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261002 終了 3
+09:08:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:08:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261002 終了 3
+09:09:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261002 終了 3
+09:10:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261002 終了 3
+[異常] 09:10:16 202612261002: 締切 3 分前まで展示前のまま（5 回試行）
+09:20:00 開始 race: boatev today --race 18 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261803 終了 0
+09:32:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:32:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261003 終了 3
+09:33:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:33:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261003 終了 3
+09:34:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:34:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261003 終了 3
+09:35:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:35:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261003 終了 3
+09:36:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261003 終了 3
+[異常] 09:36:16 202612261003: 締切 3 分前まで展示前のまま（5 回試行）
+09:46:00 開始 race: boatev today --race 18 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261804 終了 0
+09:58:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:58:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261004 終了 3
+09:59:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+09:59:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261004 終了 3
+10:00:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:00:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261004 終了 3
+10:01:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:01:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261004 終了 3
+10:02:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:02:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261004 終了 3
+[異常] 10:02:16 202612261004: 締切 3 分前まで展示前のまま（5 回試行）
+10:07:00 開始 race: boatev today --race 17 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261701 終了 0
+10:10:00 開始 race: boatev today --race 08 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260801 終了 0
+10:14:00 開始 race: boatev today --race 18 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:14:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261805 終了 0
+10:23:00 開始 race: boatev today --race 05 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260501 終了 0
+10:26:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:26:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261005 終了 3
+10:27:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:27:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261005 終了 3
+10:28:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:28:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261005 終了 3
+10:29:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:29:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261005 終了 3
+10:30:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:30:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261005 終了 3
+[異常] 10:30:16 202612261005: 締切 3 分前まで展示前のまま（5 回試行）
+10:31:00 開始 race: boatev today --race 17 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261702 終了 0
+10:35:00 開始 race: boatev today --race 13 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261301 終了 0
+10:37:00 開始 race: boatev today --race 08 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260802 終了 0
+10:40:00 開始 race: boatev today --race 22 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262201 終了 0
+10:43:00 開始 race: boatev today --race 18 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:43:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261806 終了 0
+10:45:00 開始 race: boatev today --race 04 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260401 終了 0
+10:50:00 開始 race: boatev today --race 05 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260502 終了 0
+10:52:00 開始 race: boatev today --race 03 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260301 終了 0
+10:56:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:56:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261006 終了 3
+10:57:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:57:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261006 終了 3
+10:58:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:58:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261006 終了 3
+10:59:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:59:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261006 終了 3
+10:59:16 開始 race: boatev today --race 17 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+10:59:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261703 終了 0
+11:00:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:00:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261006 終了 3
+[異常] 11:00:16 202612261006: 締切 3 分前まで展示前のまま（5 回試行）
+11:03:00 開始 race: boatev today --race 13 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261302 終了 0
+11:05:00 開始 race: boatev today --race 08 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260803 終了 0
+11:09:00 開始 race: boatev today --race 22 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262202 終了 0
+11:12:00 開始 race: boatev today --race 04 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260402 終了 0
+11:15:00 開始 race: boatev today --race 18 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261807 終了 0
+11:17:00 開始 race: boatev today --race 05 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260503 終了 0
+11:18:00 開始 race: boatev today --race 03 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260302 終了 0
+11:25:00 開始 race: boatev today --race 17 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261704 終了 0
+11:28:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:28:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261007 終了 3
+11:29:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:29:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261007 終了 3
+11:30:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:30:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261007 終了 3
+11:31:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:31:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261007 終了 3
+11:32:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:32:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261007 終了 3
+[異常] 11:32:16 202612261007: 締切 3 分前まで展示前のまま（5 回試行）
+11:32:16 開始 race: boatev today --race 13 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:32:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261303 終了 0
+11:34:00 開始 race: boatev today --race 08 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260804 終了 0
+11:39:00 開始 race: boatev today --race 04 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260403 終了 0
+11:42:00 開始 race: boatev today --race 22 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262203 終了 0
+11:44:00 開始 race: boatev today --race 03 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260303 終了 0
+11:45:00 開始 race: boatev today --race 05 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260504 終了 0
+11:48:00 開始 race: boatev today --race 18 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261808 終了 0
+11:54:00 開始 race: boatev today --race 17 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261705 終了 0
+11:55:00 開始 race: boatev today --race 12 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261201 終了 0
+11:59:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+11:59:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261008 終了 3
+12:00:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:00:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261008 終了 3
+12:01:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:01:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261008 終了 3
+12:02:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:02:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261008 終了 3
+12:02:16 開始 race: boatev today --race 13 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:02:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261304 終了 0
+12:03:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:03:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261008 終了 3
+[異常] 12:03:16 202612261008: 締切 3 分前まで展示前のまま（5 回試行）
+12:05:00 開始 race: boatev today --race 08 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260805 終了 0
+12:06:00 開始 race: boatev today --race 04 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260404 終了 0
+12:10:00 開始 race: boatev today --race 03 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260304 終了 0
+12:13:00 開始 race: boatev today --race 22 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262204 終了 0
+12:16:00 開始 race: boatev today --race 05 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260505 終了 0
+12:19:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:19:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261706 終了 3
+12:20:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:20:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261706 終了 3
+12:20:16 開始 race: boatev today --race 18 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:20:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261809 終了 0
+12:21:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:21:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261706 終了 3
+12:22:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:22:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261706 終了 3
+12:23:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:23:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261706 終了 3
+[異常] 12:23:16 202612261706: 締切 3 分前まで展示前のまま（5 回試行）
+12:23:16 開始 race: boatev today --race 12 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:23:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261202 終了 0
+12:30:00 開始 race: boatev today --race 13 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261305 終了 0
+12:32:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:32:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261009 終了 3
+12:33:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:33:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261009 終了 3
+12:33:16 開始 race: boatev today --race 04 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:33:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260405 終了 0
+12:34:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:34:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261009 終了 3
+12:34:16 開始 race: boatev today --race 08 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:34:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260806 終了 0
+12:35:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:35:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261009 終了 3
+12:36:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261009 終了 3
+[異常] 12:36:16 202612261009: 締切 3 分前まで展示前のまま（5 回試行）
+12:36:16 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:36:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260305 終了 0
+12:39:00 開始 race: boatev today --race 22 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262205 終了 0
+12:42:00 開始 race: boatev today --race 05 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260506 終了 0
+12:48:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:48:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261707 終了 3
+12:49:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:49:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261707 終了 3
+12:50:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:50:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261707 終了 3
+12:51:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:51:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261707 終了 3
+12:51:16 開始 race: boatev today --race 12 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:51:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261203 終了 0
+12:52:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:52:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261707 終了 3
+[異常] 12:52:16 202612261707: 締切 3 分前まで展示前のまま（5 回試行）
+12:55:00 開始 race: boatev today --race 13 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261306 終了 0
+12:57:00 開始 race: boatev today --race 18 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+12:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261810 終了 0
+13:00:00 開始 race: boatev today --race 04 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260406 終了 0
+13:02:00 開始 race: boatev today --race 03 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260306 終了 0
+13:04:00 開始 race: boatev today --race 08 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260807 終了 0
+13:06:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:06:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261010 終了 3
+13:07:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:07:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261010 終了 3
+13:08:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:08:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261010 終了 3
+13:09:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261010 終了 3
+13:09:16 開始 race: boatev today --race 05 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:09:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260507 終了 0
+13:10:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261010 終了 3
+[異常] 13:10:16 202612261010: 締切 3 分前まで展示前のまま（5 回試行）
+13:15:00 開始 race: boatev today --race 22 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262206 終了 0
+13:17:00 開始 race: boatev today --race 17 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261708 終了 0
+13:19:00 開始 race: boatev today --race 12 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261204 終了 0
+13:26:00 開始 race: boatev today --race 13 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261307 終了 0
+13:28:00 開始 race: boatev today --race 03 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260307 終了 0
+13:30:00 開始 race: boatev today --race 04 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260407 終了 0
+13:32:00 開始 race: boatev today --race 18 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261811 終了 0
+13:35:00 開始 race: boatev today --race 08 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260808 終了 0
+13:39:00 開始 race: boatev today --race 05 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260508 終了 0
+13:42:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261011 終了 3
+13:43:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261011 終了 3
+13:44:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:44:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261011 終了 3
+13:44:16 開始 race: boatev today --race 22 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:44:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262207 終了 0
+13:45:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:45:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261011 終了 3
+13:46:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:46:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261011 終了 3
+[異常] 13:46:16 202612261011: 締切 3 分前まで展示前のまま（5 回試行）
+13:48:00 開始 race: boatev today --race 12 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261205 終了 0
+13:51:00 開始 race: boatev today --race 17 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261709 終了 0
+13:53:00 開始 race: boatev today --race 13 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261308 終了 0
+13:55:00 開始 race: boatev today --race 03 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260308 終了 0
+13:58:00 開始 race: boatev today --race 04 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+13:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260408 終了 0
+14:01:00 開始 race: boatev today --race 08 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260809 終了 0
+14:06:00 開始 race: boatev today --race 18 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261812 終了 0
+14:10:00 開始 race: boatev today --race 05 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260509 終了 0
+14:13:00 開始 race: boatev today --race 22 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262208 終了 0
+14:15:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:15:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261710 終了 3
+14:16:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:16:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261710 終了 3
+14:17:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261710 終了 0
+14:17:18 開始 race: boatev today --race 12 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:17:36 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261206 終了 0
+14:20:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:20:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261012 終了 3
+14:21:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:21:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261012 終了 3
+14:22:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:22:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261012 終了 3
+14:23:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:23:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261012 終了 3
+14:23:16 開始 race: boatev today --race 03 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:23:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260309 終了 0
+14:24:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:24:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612261012 終了 3
+[異常] 14:24:16 202612261012: 締切 3 分前まで展示前のまま（5 回試行）
+14:26:00 開始 race: boatev today --race 04 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260409 終了 0
+14:29:00 開始 race: boatev today --race 08 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:29:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260810 終了 0
+14:34:00 開始 race: boatev today --race 13 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261309 終了 0
+14:38:00 開始 race: boatev today --race 05 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260510 終了 0
+14:42:00 開始 race: boatev today --race 17 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261711 終了 0
+14:44:00 開始 race: boatev today --race 22 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262209 終了 0
+14:48:00 開始 race: boatev today --race 12 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261207 終了 0
+14:52:00 開始 race: boatev today --race 03 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260310 終了 0
+14:56:00 開始 race: boatev today --race 04 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+14:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260410 終了 0
+15:00:00 開始 race: boatev today --race 08 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260811 終了 0
+15:05:00 開始 race: boatev today --race 13 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261310 終了 0
+15:07:00 開始 race: boatev today --race 05 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260511 終了 0
+15:10:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262401 終了 3
+15:11:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262401 終了 3
+15:12:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262401 終了 3
+15:12:16 開始 race: boatev today --race 07 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:12:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260701 終了 0
+15:13:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262401 終了 3
+15:14:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:14:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262401 終了 3
+[異常] 15:14:16 202612262401: 締切 3 分前まで展示前のまま（5 回試行）
+15:14:16 開始 race: boatev today --race 15 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:14:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261501 終了 0
+15:16:00 開始 race: boatev today --race 22 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262210 終了 0
+15:18:00 開始 race: boatev today --race 17 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261712 終了 0
+15:19:00 開始 race: boatev today --race 12 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261208 終了 0
+15:22:00 開始 race: boatev today --race 03 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260311 終了 0
+15:27:00 開始 race: boatev today --race 04 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:27:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260411 終了 0
+15:31:00 開始 race: boatev today --race 13 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261311 終了 0
+15:34:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:34:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262402 終了 3
+15:35:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:35:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262402 終了 3
+15:36:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262402 終了 3
+15:36:16 開始 race: boatev today --race 07 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:36:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260702 終了 0
+15:37:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:37:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262402 終了 3
+15:38:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:38:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262402 終了 3
+[異常] 15:38:16 202612262402: 締切 3 分前まで展示前のまま（5 回試行）
+15:38:16 開始 race: boatev today --race 05 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:38:34 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260512 終了 0
+15:40:00 開始 race: boatev today --race 15 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261502 終了 0
+15:44:00 開始 race: boatev today --race 08 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260812 終了 0
+15:48:00 開始 race: boatev today --race 22 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262211 終了 0
+15:51:00 開始 race: boatev today --race 12 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261209 終了 0
+15:53:00 開始 race: boatev today --race 03 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260312 終了 0
+15:58:00 開始 race: boatev today --race 13 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261312 終了 0
+15:59:00 開始 race: boatev today --race 04 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+15:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260412 終了 0
+16:02:00 開始 race: boatev today --race 07 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260703 終了 0
+16:09:00 開始 race: boatev today --race 15 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261503 終了 0
+16:16:00 開始 race: boatev today --race 22 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262212 終了 0
+16:19:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:19:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262403 終了 3
+16:20:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:20:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262403 終了 3
+16:21:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:21:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262403 終了 3
+16:22:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:22:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262403 終了 3
+16:23:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:23:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262403 終了 3
+[異常] 16:23:16 202612262403: 締切 3 分前まで展示前のまま（5 回試行）
+16:24:00 開始 race: boatev today --race 12 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261210 終了 0
+16:28:00 開始 race: boatev today --race 07 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260704 終了 0
+16:36:00 開始 race: boatev today --race 15 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261504 終了 0
+16:45:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:45:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262404 終了 3
+16:46:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:46:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262404 終了 3
+16:47:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:47:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262404 終了 3
+16:48:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:48:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262404 終了 3
+16:49:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:49:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262404 終了 3
+[異常] 16:49:16 202612262404: 締切 3 分前まで展示前のまま（5 回試行）
+16:54:00 開始 race: boatev today --race 07 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260705 終了 0
+16:58:00 開始 race: boatev today --race 12 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+16:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261211 終了 0
+17:03:00 開始 race: boatev today --race 15 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261505 終了 0
+17:12:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262405 終了 3
+17:13:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262405 終了 3
+17:14:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:14:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262405 終了 3
+17:15:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:15:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262405 終了 3
+17:16:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:16:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262405 終了 3
+[異常] 17:16:16 202612262405: 締切 3 分前まで展示前のまま（5 回試行）
+17:21:00 開始 race: boatev today --race 07 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260706 終了 0
+17:28:00 開始 race: boatev today --race 15 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261506 終了 0
+17:33:00 開始 race: boatev today --race 12 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:33:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261212 終了 0
+17:39:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:39:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262406 終了 3
+17:40:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262406 終了 3
+17:41:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262406 終了 3
+17:42:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262406 終了 3
+17:43:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262406 終了 3
+[異常] 17:43:16 202612262406: 締切 3 分前まで展示前のまま（5 回試行）
+17:48:00 開始 race: boatev today --race 07 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260707 終了 0
+17:57:00 開始 race: boatev today --race 15 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+17:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261507 終了 0
+18:06:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:06:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262407 終了 3
+18:07:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:07:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262407 終了 3
+18:08:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:08:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262407 終了 3
+18:09:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262407 終了 3
+18:10:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262407 終了 3
+[異常] 18:10:16 202612262407: 締切 3 分前まで展示前のまま（5 回試行）
+18:16:00 開始 race: boatev today --race 07 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260708 終了 0
+18:26:00 開始 race: boatev today --race 15 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261508 終了 0
+18:36:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:36:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262408 終了 3
+18:37:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:37:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262408 終了 3
+18:38:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:38:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262408 終了 3
+18:39:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:39:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262408 終了 3
+18:40:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262408 終了 3
+[異常] 18:40:16 202612262408: 締切 3 分前まで展示前のまま（5 回試行）
+18:47:00 開始 race: boatev today --race 07 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260709 終了 0
+18:57:00 開始 race: boatev today --race 15 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+18:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261509 終了 0
+19:07:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:07:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262409 終了 3
+19:08:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:08:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262409 終了 3
+19:09:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262409 終了 3
+19:10:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262409 終了 3
+19:11:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262409 終了 3
+[異常] 19:11:16 202612262409: 締切 3 分前まで展示前のまま（5 回試行）
+19:18:00 開始 race: boatev today --race 07 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260710 終了 0
+19:29:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:29:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261510 終了 0
+19:40:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262410 終了 3
+19:41:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262410 終了 3
+19:42:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262410 終了 3
+19:43:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:43:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262410 終了 3
+19:44:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:44:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262410 終了 3
+[異常] 19:44:16 202612262410: 締切 3 分前まで展示前のまま（5 回試行）
+19:51:00 開始 race: boatev today --race 07 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+19:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260711 終了 0
+20:00:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261511 終了 0
+20:09:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:09:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262411 終了 3
+20:10:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:10:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262411 終了 3
+20:11:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:11:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262411 終了 3
+20:12:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:12:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262411 終了 3
+20:13:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:13:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262411 終了 3
+[異常] 20:13:16 202612262411: 締切 3 分前まで展示前のまま（5 回試行）
+20:23:00 開始 race: boatev today --race 07 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260712 終了 0
+20:31:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261512 終了 0
+20:38:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:38:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262412 終了 3
+20:39:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:39:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262412 終了 3
+20:40:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:40:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262412 終了 3
+20:41:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:41:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262412 終了 3
+20:42:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:42:16 終了 race: 終了コード 3（16 秒）
+    偽の子 202612262412 終了 3
+[異常] 20:42:16 202612262412: 締切 3 分前まで展示前のまま（5 回試行）
+20:42:16 開始 status: boatev today --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:42:18 終了 status: 終了コード 0（2 秒）
+20:42:18 開始 weekly: boatev weekly --update --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:42:20 終了 weekly: 終了コード 0（2 秒）
+20:42:20 開始 weekly_status: boatev weekly --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-old-2\20261226-old\config.yaml
+20:42:22 終了 weekly_status: 終了コード 0（2 秒）
+20:42:22 まとめ: 2026-12-26 レース 156 件（記録 130 / 展示前のまま 26）、異常 26 行
+20261226: 終了 1、レース 156、結末 {'recorded': 130, 'not_exhibited': 26}、--race の子 262 本、[異常] 26 行
+   最後の行: 20:42:22 まとめ: 2026-12-26 レース 156 件（記録 130 / 展示前のまま 26）、異常 26 行

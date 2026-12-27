@@ -1,0 +1,8 @@
+All checks passed!
+ruff-check exit 0
+492 files already formatted
+ruff-format exit 0
+=========================== short test summary info ===========================
+FAILED tests/test_today_real.py::test_real_sample_prepare_race_record_settle
+SKIPPED [1] tests\test_precheck.py:530: tests/fixtures/real/lzh/ に実 B が無い
+1 failed, 1927 passed, 1 skipped in 139.24s (0:02:19)

@@ -1,0 +1,1 @@
+24 failed, 1860 passed, 36 skipped in 120.16s (0:02:00)

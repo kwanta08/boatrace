@@ -1,0 +1,1529 @@
+boatev: C:\Users\81901\boatev-s27-wt\boatev\__init__.py（子の規則: 新）
+07:30:00 autorun 開始: 2026-12-25
+07:30:00 当日の prepared.json があるので朝の段取りは飛ばす
+07:30:00 レース: 180 件中 180 件を実行する
+08:28:00 開始 race: boatev today --race 23 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+08:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252301 終了 0
+08:36:00 開始 race: boatev today --race 18 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+08:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251801 終了 0
+08:44:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+08:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251001 終了 0
+08:54:00 開始 race: boatev today --race 23 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+08:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252302 終了 0
+09:02:00 開始 race: boatev today --race 18 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251802 終了 0
+09:10:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251002 終了 0
+09:20:00 開始 race: boatev today --race 23 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252303 終了 0
+09:28:00 開始 race: boatev today --race 18 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251803 終了 0
+09:36:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:36:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612251003 終了 4
+09:36:04 締切変更: 202612251003 三国 3R 09:43 → 09:45（番組表 09:43、10_03_093604.html）
+09:36:04 締切変更: 202612251004 三国 4R 10:09 → 10:11（番組表 10:09、10_03_093604.html）
+09:38:00 開始 race: boatev today --race 10 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251003 終了 0
+09:46:00 開始 race: boatev today --race 23 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252304 終了 0
+09:54:00 開始 race: boatev today --race 18 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+09:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251804 終了 0
+10:04:00 開始 race: boatev today --race 10 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251004 終了 0
+10:11:00 開始 race: boatev today --race 17 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:11:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251701 終了 0
+10:13:00 開始 race: boatev today --race 08 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250801 終了 0
+10:15:00 開始 race: boatev today --race 23 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252305 終了 0
+10:18:00 開始 race: boatev today --race 11 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251101 終了 0
+10:21:00 開始 race: boatev today --race 18 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251805 終了 0
+10:22:00 開始 race: boatev today --race 06 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250601 終了 0
+10:24:00 開始 race: boatev today --race 09 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250901 終了 0
+10:28:00 開始 race: boatev today --race 13 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251301 終了 0
+10:30:00 開始 race: boatev today --race 10 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251005 終了 0
+10:35:00 開始 race: boatev today --race 17 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251702 終了 0
+10:39:00 開始 race: boatev today --race 22 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252201 終了 0
+10:42:00 開始 race: boatev today --race 08 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250802 終了 0
+10:43:00 開始 race: boatev today --race 11 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:43:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251102 終了 0
+10:45:00 開始 race: boatev today --race 23 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252306 終了 0
+10:48:00 開始 race: boatev today --race 06 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250602 終了 0
+10:51:00 開始 race: boatev today --race 18 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251806 終了 0
+10:52:00 開始 race: boatev today --race 03 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250301 終了 0
+10:54:00 開始 race: boatev today --race 09 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250902 終了 0
+10:56:00 開始 race: boatev today --race 13 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+10:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251302 終了 0
+11:00:00 開始 race: boatev today --race 10 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251006 終了 0
+11:03:00 開始 race: boatev today --race 17 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251703 終了 0
+11:07:00 開始 race: boatev today --race 22 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252202 終了 0
+11:10:00 開始 race: boatev today --race 11 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251103 終了 0
+11:11:00 開始 race: boatev today --race 08 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:11:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250803 終了 0
+11:13:00 開始 race: boatev today --race 06 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250603 終了 0
+11:15:00 開始 race: boatev today --race 23 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252307 終了 0
+11:18:00 開始 race: boatev today --race 03 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250302 終了 0
+11:20:00 開始 race: boatev today --race 09 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250903 終了 0
+11:23:00 開始 race: boatev today --race 13 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251303 終了 0
+11:26:00 開始 race: boatev today --race 18 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251807 終了 0
+11:30:00 開始 race: boatev today --race 17 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251704 終了 0
+11:32:00 開始 race: boatev today --race 10 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251007 終了 0
+11:35:00 開始 race: boatev today --race 11 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251104 終了 0
+11:38:00 開始 race: boatev today --race 22 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252203 終了 0
+11:40:00 開始 race: boatev today --race 08 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250804 終了 0
+11:42:00 開始 race: boatev today --race 06 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250604 終了 0
+11:44:00 開始 race: boatev today --race 03 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250303 終了 0
+11:46:00 開始 race: boatev today --race 23 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252308 終了 0
+11:49:00 開始 race: boatev today --race 13 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:49:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251304 終了 0
+11:52:00 開始 race: boatev today --race 09 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250904 終了 0
+11:56:00 開始 race: boatev today --race 17 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251705 終了 0
+11:58:00 開始 race: boatev today --race 18 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+11:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251808 終了 0
+12:01:00 開始 race: boatev today --race 11 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251105 終了 0
+12:03:00 開始 race: boatev today --race 10 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251008 終了 0
+12:07:00 開始 race: boatev today --race 22 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252204 終了 0
+12:10:00 開始 race: boatev today --race 03 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250304 終了 0
+12:12:00 開始 race: boatev today --race 06 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250605 終了 0
+12:15:00 開始 race: boatev today --race 13 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251305 終了 0
+12:17:00 開始 race: boatev today --race 08 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250805 終了 0
+12:19:00 開始 race: boatev today --race 23 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252309 終了 0
+12:20:00 開始 race: boatev today --race 09 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250905 終了 0
+12:28:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251706 終了 0
+12:30:00 開始 race: boatev today --race 18 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251809 終了 0
+12:32:00 開始 race: boatev today --race 11 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251106 終了 0
+12:34:00 開始 race: boatev today --race 22 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252205 終了 0
+12:36:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:36:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612250305 終了 3
+12:37:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:37:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612250305 終了 4
+12:37:04 締切変更: 202612250305 江戸川 5R 12:43 → 12:49（番組表 12:43、03_05_123704.html）
+12:37:04 締切変更: 202612250306 江戸川 6R 13:09 → 13:15（番組表 13:09、03_05_123704.html）
+12:37:04 締切変更: 202612250307 江戸川 7R 13:35 → 13:41（番組表 13:35、03_05_123704.html）
+12:37:04 締切変更: 202612250308 江戸川 8R 14:02 → 14:08（番組表 14:02、03_05_123704.html）
+12:37:04 締切変更: 202612250309 江戸川 9R 14:30 → 14:36（番組表 14:30、03_05_123704.html）
+12:37:04 締切変更: 202612250310 江戸川 10R 14:59 → 15:05（番組表 14:59、03_05_123704.html）
+12:37:04 締切変更: 202612250311 江戸川 11R 15:29 → 15:35（番組表 15:29、03_05_123704.html）
+12:37:04 締切変更: 202612250312 江戸川 12R 16:00 → 16:06（番組表 16:00、03_05_123704.html）
+12:39:00 開始 race: boatev today --race 10 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251009 終了 0
+12:41:00 開始 race: boatev today --race 06 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250606 終了 0
+12:42:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250305 終了 0
+12:46:00 開始 race: boatev today --race 13 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251306 終了 0
+12:48:00 開始 race: boatev today --race 09 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250906 終了 0
+12:51:00 開始 race: boatev today --race 08 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250806 終了 0
+12:53:00 開始 race: boatev today --race 23 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252310 終了 0
+12:56:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251707 終了 0
+12:58:00 開始 race: boatev today --race 11 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+12:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251107 終了 0
+13:01:00 開始 race: boatev today --race 18 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251810 終了 0
+13:07:00 開始 race: boatev today --race 22 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252206 終了 0
+13:08:00 開始 race: boatev today --race 03 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:08:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250306 終了 0
+13:08:18 締切変更: 202612250306 江戸川 6R 13:15 → 13:14（番組表 13:09、03_06_130804.html）
+13:08:18 締切変更: 202612250307 江戸川 7R 13:41 → 13:40（番組表 13:35、03_06_130804.html）
+13:08:18 締切変更: 202612250308 江戸川 8R 14:08 → 14:07（番組表 14:02、03_06_130804.html）
+13:08:18 締切変更: 202612250309 江戸川 9R 14:36 → 14:35（番組表 14:30、03_06_130804.html）
+13:08:18 締切変更: 202612250310 江戸川 10R 15:05 → 15:04（番組表 14:59、03_06_130804.html）
+13:08:18 締切変更: 202612250311 江戸川 11R 15:35 → 15:34（番組表 15:29、03_06_130804.html）
+13:08:18 締切変更: 202612250312 江戸川 12R 16:06 → 16:05（番組表 16:00、03_06_130804.html）
+13:09:00 開始 race: boatev today --race 10 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251010 終了 0
+13:12:00 開始 race: boatev today --race 06 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250607 終了 0
+13:16:00 開始 race: boatev today --race 09 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250907 終了 0
+13:19:00 開始 race: boatev today --race 08 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250807 終了 0
+13:21:00 開始 race: boatev today --race 13 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251307 終了 0
+13:24:00 開始 race: boatev today --race 17 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251708 終了 0
+13:26:00 開始 race: boatev today --race 23 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252311 終了 0
+13:33:00 開始 race: boatev today --race 03 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:33:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250307 終了 0
+13:33:18 締切変更: 202612250307 江戸川 7R 13:40 → 13:39（番組表 13:35、03_07_133304.html）
+13:33:18 締切変更: 202612250308 江戸川 8R 14:07 → 14:06（番組表 14:02、03_07_133304.html）
+13:33:18 締切変更: 202612250309 江戸川 9R 14:35 → 14:34（番組表 14:30、03_07_133304.html）
+13:33:18 締切変更: 202612250310 江戸川 10R 15:04 → 15:03（番組表 14:59、03_07_133304.html）
+13:33:18 締切変更: 202612250311 江戸川 11R 15:34 → 15:33（番組表 15:29、03_07_133304.html）
+13:33:18 締切変更: 202612250312 江戸川 12R 16:05 → 16:04（番組表 16:00、03_07_133304.html）
+13:33:18 開始 race: boatev today --race 11 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:33:36 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251108 終了 0
+13:37:00 開始 race: boatev today --race 22 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252207 終了 0
+13:38:00 開始 race: boatev today --race 18 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251811 終了 0
+13:41:00 開始 race: boatev today --race 06 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250608 終了 0
+13:45:00 開始 race: boatev today --race 10 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251011 終了 0
+13:48:00 開始 race: boatev today --race 09 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250908 終了 0
+13:50:00 開始 race: boatev today --race 08 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250808 終了 0
+13:53:00 開始 race: boatev today --race 13 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251308 終了 0
+13:56:00 開始 race: boatev today --race 17 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251709 終了 0
+13:59:00 開始 race: boatev today --race 03 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+13:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250308 終了 0
+13:59:18 締切変更: 202612250308 江戸川 8R 14:06 → 14:04（番組表 14:02、03_08_135904.html）
+13:59:18 締切変更: 202612250309 江戸川 9R 14:34 → 14:32（番組表 14:30、03_08_135904.html）
+13:59:18 締切変更: 202612250310 江戸川 10R 15:03 → 15:01（番組表 14:59、03_08_135904.html）
+13:59:18 締切変更: 202612250311 江戸川 11R 15:33 → 15:31（番組表 15:29、03_08_135904.html）
+13:59:18 締切変更: 202612250312 江戸川 12R 16:04 → 16:02（番組表 16:00、03_08_135904.html）
+14:00:00 開始 race: boatev today --race 11 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251109 終了 0
+14:03:00 開始 race: boatev today --race 23 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252312 終了 0
+14:07:00 開始 race: boatev today --race 22 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252208 終了 0
+14:12:00 開始 race: boatev today --race 18 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251812 終了 0
+14:15:00 開始 race: boatev today --race 06 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250609 終了 0
+14:17:00 開始 race: boatev today --race 09 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250909 終了 0
+14:20:00 開始 race: boatev today --race 10 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251012 終了 0
+14:21:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251710 終了 0
+14:25:00 開始 race: boatev today --race 03 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250309 終了 0
+14:25:18 締切変更: 202612250309 江戸川 9R 14:32 → 14:30（番組表 14:30、03_09_142504.html）
+14:25:18 締切変更: 202612250310 江戸川 10R 15:01 → 14:59（番組表 14:59、03_09_142504.html）
+14:25:18 締切変更: 202612250311 江戸川 11R 15:31 → 15:29（番組表 15:29、03_09_142504.html）
+14:25:18 締切変更: 202612250312 江戸川 12R 16:02 → 16:00（番組表 16:00、03_09_142504.html）
+14:25:18 開始 race: boatev today --race 08 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:25:36 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250809 終了 0
+14:35:00 開始 race: boatev today --race 13 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251309 終了 0
+14:40:00 開始 race: boatev today --race 22 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252209 終了 0
+14:42:00 開始 race: boatev today --race 11 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251110 終了 0
+14:45:00 開始 race: boatev today --race 06 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250610 終了 0
+14:47:00 開始 race: boatev today --race 17 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251711 終了 0
+14:49:00 開始 race: boatev today --race 09 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:49:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250910 終了 0
+14:52:00 開始 race: boatev today --race 03 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250310 終了 0
+14:58:00 開始 race: boatev today --race 13 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+14:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251310 終了 0
+15:00:00 開始 race: boatev today --race 08 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250810 終了 0
+15:05:00 開始 race: boatev today --race 22 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252210 終了 0
+15:10:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252401 終了 0
+15:12:00 開始 race: boatev today --race 07 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250701 終了 0
+15:14:00 開始 race: boatev today --race 15 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:14:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251501 終了 0
+15:16:00 開始 race: boatev today --race 19 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251901 終了 0
+15:17:00 開始 race: boatev today --race 11 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251111 終了 0
+15:19:00 開始 race: boatev today --race 06 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250611 終了 0
+15:22:00 開始 race: boatev today --race 03 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250311 終了 0
+15:23:00 開始 race: boatev today --race 17 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251712 終了 0
+15:25:00 開始 race: boatev today --race 09 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250911 終了 0
+15:27:00 開始 race: boatev today --race 08 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:27:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250811 終了 0
+15:34:00 開始 race: boatev today --race 13 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251311 終了 0
+15:36:00 開始 race: boatev today --race 07 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250702 終了 0
+15:39:00 開始 race: boatev today --race 19 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251902 終了 0
+15:41:00 開始 race: boatev today --race 15 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251502 終了 0
+15:44:00 開始 race: boatev today --race 11 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251112 終了 0
+15:46:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252402 終了 0
+15:48:00 開始 race: boatev today --race 22 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252211 終了 0
+15:51:00 開始 race: boatev today --race 06 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250612 終了 0
+15:53:00 開始 race: boatev today --race 03 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250312 終了 0
+15:56:00 開始 race: boatev today --race 08 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250812 終了 0
+15:59:00 開始 race: boatev today --race 13 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+15:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251312 終了 0
+16:01:00 開始 race: boatev today --race 07 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250703 終了 0
+16:03:00 開始 race: boatev today --race 09 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250912 終了 0
+16:06:00 開始 race: boatev today --race 19 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251903 終了 0
+16:13:00 開始 race: boatev today --race 15 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251503 終了 0
+16:19:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252403 終了 0
+16:24:00 開始 race: boatev today --race 22 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252212 終了 0
+16:28:00 開始 race: boatev today --race 07 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250704 終了 0
+16:34:00 開始 race: boatev today --race 19 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251904 終了 0
+16:41:00 開始 race: boatev today --race 15 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:41:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251504 終了 0
+16:48:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252404 終了 0
+16:54:00 開始 race: boatev today --race 07 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+16:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250705 終了 0
+17:01:00 開始 race: boatev today --race 19 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251905 終了 0
+17:08:00 開始 race: boatev today --race 15 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:08:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251505 終了 0
+17:15:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612252405 終了 0
+17:22:00 開始 race: boatev today --race 07 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250706 終了 0
+17:30:00 開始 race: boatev today --race 19 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251906 終了 0
+17:37:00 開始 race: boatev today --race 15 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251506 終了 0
+17:44:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:44:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+17:45:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:45:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612252406 終了 4
+17:45:04 締切変更: 202612252406 大村 6R 17:51 → 18:01（番組表 17:51、24_06_174504.html）
+17:45:04 締切変更: 202612252407 大村 7R 18:18 → 18:28（番組表 18:18、24_06_174504.html）
+17:45:04 締切変更: 202612252408 大村 8R 18:46 → 18:56（番組表 18:46、24_06_174504.html）
+17:45:04 締切変更: 202612252409 大村 9R 19:16 → 19:26（番組表 19:16、24_06_174504.html）
+17:45:04 締切変更: 202612252410 大村 10R 19:48 → 19:58（番組表 19:48、24_06_174504.html）
+17:45:04 締切変更: 202612252411 大村 11R 20:16 → 20:26（番組表 20:16、24_06_174504.html）
+17:45:04 締切変更: 202612252412 大村 12R 20:45 → 20:55（番組表 20:45、24_06_174504.html）
+17:50:00 開始 race: boatev today --race 07 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250707 終了 0
+17:54:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:54:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+17:55:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:55:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+17:56:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:56:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+17:57:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:57:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+17:57:04 開始 race: boatev today --race 19 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:57:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251907 終了 0
+17:58:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+17:58:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252406 終了 3
+[異常] 17:58:04 202612252406: 締切 3 分前まで展示前のまま（7 回試行）
+18:04:00 開始 race: boatev today --race 15 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251507 終了 0
+18:18:00 開始 race: boatev today --race 07 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250708 終了 0
+18:21:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:21:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612252407 終了 4
+18:21:04 締切変更: 202612252407 大村 7R 18:28 → 18:38（番組表 18:18、24_07_182104.html）
+18:21:04 締切変更: 202612252408 大村 8R 18:56 → 19:06（番組表 18:46、24_07_182104.html）
+18:21:04 締切変更: 202612252409 大村 9R 19:26 → 19:36（番組表 19:16、24_07_182104.html）
+18:21:04 締切変更: 202612252410 大村 10R 19:58 → 20:08（番組表 19:48、24_07_182104.html）
+18:21:04 締切変更: 202612252411 大村 11R 20:26 → 20:36（番組表 20:16、24_07_182104.html）
+18:21:04 締切変更: 202612252412 大村 12R 20:55 → 21:05（番組表 20:45、24_07_182104.html）
+18:25:00 開始 race: boatev today --race 19 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251908 終了 0
+18:31:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:31:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252407 終了 3
+18:32:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:32:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252407 終了 3
+18:32:04 開始 race: boatev today --race 15 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:32:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251508 終了 0
+18:33:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:33:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252407 終了 3
+18:34:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:34:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252407 終了 3
+18:35:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:35:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252407 終了 3
+[異常] 18:35:04 202612252407: 締切 3 分前まで展示前のまま（6 回試行）
+18:47:00 開始 race: boatev today --race 07 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250709 終了 0
+18:55:00 開始 race: boatev today --race 19 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251909 終了 0
+18:59:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+18:59:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252408 終了 3
+18:59:04 締切変更: 202612252412 大村 12R 21:05 → 20:45（番組表 20:45、24_08_185904.html）
+[異常] 18:59:04 締切一覧で締切済み（24_08_185904.html）: 4 レースは試行しない（202612252408 18:26（番組表 18:46）, 202612252409 18:32（番組表 19:16）, 202612252410 18:43（番組表 19:48）, 202612252411 18:53（番組表 20:16））
+19:02:00 開始 race: boatev today --race 15 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251509 終了 0
+19:17:00 開始 race: boatev today --race 07 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250710 終了 0
+19:25:00 開始 race: boatev today --race 19 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:25:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612251910 終了 4
+19:25:04 締切変更: 202612251910 下関 10R 19:32 → 19:36（番組表 19:32、19_10_192504.html）
+19:25:04 締切変更: 202612251911 下関 11R 20:04 → 20:07（番組表 20:04、19_10_192504.html）
+19:25:04 締切変更: 202612251912 下関 12R 20:35 → 20:38（番組表 20:35、19_10_192504.html）
+19:29:00 開始 race: boatev today --race 19 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:29:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251910 終了 0
+19:33:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:33:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612251510 終了 4
+19:33:04 締切変更: 202612251510 丸亀 10R 19:40 → 19:47（番組表 19:40、15_10_193304.html）
+19:33:04 締切変更: 202612251511 丸亀 11R 20:10 → 20:16（番組表 20:10、15_10_193304.html）
+19:33:04 締切変更: 202612251512 丸亀 12R 20:40 → 20:45（番組表 20:40、15_10_193304.html）
+19:40:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:40:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251510 終了 3
+19:41:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:41:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251510 終了 3
+19:42:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:42:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251510 終了 3
+19:43:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:43:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251510 終了 3
+19:44:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:44:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251510 終了 3
+[異常] 19:44:04 202612251510: 締切 3 分前まで展示前のまま（6 回試行）
+19:50:00 開始 race: boatev today --race 07 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+19:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250711 終了 0
+20:00:00 開始 race: boatev today --race 19 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251911 終了 0
+20:00:18 締切変更: 202612251912 下関 12R 20:38 → 20:45（番組表 20:35、19_11_200004.html）
+20:09:00 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:09:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251511 終了 3
+20:09:04 締切変更: 202612251512 丸亀 12R 20:45 → 20:40（番組表 20:40、15_11_200904.html）
+[異常] 20:09:04 締切一覧で締切済み（15_11_200904.html）: 1 レースは試行しない（202612251511 20:07（番組表 20:10））
+20:23:00 開始 race: boatev today --race 07 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612250712 終了 0
+20:33:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:33:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612251512 終了 3
+[異常] 20:33:04 締切一覧で締切済み（15_12_203304.html）: 1 レースは試行しない（202612251512 20:17（番組表 20:40））
+20:38:00 開始 race: boatev today --race 19 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612251912 終了 0
+20:38:18 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:38:22 終了 race: 終了コード 3（4 秒）
+    偽の子 202612252412 終了 3
+[異常] 20:38:22 締切一覧で締切済み（24_12_203822.html）: 1 レースは試行しない（202612252412 19:11（番組表 20:45））
+20:38:22 開始 status: boatev today --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:38:24 終了 status: 終了コード 0（2 秒）
+20:38:24 開始 weekly: boatev weekly --update --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:38:26 終了 weekly: 終了コード 0（2 秒）
+20:38:26 開始 weekly_status: boatev weekly --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261225-new\config.yaml
+20:38:28 終了 weekly_status: 終了コード 0（2 秒）
+20:38:28 まとめ: 2026-12-25 レース 180 件（記録 170 / 展示前のまま 3 / 締切済み（一覧） 7）、異常 7 行
+20261225: 終了 1、レース 180、結末 {'recorded': 170, 'not_exhibited': 3, 'closed': 7}、--race の子 197 本、[異常] 7 行
+   最後の行: 20:38:28 まとめ: 2026-12-25 レース 180 件（記録 170 / 展示前のまま 3 / 締切済み（一覧） 7）、異常 7 行
+   09:36:04 締切変更: 202612251003 三国 3R 09:43 → 09:45（番組表 09:43、10_03_093604.html）
+   09:36:04 締切変更: 202612251004 三国 4R 10:09 → 10:11（番組表 10:09、10_03_093604.html）
+   12:37:04 締切変更: 202612250305 江戸川 5R 12:43 → 12:49（番組表 12:43、03_05_123704.html）
+   12:37:04 締切変更: 202612250306 江戸川 6R 13:09 → 13:15（番組表 13:09、03_05_123704.html）
+   12:37:04 締切変更: 202612250307 江戸川 7R 13:35 → 13:41（番組表 13:35、03_05_123704.html）
+   12:37:04 締切変更: 202612250308 江戸川 8R 14:02 → 14:08（番組表 14:02、03_05_123704.html）
+   12:37:04 締切変更: 202612250309 江戸川 9R 14:30 → 14:36（番組表 14:30、03_05_123704.html）
+   12:37:04 締切変更: 202612250310 江戸川 10R 14:59 → 15:05（番組表 14:59、03_05_123704.html）
+   12:37:04 締切変更: 202612250311 江戸川 11R 15:29 → 15:35（番組表 15:29、03_05_123704.html）
+   12:37:04 締切変更: 202612250312 江戸川 12R 16:00 → 16:06（番組表 16:00、03_05_123704.html）
+   13:08:18 締切変更: 202612250306 江戸川 6R 13:15 → 13:14（番組表 13:09、03_06_130804.html）
+   13:08:18 締切変更: 202612250307 江戸川 7R 13:41 → 13:40（番組表 13:35、03_06_130804.html）
+   13:08:18 締切変更: 202612250308 江戸川 8R 14:08 → 14:07（番組表 14:02、03_06_130804.html）
+   13:08:18 締切変更: 202612250309 江戸川 9R 14:36 → 14:35（番組表 14:30、03_06_130804.html）
+   13:08:18 締切変更: 202612250310 江戸川 10R 15:05 → 15:04（番組表 14:59、03_06_130804.html）
+   13:08:18 締切変更: 202612250311 江戸川 11R 15:35 → 15:34（番組表 15:29、03_06_130804.html）
+   13:08:18 締切変更: 202612250312 江戸川 12R 16:06 → 16:05（番組表 16:00、03_06_130804.html）
+   13:33:18 締切変更: 202612250307 江戸川 7R 13:40 → 13:39（番組表 13:35、03_07_133304.html）
+   13:33:18 締切変更: 202612250308 江戸川 8R 14:07 → 14:06（番組表 14:02、03_07_133304.html）
+   13:33:18 締切変更: 202612250309 江戸川 9R 14:35 → 14:34（番組表 14:30、03_07_133304.html）
+   13:33:18 締切変更: 202612250310 江戸川 10R 15:04 → 15:03（番組表 14:59、03_07_133304.html）
+   13:33:18 締切変更: 202612250311 江戸川 11R 15:34 → 15:33（番組表 15:29、03_07_133304.html）
+   13:33:18 締切変更: 202612250312 江戸川 12R 16:05 → 16:04（番組表 16:00、03_07_133304.html）
+   13:59:18 締切変更: 202612250308 江戸川 8R 14:06 → 14:04（番組表 14:02、03_08_135904.html）
+   13:59:18 締切変更: 202612250309 江戸川 9R 14:34 → 14:32（番組表 14:30、03_08_135904.html）
+   13:59:18 締切変更: 202612250310 江戸川 10R 15:03 → 15:01（番組表 14:59、03_08_135904.html）
+   13:59:18 締切変更: 202612250311 江戸川 11R 15:33 → 15:31（番組表 15:29、03_08_135904.html）
+   13:59:18 締切変更: 202612250312 江戸川 12R 16:04 → 16:02（番組表 16:00、03_08_135904.html）
+   14:25:18 締切変更: 202612250309 江戸川 9R 14:32 → 14:30（番組表 14:30、03_09_142504.html）
+   14:25:18 締切変更: 202612250310 江戸川 10R 15:01 → 14:59（番組表 14:59、03_09_142504.html）
+   14:25:18 締切変更: 202612250311 江戸川 11R 15:31 → 15:29（番組表 15:29、03_09_142504.html）
+   14:25:18 締切変更: 202612250312 江戸川 12R 16:02 → 16:00（番組表 16:00、03_09_142504.html）
+   17:45:04 締切変更: 202612252406 大村 6R 17:51 → 18:01（番組表 17:51、24_06_174504.html）
+   17:45:04 締切変更: 202612252407 大村 7R 18:18 → 18:28（番組表 18:18、24_06_174504.html）
+   17:45:04 締切変更: 202612252408 大村 8R 18:46 → 18:56（番組表 18:46、24_06_174504.html）
+   17:45:04 締切変更: 202612252409 大村 9R 19:16 → 19:26（番組表 19:16、24_06_174504.html）
+   17:45:04 締切変更: 202612252410 大村 10R 19:48 → 19:58（番組表 19:48、24_06_174504.html）
+   17:45:04 締切変更: 202612252411 大村 11R 20:16 → 20:26（番組表 20:16、24_06_174504.html）
+   17:45:04 締切変更: 202612252412 大村 12R 20:45 → 20:55（番組表 20:45、24_06_174504.html）
+   18:21:04 締切変更: 202612252407 大村 7R 18:28 → 18:38（番組表 18:18、24_07_182104.html）
+   18:21:04 締切変更: 202612252408 大村 8R 18:56 → 19:06（番組表 18:46、24_07_182104.html）
+   18:21:04 締切変更: 202612252409 大村 9R 19:26 → 19:36（番組表 19:16、24_07_182104.html）
+   18:21:04 締切変更: 202612252410 大村 10R 19:58 → 20:08（番組表 19:48、24_07_182104.html）
+   18:21:04 締切変更: 202612252411 大村 11R 20:26 → 20:36（番組表 20:16、24_07_182104.html）
+   18:21:04 締切変更: 202612252412 大村 12R 20:55 → 21:05（番組表 20:45、24_07_182104.html）
+   18:59:04 締切変更: 202612252412 大村 12R 21:05 → 20:45（番組表 20:45、24_08_185904.html）
+   [異常] 18:59:04 締切一覧で締切済み（24_08_185904.html）: 4 レースは試行しない（202612252408 18:26（番組表 18:46）, 202612252409 18:32（番組表 19:16）, 202612252410 18:43（番組表 19:48）, 202612252411 18:53（番組表 20:16））
+   19:25:04 締切変更: 202612251910 下関 10R 19:32 → 19:36（番組表 19:32、19_10_192504.html）
+   19:25:04 締切変更: 202612251911 下関 11R 20:04 → 20:07（番組表 20:04、19_10_192504.html）
+   19:25:04 締切変更: 202612251912 下関 12R 20:35 → 20:38（番組表 20:35、19_10_192504.html）
+   19:33:04 締切変更: 202612251510 丸亀 10R 19:40 → 19:47（番組表 19:40、15_10_193304.html）
+   19:33:04 締切変更: 202612251511 丸亀 11R 20:10 → 20:16（番組表 20:10、15_10_193304.html）
+   19:33:04 締切変更: 202612251512 丸亀 12R 20:40 → 20:45（番組表 20:40、15_10_193304.html）
+   20:00:18 締切変更: 202612251912 下関 12R 20:38 → 20:45（番組表 20:35、19_11_200004.html）
+   20:09:04 締切変更: 202612251512 丸亀 12R 20:45 → 20:40（番組表 20:40、15_11_200904.html）
+   [異常] 20:09:04 締切一覧で締切済み（15_11_200904.html）: 1 レースは試行しない（202612251511 20:07（番組表 20:10））
+   [異常] 20:33:04 締切一覧で締切済み（15_12_203304.html）: 1 レースは試行しない（202612251512 20:17（番組表 20:40））
+   [異常] 20:38:22 締切一覧で締切済み（24_12_203822.html）: 1 レースは試行しない（202612252412 19:11（番組表 20:45））
+   20:38:28 まとめ: 2026-12-25 レース 180 件（記録 170 / 展示前のまま 3 / 締切済み（一覧） 7）、異常 7 行
+07:30:00 autorun 開始: 2026-12-26
+07:30:00 当日の prepared.json があるので朝の段取りは飛ばす
+07:30:00 レース: 156 件中 156 件を実行する
+08:28:00 開始 race: boatev today --race 18 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261801 終了 0
+08:40:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:40:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261001 終了 3
+08:41:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:41:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261001 終了 3
+08:42:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:42:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261001 終了 3
+08:43:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:43:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261001 終了 3
+08:44:00 開始 race: boatev today --race 10 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:44:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261001 終了 3
+[異常] 08:44:04 202612261001: 締切 3 分前まで展示前のまま（5 回試行）
+08:54:00 開始 race: boatev today --race 18 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+08:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261802 終了 0
+09:06:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+09:06:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261002 終了 3
+09:07:00 開始 race: boatev today --race 10 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+09:07:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261002 終了 3
+[異常] 09:07:04 10 三国 の当日の表示が「順延」（10_02_090704.html）: 11 レースは試行しない（202612261002, 202612261003, 202612261004, 202612261005, 202612261006, 202612261007, 202612261008, 202612261009, 202612261010, 202612261011, 202612261012）
+09:20:00 開始 race: boatev today --race 18 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+09:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261803 終了 0
+09:46:00 開始 race: boatev today --race 18 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+09:46:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261804 終了 0
+10:07:00 開始 race: boatev today --race 17 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261701 終了 0
+10:10:00 開始 race: boatev today --race 08 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260801 終了 0
+10:14:00 開始 race: boatev today --race 18 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:14:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261805 終了 0
+10:23:00 開始 race: boatev today --race 05 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260501 終了 0
+10:31:00 開始 race: boatev today --race 17 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261702 終了 0
+10:35:00 開始 race: boatev today --race 13 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261301 終了 0
+10:37:00 開始 race: boatev today --race 08 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:37:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260802 終了 0
+10:40:00 開始 race: boatev today --race 22 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262201 終了 0
+10:43:00 開始 race: boatev today --race 18 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:43:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261806 終了 0
+10:45:00 開始 race: boatev today --race 04 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260401 終了 0
+10:50:00 開始 race: boatev today --race 05 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:50:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260502 終了 0
+10:52:00 開始 race: boatev today --race 03 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260301 終了 0
+10:59:00 開始 race: boatev today --race 17 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+10:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261703 終了 0
+11:03:00 開始 race: boatev today --race 13 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261302 終了 0
+11:05:00 開始 race: boatev today --race 08 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260803 終了 0
+11:09:00 開始 race: boatev today --race 22 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262202 終了 0
+11:12:00 開始 race: boatev today --race 04 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260402 終了 0
+11:15:00 開始 race: boatev today --race 18 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261807 終了 0
+11:17:00 開始 race: boatev today --race 05 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260503 終了 0
+11:18:00 開始 race: boatev today --race 03 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260302 終了 0
+11:25:00 開始 race: boatev today --race 17 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:25:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261704 終了 0
+11:32:00 開始 race: boatev today --race 13 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261303 終了 0
+11:34:00 開始 race: boatev today --race 08 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260804 終了 0
+11:39:00 開始 race: boatev today --race 04 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260403 終了 0
+11:42:00 開始 race: boatev today --race 22 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262203 終了 0
+11:44:00 開始 race: boatev today --race 03 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260303 終了 0
+11:44:18 締切変更: 202612260303 江戸川 3R 11:51 → 11:52（番組表 11:51、03_03_114404.html）
+11:44:18 締切変更: 202612260304 江戸川 4R 12:17 → 12:18（番組表 12:17、03_03_114404.html）
+11:44:18 締切変更: 202612260305 江戸川 5R 12:43 → 12:44（番組表 12:43、03_03_114404.html）
+11:44:18 締切変更: 202612260306 江戸川 6R 13:09 → 13:10（番組表 13:09、03_03_114404.html）
+11:44:18 締切変更: 202612260307 江戸川 7R 13:35 → 13:36（番組表 13:35、03_03_114404.html）
+11:44:18 締切変更: 202612260308 江戸川 8R 14:02 → 14:03（番組表 14:02、03_03_114404.html）
+11:44:18 締切変更: 202612260309 江戸川 9R 14:30 → 14:31（番組表 14:30、03_03_114404.html）
+11:44:18 締切変更: 202612260310 江戸川 10R 14:59 → 15:00（番組表 14:59、03_03_114404.html）
+11:44:18 締切変更: 202612260311 江戸川 11R 15:29 → 15:30（番組表 15:29、03_03_114404.html）
+11:44:18 締切変更: 202612260312 江戸川 12R 16:00 → 16:01（番組表 16:00、03_03_114404.html）
+11:45:00 開始 race: boatev today --race 05 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:45:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260504 終了 0
+11:48:00 開始 race: boatev today --race 18 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261808 終了 0
+11:54:00 開始 race: boatev today --race 17 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261705 終了 0
+11:55:00 開始 race: boatev today --race 12 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+11:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261201 終了 0
+12:02:00 開始 race: boatev today --race 13 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261304 終了 0
+12:05:00 開始 race: boatev today --race 08 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260805 終了 0
+12:06:00 開始 race: boatev today --race 04 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260404 終了 0
+12:11:00 開始 race: boatev today --race 03 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:11:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260304 終了 0
+12:11:18 締切変更: 202612260304 江戸川 4R 12:18 → 12:17（番組表 12:17、03_04_121104.html）
+12:11:18 締切変更: 202612260305 江戸川 5R 12:44 → 12:43（番組表 12:43、03_04_121104.html）
+12:11:18 締切変更: 202612260306 江戸川 6R 13:10 → 13:09（番組表 13:09、03_04_121104.html）
+12:11:18 締切変更: 202612260307 江戸川 7R 13:36 → 13:35（番組表 13:35、03_04_121104.html）
+12:11:18 締切変更: 202612260308 江戸川 8R 14:03 → 14:02（番組表 14:02、03_04_121104.html）
+12:11:18 締切変更: 202612260309 江戸川 9R 14:31 → 14:30（番組表 14:30、03_04_121104.html）
+12:11:18 締切変更: 202612260310 江戸川 10R 15:00 → 14:59（番組表 14:59、03_04_121104.html）
+12:11:18 締切変更: 202612260311 江戸川 11R 15:30 → 15:29（番組表 15:29、03_04_121104.html）
+12:11:18 締切変更: 202612260312 江戸川 12R 16:01 → 16:00（番組表 16:00、03_04_121104.html）
+12:13:00 開始 race: boatev today --race 22 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262204 終了 0
+12:16:00 開始 race: boatev today --race 05 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260505 終了 0
+12:19:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:19:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261706 終了 3
+12:20:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:20:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612261706 終了 4
+12:20:04 締切変更: 202612261706 宮島 6R 12:26 → 12:36（番組表 12:26、17_06_122004.html）
+12:20:04 締切変更: 202612261707 宮島 7R 12:55 → 13:05（番組表 12:55、17_06_122004.html）
+12:20:04 締切変更: 202612261708 宮島 8R 13:24 → 13:34（番組表 13:24、17_06_122004.html）
+12:20:04 締切変更: 202612261709 宮島 9R 13:58 → 14:08（番組表 13:58、17_06_122004.html）
+12:20:04 締切変更: 202612261710 宮島 10R 14:22 → 14:32（番組表 14:22、17_06_122004.html）
+12:20:04 締切変更: 202612261711 宮島 11R 14:49 → 14:59（番組表 14:49、17_06_122004.html）
+12:20:04 締切変更: 202612261712 宮島 12R 15:25 → 15:35（番組表 15:25、17_06_122004.html）
+12:20:04 開始 race: boatev today --race 18 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:20:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261809 終了 0
+12:23:00 開始 race: boatev today --race 12 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261202 終了 0
+12:29:00 開始 race: boatev today --race 17 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:29:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261706 終了 0
+12:30:00 開始 race: boatev today --race 13 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261305 終了 0
+12:33:00 開始 race: boatev today --race 04 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:33:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260405 終了 0
+12:34:00 開始 race: boatev today --race 08 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260806 終了 0
+12:36:00 開始 race: boatev today --race 03 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260305 終了 0
+12:39:00 開始 race: boatev today --race 22 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:39:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262205 終了 0
+12:42:00 開始 race: boatev today --race 05 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:42:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260506 終了 0
+12:51:00 開始 race: boatev today --race 12 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261203 終了 0
+12:55:00 開始 race: boatev today --race 13 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261306 終了 0
+12:57:00 開始 race: boatev today --race 18 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261810 終了 0
+12:58:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+12:58:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612261707 終了 4
+12:58:04 締切変更: 202612261707 宮島 7R 13:05 → 13:17（番組表 12:55、17_07_125804.html）
+12:58:04 締切変更: 202612261708 宮島 8R 13:34 → 13:46（番組表 13:24、17_07_125804.html）
+12:58:04 締切変更: 202612261709 宮島 9R 14:08 → 14:20（番組表 13:58、17_07_125804.html）
+12:58:04 締切変更: 202612261710 宮島 10R 14:32 → 14:44（番組表 14:22、17_07_125804.html）
+12:58:04 締切変更: 202612261711 宮島 11R 14:59 → 15:11（番組表 14:49、17_07_125804.html）
+12:58:04 締切変更: 202612261712 宮島 12R 15:35 → 15:47（番組表 15:25、17_07_125804.html）
+13:00:00 開始 race: boatev today --race 04 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260406 終了 0
+13:02:00 開始 race: boatev today --race 03 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260306 終了 0
+13:04:00 開始 race: boatev today --race 08 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260807 終了 0
+13:09:00 開始 race: boatev today --race 05 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:09:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260507 終了 0
+13:10:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:10:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261707 終了 3
+13:11:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:11:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261707 終了 3
+13:12:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:12:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261707 終了 3
+13:13:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:13:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261707 終了 3
+13:14:00 開始 race: boatev today --race 17 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:14:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261707 終了 3
+[異常] 13:14:04 202612261707: 締切 3 分前まで展示前のまま（6 回試行）
+13:15:00 開始 race: boatev today --race 22 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:15:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262206 終了 0
+13:19:00 開始 race: boatev today --race 12 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261204 終了 0
+13:26:00 開始 race: boatev today --race 13 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261307 終了 0
+13:28:00 開始 race: boatev today --race 03 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260307 終了 0
+13:30:00 開始 race: boatev today --race 04 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:30:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260407 終了 0
+13:32:00 開始 race: boatev today --race 18 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261811 終了 0
+13:35:00 開始 race: boatev today --race 08 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:35:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260808 終了 0
+13:39:00 開始 race: boatev today --race 17 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:39:04 終了 race: 終了コード 1（4 秒）
+    偽の子 202612261708 終了 1
+13:39:04 締切変更: 202612261709 宮島 9R 14:20 → 14:08（番組表 13:58、17_08_133904.html）
+13:39:04 締切変更: 202612261710 宮島 10R 14:44 → 14:32（番組表 14:22、17_08_133904.html）
+13:39:04 締切変更: 202612261711 宮島 11R 15:11 → 14:59（番組表 14:49、17_08_133904.html）
+13:39:04 締切変更: 202612261712 宮島 12R 15:47 → 15:35（番組表 15:25、17_08_133904.html）
+[異常] 13:39:04 締切一覧で締切済み（17_08_133904.html）: 1 レースは試行しない（202612261708 13:34（番組表 13:24））
+13:39:04 開始 race: boatev today --race 05 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:39:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260508 終了 0
+13:44:00 開始 race: boatev today --race 22 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262207 終了 0
+13:48:00 開始 race: boatev today --race 12 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261205 終了 0
+13:53:00 開始 race: boatev today --race 13 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:53:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261308 終了 0
+13:55:00 開始 race: boatev today --race 03 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:55:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260308 終了 0
+13:58:00 開始 race: boatev today --race 04 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+13:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260408 終了 0
+14:01:00 開始 race: boatev today --race 17 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:01:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261709 終了 0
+14:01:18 締切変更: 202612261709 宮島 9R 14:08 → 14:07（番組表 13:58、17_09_140104.html）
+14:01:18 締切変更: 202612261710 宮島 10R 14:32 → 14:31（番組表 14:22、17_09_140104.html）
+14:01:18 締切変更: 202612261711 宮島 11R 14:59 → 14:58（番組表 14:49、17_09_140104.html）
+14:01:18 締切変更: 202612261712 宮島 12R 15:35 → 15:34（番組表 15:25、17_09_140104.html）
+14:01:18 開始 race: boatev today --race 08 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:01:22 終了 race: 終了コード 4（4 秒）
+    偽の子 202612260809 終了 4
+14:01:22 締切変更: 202612260809 常滑 9R 14:08 → 14:11（番組表 14:08、08_09_140122.html）
+14:01:22 締切変更: 202612260810 常滑 10R 14:36 → 14:39（番組表 14:36、08_09_140122.html）
+14:01:22 締切変更: 202612260811 常滑 11R 15:07 → 15:10（番組表 15:07、08_09_140122.html）
+14:01:22 締切変更: 202612260812 常滑 12R 15:51 → 15:54（番組表 15:51、08_09_140122.html）
+14:04:00 開始 race: boatev today --race 08 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:04:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260809 終了 0
+14:06:00 開始 race: boatev today --race 18 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261812 終了 0
+14:10:00 開始 race: boatev today --race 05 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:10:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260509 終了 0
+14:13:00 開始 race: boatev today --race 22 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:13:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262208 終了 0
+14:17:00 開始 race: boatev today --race 12 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:17:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261206 終了 0
+14:23:00 開始 race: boatev today --race 03 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260309 終了 0
+14:24:00 開始 race: boatev today --race 17 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261710 終了 0
+14:26:00 開始 race: boatev today --race 04 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260409 終了 0
+14:32:00 開始 race: boatev today --race 08 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:32:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260810 終了 0
+14:34:00 開始 race: boatev today --race 13 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:34:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261309 終了 0
+14:38:00 開始 race: boatev today --race 05 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260510 終了 0
+14:44:00 開始 race: boatev today --race 22 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:44:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262209 終了 0
+14:48:00 開始 race: boatev today --race 12 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261207 終了 0
+14:51:00 開始 race: boatev today --race 17 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261711 終了 0
+14:52:00 開始 race: boatev today --race 03 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:52:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260310 終了 0
+14:56:00 開始 race: boatev today --race 04 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+14:56:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260410 終了 0
+15:03:00 開始 race: boatev today --race 08 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260811 終了 0
+15:05:00 開始 race: boatev today --race 13 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:05:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261310 終了 0
+15:07:00 開始 race: boatev today --race 05 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:07:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260511 終了 0
+15:10:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:10:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+15:11:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:11:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262401 終了 4
+15:11:04 締切変更: 202612262401 大村 1R 15:17 → 16:16（番組表 15:17、24_01_151104.html）
+15:11:04 締切変更: 202612262402 大村 2R 15:41 → 16:38（番組表 15:41、24_01_151104.html）
+15:11:04 締切変更: 202612262403 大村 3R 16:26 → 17:00（番組表 16:26、24_01_151104.html）
+15:11:04 締切変更: 202612262404 大村 4R 16:52 → 17:22（番組表 16:52、24_01_151104.html）
+15:11:04 締切変更: 202612262405 大村 5R 17:19 → 17:44（番組表 17:19、24_01_151104.html）
+15:11:04 締切変更: 202612262406 大村 6R 17:46 → 18:06（番組表 17:46、24_01_151104.html）
+15:11:04 締切変更: 202612262407 大村 7R 18:13 → 18:28（番組表 18:13、24_01_151104.html）
+15:11:04 締切変更: 202612262408 大村 8R 18:43 → 18:50（番組表 18:43、24_01_151104.html）
+15:11:04 締切変更: 202612262409 大村 9R 19:14 → 19:17（番組表 19:14、24_01_151104.html）
+15:11:04 締切変更: 202612262410 大村 10R 19:47 → 19:49（番組表 19:47、24_01_151104.html）
+15:11:04 締切変更: 202612262411 大村 11R 20:16 → 20:17（番組表 20:16、24_01_151104.html）
+15:12:00 開始 race: boatev today --race 07 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:12:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260701 終了 0
+15:14:00 開始 race: boatev today --race 15 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:14:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261501 終了 0
+15:16:00 開始 race: boatev today --race 22 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262210 終了 0
+15:19:00 開始 race: boatev today --race 12 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:19:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261208 終了 0
+15:22:00 開始 race: boatev today --race 03 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:22:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260311 終了 0
+15:27:00 開始 race: boatev today --race 17 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:27:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612261712 終了 3
+15:27:04 締切変更: 202612261712 宮島 12R 15:34 → 15:25（番組表 15:25、17_12_152704.html）
+[異常] 15:27:04 202612261712: 締切 3 分前まで展示前のまま（1 回試行）
+15:27:04 開始 race: boatev today --race 04 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:27:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260411 終了 0
+15:31:00 開始 race: boatev today --race 13 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261311 終了 0
+15:36:00 開始 race: boatev today --race 07 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260702 終了 0
+15:38:00 開始 race: boatev today --race 05 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:38:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260512 終了 0
+15:40:00 開始 race: boatev today --race 15 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261502 終了 0
+15:47:00 開始 race: boatev today --race 08 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260812 終了 0
+15:47:18 締切変更: 202612260812 常滑 12R 15:54 → 15:51（番組表 15:51、08_12_154704.html）
+15:48:00 開始 race: boatev today --race 22 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262211 終了 0
+15:51:00 開始 race: boatev today --race 12 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261209 終了 0
+15:53:00 開始 race: boatev today --race 03 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:53:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612260312 終了 4
+15:53:04 締切変更: 202612260312 江戸川 12R 16:00 → 16:10（番組表 16:00、03_12_155304.html）
+15:58:00 開始 race: boatev today --race 13 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261312 終了 0
+15:59:00 開始 race: boatev today --race 04 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+15:59:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260412 終了 0
+16:02:00 開始 race: boatev today --race 07 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:02:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260703 終了 0
+16:03:00 開始 race: boatev today --race 03 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260312 終了 0
+16:03:18 締切変更: 202612260312 江戸川 12R 16:10 → 16:07（番組表 16:00、03_12_160304.html）
+16:09:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:09:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+16:09:04 開始 race: boatev today --race 15 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:09:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261503 終了 0
+16:10:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:10:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+16:11:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:11:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+16:12:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:12:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+16:13:00 開始 race: boatev today --race 24 1 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:13:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262401 終了 3
+[異常] 16:13:04 202612262401: 締切 3 分前まで展示前のまま（7 回試行）
+16:16:00 開始 race: boatev today --race 22 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:16:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262212 終了 0
+16:24:00 開始 race: boatev today --race 12 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:24:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261210 終了 0
+16:28:00 開始 race: boatev today --race 07 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260704 終了 0
+16:31:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:31:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262402 終了 4
+16:31:04 締切変更: 202612262402 大村 2R 16:38 → 16:50（番組表 15:41、24_02_163104.html）
+16:31:04 締切変更: 202612262403 大村 3R 17:00 → 17:12（番組表 16:26、24_02_163104.html）
+16:31:04 締切変更: 202612262404 大村 4R 17:22 → 17:34（番組表 16:52、24_02_163104.html）
+16:31:04 締切変更: 202612262405 大村 5R 17:44 → 17:56（番組表 17:19、24_02_163104.html）
+16:31:04 締切変更: 202612262406 大村 6R 18:06 → 18:18（番組表 17:46、24_02_163104.html）
+16:31:04 締切変更: 202612262407 大村 7R 18:28 → 18:40（番組表 18:13、24_02_163104.html）
+16:31:04 締切変更: 202612262408 大村 8R 18:50 → 19:02（番組表 18:43、24_02_163104.html）
+16:31:04 締切変更: 202612262409 大村 9R 19:17 → 19:29（番組表 19:14、24_02_163104.html）
+16:31:04 締切変更: 202612262410 大村 10R 19:49 → 20:01（番組表 19:47、24_02_163104.html）
+16:31:04 締切変更: 202612262411 大村 11R 20:17 → 20:29（番組表 20:16、24_02_163104.html）
+16:31:04 締切変更: 202612262412 大村 12R 20:45 → 20:57（番組表 20:45、24_02_163104.html）
+16:36:00 開始 race: boatev today --race 15 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:36:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261504 終了 0
+16:43:00 開始 race: boatev today --race 24 2 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:43:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262402 終了 0
+16:54:00 開始 race: boatev today --race 07 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:54:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260705 終了 0
+16:58:00 開始 race: boatev today --race 12 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+16:58:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261211 終了 0
+17:03:00 開始 race: boatev today --race 15 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:03:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261505 終了 0
+17:05:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:05:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262403 終了 3
+17:05:04 締切変更: 202612262403 大村 3R 17:12 → 17:10（番組表 16:26、24_03_170504.html）
+17:05:04 締切変更: 202612262404 大村 4R 17:34 → 17:31（番組表 16:52、24_03_170504.html）
+17:05:04 締切変更: 202612262405 大村 5R 17:56 → 17:52（番組表 17:19、24_03_170504.html）
+17:05:04 締切変更: 202612262406 大村 6R 18:18 → 18:13（番組表 17:46、24_03_170504.html）
+17:05:04 締切変更: 202612262407 大村 7R 18:40 → 18:34（番組表 18:13、24_03_170504.html）
+17:05:04 締切変更: 202612262408 大村 8R 19:02 → 18:55（番組表 18:43、24_03_170504.html）
+17:05:04 締切変更: 202612262409 大村 9R 19:29 → 19:17（番組表 19:14、24_03_170504.html）
+17:05:04 締切変更: 202612262410 大村 10R 20:01 → 19:49（番組表 19:47、24_03_170504.html）
+17:05:04 締切変更: 202612262411 大村 11R 20:29 → 20:17（番組表 20:16、24_03_170504.html）
+17:05:04 締切変更: 202612262412 大村 12R 20:57 → 20:45（番組表 20:45、24_03_170504.html）
+17:06:00 開始 race: boatev today --race 24 3 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:06:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262403 終了 0
+17:21:00 開始 race: boatev today --race 07 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:21:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260706 終了 0
+17:24:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:24:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262404 終了 4
+17:24:04 締切変更: 202612262404 大村 4R 17:31 → 17:36（番組表 16:52、24_04_172404.html）
+17:24:04 締切変更: 202612262405 大村 5R 17:52 → 17:57（番組表 17:19、24_04_172404.html）
+17:24:04 締切変更: 202612262406 大村 6R 18:13 → 18:18（番組表 17:46、24_04_172404.html）
+17:24:04 締切変更: 202612262407 大村 7R 18:34 → 18:40（番組表 18:13、24_04_172404.html）
+17:24:04 締切変更: 202612262408 大村 8R 18:55 → 19:02（番組表 18:43、24_04_172404.html）
+17:24:04 締切変更: 202612262409 大村 9R 19:17 → 19:24（番組表 19:14、24_04_172404.html）
+17:24:04 締切変更: 202612262410 大村 10R 19:49 → 19:47（番組表 19:47、24_04_172404.html）
+17:24:04 締切変更: 202612262411 大村 11R 20:17 → 20:16（番組表 20:16、24_04_172404.html）
+17:28:00 開始 race: boatev today --race 15 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261506 終了 0
+17:29:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:29:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262404 終了 3
+17:30:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:30:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262404 終了 3
+17:31:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:31:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262404 終了 3
+17:32:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:32:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262404 終了 3
+17:33:00 開始 race: boatev today --race 24 4 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:33:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262404 終了 3
+[異常] 17:33:04 202612262404: 締切 3 分前まで展示前のまま（6 回試行）
+17:33:04 開始 race: boatev today --race 12 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:33:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261212 終了 0
+17:48:00 開始 race: boatev today --race 07 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:48:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260707 終了 0
+17:50:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:50:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262405 終了 4
+17:50:04 締切変更: 202612262405 大村 5R 17:57 → 18:12（番組表 17:19、24_05_175004.html）
+17:50:04 締切変更: 202612262406 大村 6R 18:18 → 18:33（番組表 17:46、24_05_175004.html）
+17:50:04 締切変更: 202612262407 大村 7R 18:40 → 18:55（番組表 18:13、24_05_175004.html）
+17:50:04 締切変更: 202612262408 大村 8R 19:02 → 19:17（番組表 18:43、24_05_175004.html）
+17:50:04 締切変更: 202612262409 大村 9R 19:24 → 19:39（番組表 19:14、24_05_175004.html）
+17:50:04 締切変更: 202612262410 大村 10R 19:47 → 20:02（番組表 19:47、24_05_175004.html）
+17:50:04 締切変更: 202612262411 大村 11R 20:16 → 20:31（番組表 20:16、24_05_175004.html）
+17:50:04 締切変更: 202612262412 大村 12R 20:45 → 21:00（番組表 20:45、24_05_175004.html）
+17:57:00 開始 race: boatev today --race 15 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+17:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261507 終了 0
+18:05:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:05:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262405 終了 3
+18:06:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:06:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262405 終了 3
+18:07:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:07:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262405 終了 4
+18:07:04 締切変更: 202612262405 大村 5R 18:12 → 18:23（番組表 17:19、24_05_180704.html）
+18:07:04 締切変更: 202612262406 大村 6R 18:33 → 18:43（番組表 17:46、24_05_180704.html）
+18:07:04 締切変更: 202612262407 大村 7R 18:55 → 19:03（番組表 18:13、24_05_180704.html）
+18:07:04 締切変更: 202612262408 大村 8R 19:17 → 19:23（番組表 18:43、24_05_180704.html）
+18:07:04 締切変更: 202612262409 大村 9R 19:39 → 19:43（番組表 19:14、24_05_180704.html）
+18:07:04 締切変更: 202612262410 大村 10R 20:02 → 20:03（番組表 19:47、24_05_180704.html）
+18:07:04 締切変更: 202612262411 大村 11R 20:31 → 20:23（番組表 20:16、24_05_180704.html）
+18:07:04 締切変更: 202612262412 大村 12R 21:00 → 20:45（番組表 20:45、24_05_180704.html）
+18:16:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:16:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262405 終了 3
+18:16:04 開始 race: boatev today --race 07 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:16:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260708 終了 0
+18:17:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:17:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262405 終了 3
+18:18:00 開始 race: boatev today --race 24 5 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262405 終了 0
+18:26:00 開始 race: boatev today --race 15 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:26:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261508 終了 0
+18:36:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:36:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262406 終了 3
+18:37:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:37:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262406 終了 4
+18:37:04 締切変更: 202612262406 大村 6R 18:43 → 18:47（番組表 17:46、24_06_183704.html）
+18:37:04 締切変更: 202612262407 大村 7R 19:03 → 19:07（番組表 18:13、24_06_183704.html）
+18:37:04 締切変更: 202612262408 大村 8R 19:23 → 19:27（番組表 18:43、24_06_183704.html）
+18:37:04 締切変更: 202612262409 大村 9R 19:43 → 19:47（番組表 19:14、24_06_183704.html）
+18:37:04 締切変更: 202612262410 大村 10R 20:03 → 20:07（番組表 19:47、24_06_183704.html）
+18:37:04 締切変更: 202612262411 大村 11R 20:23 → 20:26（番組表 20:16、24_06_183704.html）
+18:40:00 開始 race: boatev today --race 24 6 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262406 終了 0
+18:47:00 開始 race: boatev today --race 07 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260709 終了 0
+18:57:00 開始 race: boatev today --race 15 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+18:57:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261509 終了 0
+19:00:00 開始 race: boatev today --race 24 7 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:00:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262407 終了 0
+19:18:00 開始 race: boatev today --race 07 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:18:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260710 終了 0
+19:20:00 開始 race: boatev today --race 24 8 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:20:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262408 終了 0
+19:29:00 開始 race: boatev today --race 15 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:29:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261510 終了 0
+19:40:00 開始 race: boatev today --race 24 9 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:40:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262409 終了 0
+19:51:00 開始 race: boatev today --race 07 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+19:51:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260711 終了 0
+20:00:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:00:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262410 終了 3
+20:00:04 開始 race: boatev today --race 15 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:00:22 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261511 終了 0
+20:01:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:01:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262410 終了 3
+20:02:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:02:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262410 終了 3
+20:03:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:03:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262410 終了 3
+20:04:00 開始 race: boatev today --race 24 10 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:04:04 終了 race: 終了コード 3（4 秒）
+    偽の子 202612262410 終了 3
+[異常] 20:04:04 202612262410: 締切 3 分前まで展示前のまま（5 回試行）
+20:19:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:19:04 終了 race: 終了コード 4（4 秒）
+    偽の子 202612262411 終了 4
+20:19:04 締切変更: 202612262411 大村 11R 20:26 → 20:35（番組表 20:16、24_11_201904.html）
+20:19:04 締切変更: 202612262412 大村 12R 20:45 → 20:54（番組表 20:45、24_11_201904.html）
+20:23:00 開始 race: boatev today --race 07 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:23:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612260712 終了 0
+20:28:00 開始 race: boatev today --race 24 11 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:28:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262411 終了 0
+20:31:00 開始 race: boatev today --race 15 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:31:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612261512 終了 0
+20:47:00 開始 race: boatev today --race 24 12 --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:47:18 終了 race: 終了コード 0（18 秒）
+    偽の子 202612262412 終了 0
+20:47:18 開始 status: boatev today --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:47:20 終了 status: 終了コード 0（2 秒）
+20:47:20 開始 weekly: boatev weekly --update --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:47:22 終了 weekly: 終了コード 0（2 秒）
+20:47:22 開始 weekly_status: boatev weekly --status --config C:\Users\81901\AppData\Local\Temp\s27-sim-new-1\20261226-new\config.yaml
+20:47:24 終了 weekly_status: 終了コード 0（2 秒）
+20:47:24 まとめ: 2026-12-26 レース 156 件（記録 138 / 展示前のまま 6 / 中止 11 / 締切済み（一覧） 1）、異常 8 行
+20261226: 終了 1、レース 156、結末 {'recorded': 138, 'not_exhibited': 6, 'cancelled': 11, 'closed': 1}、--race の子 186 本、[異常] 8 行
+   最後の行: 20:47:24 まとめ: 2026-12-26 レース 156 件（記録 138 / 展示前のまま 6 / 中止 11 / 締切済み（一覧） 1）、異常 8 行
+   [異常] 09:07:04 10 三国 の当日の表示が「順延」（10_02_090704.html）: 11 レースは試行しない（202612261002, 202612261003, 202612261004, 202612261005, 202612261006, 202612261007, 202612261008, 202612261009, 202
+   11:44:18 締切変更: 202612260303 江戸川 3R 11:51 → 11:52（番組表 11:51、03_03_114404.html）
+   11:44:18 締切変更: 202612260304 江戸川 4R 12:17 → 12:18（番組表 12:17、03_03_114404.html）
+   11:44:18 締切変更: 202612260305 江戸川 5R 12:43 → 12:44（番組表 12:43、03_03_114404.html）
+   11:44:18 締切変更: 202612260306 江戸川 6R 13:09 → 13:10（番組表 13:09、03_03_114404.html）
+   11:44:18 締切変更: 202612260307 江戸川 7R 13:35 → 13:36（番組表 13:35、03_03_114404.html）
+   11:44:18 締切変更: 202612260308 江戸川 8R 14:02 → 14:03（番組表 14:02、03_03_114404.html）
+   11:44:18 締切変更: 202612260309 江戸川 9R 14:30 → 14:31（番組表 14:30、03_03_114404.html）
+   11:44:18 締切変更: 202612260310 江戸川 10R 14:59 → 15:00（番組表 14:59、03_03_114404.html）
+   11:44:18 締切変更: 202612260311 江戸川 11R 15:29 → 15:30（番組表 15:29、03_03_114404.html）
+   11:44:18 締切変更: 202612260312 江戸川 12R 16:00 → 16:01（番組表 16:00、03_03_114404.html）
+   12:11:18 締切変更: 202612260304 江戸川 4R 12:18 → 12:17（番組表 12:17、03_04_121104.html）
+   12:11:18 締切変更: 202612260305 江戸川 5R 12:44 → 12:43（番組表 12:43、03_04_121104.html）
+   12:11:18 締切変更: 202612260306 江戸川 6R 13:10 → 13:09（番組表 13:09、03_04_121104.html）
+   12:11:18 締切変更: 202612260307 江戸川 7R 13:36 → 13:35（番組表 13:35、03_04_121104.html）
+   12:11:18 締切変更: 202612260308 江戸川 8R 14:03 → 14:02（番組表 14:02、03_04_121104.html）
+   12:11:18 締切変更: 202612260309 江戸川 9R 14:31 → 14:30（番組表 14:30、03_04_121104.html）
+   12:11:18 締切変更: 202612260310 江戸川 10R 15:00 → 14:59（番組表 14:59、03_04_121104.html）
+   12:11:18 締切変更: 202612260311 江戸川 11R 15:30 → 15:29（番組表 15:29、03_04_121104.html）
+   12:11:18 締切変更: 202612260312 江戸川 12R 16:01 → 16:00（番組表 16:00、03_04_121104.html）
+   12:20:04 締切変更: 202612261706 宮島 6R 12:26 → 12:36（番組表 12:26、17_06_122004.html）
+   12:20:04 締切変更: 202612261707 宮島 7R 12:55 → 13:05（番組表 12:55、17_06_122004.html）
+   12:20:04 締切変更: 202612261708 宮島 8R 13:24 → 13:34（番組表 13:24、17_06_122004.html）
+   12:20:04 締切変更: 202612261709 宮島 9R 13:58 → 14:08（番組表 13:58、17_06_122004.html）
+   12:20:04 締切変更: 202612261710 宮島 10R 14:22 → 14:32（番組表 14:22、17_06_122004.html）
+   12:20:04 締切変更: 202612261711 宮島 11R 14:49 → 14:59（番組表 14:49、17_06_122004.html）
+   12:20:04 締切変更: 202612261712 宮島 12R 15:25 → 15:35（番組表 15:25、17_06_122004.html）
+   12:58:04 締切変更: 202612261707 宮島 7R 13:05 → 13:17（番組表 12:55、17_07_125804.html）
+   12:58:04 締切変更: 202612261708 宮島 8R 13:34 → 13:46（番組表 13:24、17_07_125804.html）
+   12:58:04 締切変更: 202612261709 宮島 9R 14:08 → 14:20（番組表 13:58、17_07_125804.html）
+   12:58:04 締切変更: 202612261710 宮島 10R 14:32 → 14:44（番組表 14:22、17_07_125804.html）
+   12:58:04 締切変更: 202612261711 宮島 11R 14:59 → 15:11（番組表 14:49、17_07_125804.html）
+   12:58:04 締切変更: 202612261712 宮島 12R 15:35 → 15:47（番組表 15:25、17_07_125804.html）
+   13:39:04 締切変更: 202612261709 宮島 9R 14:20 → 14:08（番組表 13:58、17_08_133904.html）
+   13:39:04 締切変更: 202612261710 宮島 10R 14:44 → 14:32（番組表 14:22、17_08_133904.html）
+   13:39:04 締切変更: 202612261711 宮島 11R 15:11 → 14:59（番組表 14:49、17_08_133904.html）
+   13:39:04 締切変更: 202612261712 宮島 12R 15:47 → 15:35（番組表 15:25、17_08_133904.html）
+   [異常] 13:39:04 締切一覧で締切済み（17_08_133904.html）: 1 レースは試行しない（202612261708 13:34（番組表 13:24））
+   14:01:18 締切変更: 202612261709 宮島 9R 14:08 → 14:07（番組表 13:58、17_09_140104.html）
+   14:01:18 締切変更: 202612261710 宮島 10R 14:32 → 14:31（番組表 14:22、17_09_140104.html）
+   14:01:18 締切変更: 202612261711 宮島 11R 14:59 → 14:58（番組表 14:49、17_09_140104.html）
+   14:01:18 締切変更: 202612261712 宮島 12R 15:35 → 15:34（番組表 15:25、17_09_140104.html）
+   14:01:22 締切変更: 202612260809 常滑 9R 14:08 → 14:11（番組表 14:08、08_09_140122.html）
+   14:01:22 締切変更: 202612260810 常滑 10R 14:36 → 14:39（番組表 14:36、08_09_140122.html）
+   14:01:22 締切変更: 202612260811 常滑 11R 15:07 → 15:10（番組表 15:07、08_09_140122.html）
+   14:01:22 締切変更: 202612260812 常滑 12R 15:51 → 15:54（番組表 15:51、08_09_140122.html）
+   15:11:04 締切変更: 202612262401 大村 1R 15:17 → 16:16（番組表 15:17、24_01_151104.html）
+   15:11:04 締切変更: 202612262402 大村 2R 15:41 → 16:38（番組表 15:41、24_01_151104.html）
+   15:11:04 締切変更: 202612262403 大村 3R 16:26 → 17:00（番組表 16:26、24_01_151104.html）
+   15:11:04 締切変更: 202612262404 大村 4R 16:52 → 17:22（番組表 16:52、24_01_151104.html）
+   15:11:04 締切変更: 202612262405 大村 5R 17:19 → 17:44（番組表 17:19、24_01_151104.html）
+   15:11:04 締切変更: 202612262406 大村 6R 17:46 → 18:06（番組表 17:46、24_01_151104.html）
+   15:11:04 締切変更: 202612262407 大村 7R 18:13 → 18:28（番組表 18:13、24_01_151104.html）
+   15:11:04 締切変更: 202612262408 大村 8R 18:43 → 18:50（番組表 18:43、24_01_151104.html）
+   15:11:04 締切変更: 202612262409 大村 9R 19:14 → 19:17（番組表 19:14、24_01_151104.html）
+   15:11:04 締切変更: 202612262410 大村 10R 19:47 → 19:49（番組表 19:47、24_01_151104.html）
+   15:11:04 締切変更: 202612262411 大村 11R 20:16 → 20:17（番組表 20:16、24_01_151104.html）
+   15:27:04 締切変更: 202612261712 宮島 12R 15:34 → 15:25（番組表 15:25、17_12_152704.html）
+   15:47:18 締切変更: 202612260812 常滑 12R 15:54 → 15:51（番組表 15:51、08_12_154704.html）
+   15:53:04 締切変更: 202612260312 江戸川 12R 16:00 → 16:10（番組表 16:00、03_12_155304.html）
+   16:03:18 締切変更: 202612260312 江戸川 12R 16:10 → 16:07（番組表 16:00、03_12_160304.html）
+   16:31:04 締切変更: 202612262402 大村 2R 16:38 → 16:50（番組表 15:41、24_02_163104.html）
+   16:31:04 締切変更: 202612262403 大村 3R 17:00 → 17:12（番組表 16:26、24_02_163104.html）
+   16:31:04 締切変更: 202612262404 大村 4R 17:22 → 17:34（番組表 16:52、24_02_163104.html）
+   16:31:04 締切変更: 202612262405 大村 5R 17:44 → 17:56（番組表 17:19、24_02_163104.html）
+   16:31:04 締切変更: 202612262406 大村 6R 18:06 → 18:18（番組表 17:46、24_02_163104.html）
+   16:31:04 締切変更: 202612262407 大村 7R 18:28 → 18:40（番組表 18:13、24_02_163104.html）
+   16:31:04 締切変更: 202612262408 大村 8R 18:50 → 19:02（番組表 18:43、24_02_163104.html）
+   16:31:04 締切変更: 202612262409 大村 9R 19:17 → 19:29（番組表 19:14、24_02_163104.html）
+   16:31:04 締切変更: 202612262410 大村 10R 19:49 → 20:01（番組表 19:47、24_02_163104.html）
+   16:31:04 締切変更: 202612262411 大村 11R 20:17 → 20:29（番組表 20:16、24_02_163104.html）
+   16:31:04 締切変更: 202612262412 大村 12R 20:45 → 20:57（番組表 20:45、24_02_163104.html）
+   17:05:04 締切変更: 202612262403 大村 3R 17:12 → 17:10（番組表 16:26、24_03_170504.html）
+   17:05:04 締切変更: 202612262404 大村 4R 17:34 → 17:31（番組表 16:52、24_03_170504.html）
+   17:05:04 締切変更: 202612262405 大村 5R 17:56 → 17:52（番組表 17:19、24_03_170504.html）
+   17:05:04 締切変更: 202612262406 大村 6R 18:18 → 18:13（番組表 17:46、24_03_170504.html）
+   17:05:04 締切変更: 202612262407 大村 7R 18:40 → 18:34（番組表 18:13、24_03_170504.html）
+   17:05:04 締切変更: 202612262408 大村 8R 19:02 → 18:55（番組表 18:43、24_03_170504.html）
+   17:05:04 締切変更: 202612262409 大村 9R 19:29 → 19:17（番組表 19:14、24_03_170504.html）
+   17:05:04 締切変更: 202612262410 大村 10R 20:01 → 19:49（番組表 19:47、24_03_170504.html）
+   17:05:04 締切変更: 202612262411 大村 11R 20:29 → 20:17（番組表 20:16、24_03_170504.html）
+   17:05:04 締切変更: 202612262412 大村 12R 20:57 → 20:45（番組表 20:45、24_03_170504.html）
+   17:24:04 締切変更: 202612262404 大村 4R 17:31 → 17:36（番組表 16:52、24_04_172404.html）
+   17:24:04 締切変更: 202612262405 大村 5R 17:52 → 17:57（番組表 17:19、24_04_172404.html）
+   17:24:04 締切変更: 202612262406 大村 6R 18:13 → 18:18（番組表 17:46、24_04_172404.html）
+   17:24:04 締切変更: 202612262407 大村 7R 18:34 → 18:40（番組表 18:13、24_04_172404.html）
+   17:24:04 締切変更: 202612262408 大村 8R 18:55 → 19:02（番組表 18:43、24_04_172404.html）
+   17:24:04 締切変更: 202612262409 大村 9R 19:17 → 19:24（番組表 19:14、24_04_172404.html）
+   17:24:04 締切変更: 202612262410 大村 10R 19:49 → 19:47（番組表 19:47、24_04_172404.html）
+   17:24:04 締切変更: 202612262411 大村 11R 20:17 → 20:16（番組表 20:16、24_04_172404.html）
+   17:50:04 締切変更: 202612262405 大村 5R 17:57 → 18:12（番組表 17:19、24_05_175004.html）
+   17:50:04 締切変更: 202612262406 大村 6R 18:18 → 18:33（番組表 17:46、24_05_175004.html）
+   17:50:04 締切変更: 202612262407 大村 7R 18:40 → 18:55（番組表 18:13、24_05_175004.html）
+   17:50:04 締切変更: 202612262408 大村 8R 19:02 → 19:17（番組表 18:43、24_05_175004.html）
+   17:50:04 締切変更: 202612262409 大村 9R 19:24 → 19:39（番組表 19:14、24_05_175004.html）
+   17:50:04 締切変更: 202612262410 大村 10R 19:47 → 20:02（番組表 19:47、24_05_175004.html）
+   17:50:04 締切変更: 202612262411 大村 11R 20:16 → 20:31（番組表 20:16、24_05_175004.html）
+   17:50:04 締切変更: 202612262412 大村 12R 20:45 → 21:00（番組表 20:45、24_05_175004.html）
+   18:07:04 締切変更: 202612262405 大村 5R 18:12 → 18:23（番組表 17:19、24_05_180704.html）
+   18:07:04 締切変更: 202612262406 大村 6R 18:33 → 18:43（番組表 17:46、24_05_180704.html）
+   18:07:04 締切変更: 202612262407 大村 7R 18:55 → 19:03（番組表 18:13、24_05_180704.html）
+   18:07:04 締切変更: 202612262408 大村 8R 19:17 → 19:23（番組表 18:43、24_05_180704.html）
+   18:07:04 締切変更: 202612262409 大村 9R 19:39 → 19:43（番組表 19:14、24_05_180704.html）
+   18:07:04 締切変更: 202612262410 大村 10R 20:02 → 20:03（番組表 19:47、24_05_180704.html）
+   18:07:04 締切変更: 202612262411 大村 11R 20:31 → 20:23（番組表 20:16、24_05_180704.html）
+   18:07:04 締切変更: 202612262412 大村 12R 21:00 → 20:45（番組表 20:45、24_05_180704.html）
+   18:37:04 締切変更: 202612262406 大村 6R 18:43 → 18:47（番組表 17:46、24_06_183704.html）
+   18:37:04 締切変更: 202612262407 大村 7R 19:03 → 19:07（番組表 18:13、24_06_183704.html）
+   18:37:04 締切変更: 202612262408 大村 8R 19:23 → 19:27（番組表 18:43、24_06_183704.html）
+   18:37:04 締切変更: 202612262409 大村 9R 19:43 → 19:47（番組表 19:14、24_06_183704.html）
+   18:37:04 締切変更: 202612262410 大村 10R 20:03 → 20:07（番組表 19:47、24_06_183704.html）
+   18:37:04 締切変更: 202612262411 大村 11R 20:23 → 20:26（番組表 20:16、24_06_183704.html）
+   20:19:04 締切変更: 202612262411 大村 11R 20:26 → 20:35（番組表 20:16、24_11_201904.html）
+   20:19:04 締切変更: 202612262412 大村 12R 20:45 → 20:54（番組表 20:45、24_11_201904.html）
+   20:47:24 まとめ: 2026-12-26 レース 156 件（記録 138 / 展示前のまま 6 / 中止 11 / 締切済み（一覧） 1）、異常 8 行

@@ -1,0 +1,12 @@
+All checks passed!
+ruff-check exit 0
+450 files already formatted
+ruff-format exit 0
+SKIPPED [1] tests\test_parse_real.py:335: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+SKIPPED [1] tests\test_precheck.py:510: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+SKIPPED [1] tests\test_precheck.py:530: tests/fixtures/real/lzh/ に実 B が無い
+SKIPPED [1] tests\test_schedule.py:78: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+SKIPPED [1] tests\test_today_real.py:70: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+SKIPPED [1] tests\test_tokubarai_real.py:66: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+SKIPPED [2] tests\test_tokubarai_real.py:110: 7-Zip が実在しない（config.example.yaml の tools.sevenzip）
+1739 passed, 36 skipped in 112.85s (0:01:52)

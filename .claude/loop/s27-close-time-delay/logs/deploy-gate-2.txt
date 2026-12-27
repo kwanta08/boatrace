@@ -1,0 +1,7 @@
+All checks passed!
+ruff-check exit 0
+492 files already formatted
+ruff-format exit 0
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_precheck.py:530: tests/fixtures/real/lzh/ に実 B が無い
+1928 passed, 1 skipped in 127.13s (0:02:07)

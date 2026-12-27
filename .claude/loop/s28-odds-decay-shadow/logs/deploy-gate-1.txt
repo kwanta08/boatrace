@@ -1,0 +1,284 @@
+E501 Line too long (117 > 100)
+ --> .claude\loop\s28-odds-decay-shadow\tools\hash_tree.py:1:69
+  |
+1 | """反映の前後の比較用：本番ツリーの保護ファイルと data/today の全ファイル（shadow/decay と .locks を除く）の sha256。
+  |                                                                                                     ^^^^^^^^^^^^^^^^^
+2 |
+3 | 使い方: python -I hash_tree.py <リポジトリのルート> <出力の JSON>
+  |
+
+E501 Line too long (112 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\hash_tree.py:50:83
+   |
+48 |         gone = sorted(set(a) - set(b))
+49 |         new = sorted(set(b) - set(a))
+50 |         print(f"前 {len(a)} 件・後 {len(b)} 件：変わった {len(changed)}・消えた {len(gone)}・増えた {len(new)}")
+   |                                                                                                     ^^^^^^^^^^^^
+51 |         for k in changed + gone + new:
+52 |             print("  ", k)
+   |
+
+UP031 Use format specifiers instead of percent format
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:40:11
+   |
+38 |     keep = sum(1 for v in evf if v >= 1.0)
+39 |     print(name, "n", len(rows), "usable", len(ok), "median r %.1f%%" % (100 * st.median(r)),
+40 |           "EV med %.2f -> %.2f" % (st.median([x["ev"] for x in ok]), st.median(evf)),
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |           "keep", keep, "/", len(ok))
+42 |     from collections import Counter
+   |
+help: Replace with format specifiers
+   |
+39 |     print(name, "n", len(rows), "usable", len(ok), "median r %.1f%%" % (100 * st.median(r)),
+   -           "EV med %.2f -> %.2f" % (st.median([x["ev"] for x in ok]), st.median(evf)),
+40 +           "EV med {:.2f} -> {:.2f}".format(st.median([x["ev"] for x in ok]), st.median(evf)),
+41 |           "keep", keep, "/", len(ok))
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 Use format specifiers instead of percent format
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:49:19
+   |
+47 |         rr = [x["f"] / x["o5"] - 1 for x in ok if lo <= x["o5"] < hi]
+48 |         if rr:
+49 |             print("  odds %d-%d n %d med %.1f%%" % (lo, hi, len(rr), 100 * st.median(rr)))
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with format specifiers
+
+E501 Line too long (105 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:57:101
+   |
+55 | # EV の中央値の精密な値と T-2 の変化率（12/26 の候補）
+56 | ok = [x for x in buys if x["f"] and x["f"] > 0]
+57 | print("buy EV median exact", st.median([x["ev"] for x in ok]), st.median([x["p"] * x["o5"] for x in ok]))
+   |                                                                                                     ^^^^^
+58 | snaps = pq.read_table(S / "data/today/shadow/snapshots/20261226.parquet").to_pylist()
+59 | t2 = {(r["race_id"], r["boat"]): r["odds"] for r in snaps if r["label"] == "T-2" and r["status"] == "ok" and r["odds"]}
+   |
+
+E501 Line too long (119 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:59:101
+   |
+57 | print("buy EV median exact", st.median([x["ev"] for x in ok]), st.median([x["p"] * x["o5"] for x in ok]))
+58 | snaps = pq.read_table(S / "data/today/shadow/snapshots/20261226.parquet").to_pylist()
+59 | t2 = {(r["race_id"], r["boat"]): r["odds"] for r in snaps if r["label"] == "T-2" and r["status"] == "ok" and r["odds"]}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+60 | t10 = {(r["race_id"], r["boat"]): r["odds"] for r in snaps if r["label"] == "T-10" and r["status"] == "ok" and r["odds"]}
+61 | c26 = [x for x in cands if x["day"] == "20261226" and x["f"]]
+   |
+
+E501 Line too long (121 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:60:101
+   |
+58 | snaps = pq.read_table(S / "data/today/shadow/snapshots/20261226.parquet").to_pylist()
+59 | t2 = {(r["race_id"], r["boat"]): r["odds"] for r in snaps if r["label"] == "T-2" and r["status"] == "ok" and r["odds"]}
+60 | t10 = {(r["race_id"], r["boat"]): r["odds"] for r in snaps if r["label"] == "T-10" and r["status"] == "ok" and r["odds"]}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+61 | c26 = [x for x in cands if x["day"] == "20261226" and x["f"]]
+62 | r2 = [x["f"] / t2[(x["rid"], x["boat"])] - 1 for x in c26 if (x["rid"], x["boat"]) in t2]
+   |
+
+E501 Line too long (147 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:64:101
+   |
+62 | … if (x["rid"], x["boat"]) in t2]
+63 | …26 if (x["rid"], x["boat"]) in t10]
+64 | ….1f%%" % (100 * st.median(r2)), "T-10 n", len(r10), "med %.1f%%" % (100 * st.median(r10)))
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+65 | …
+66 | …
+   |
+
+E501 Line too long (106 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:69:101
+   |
+67 | # EV 帯の分布（候補）
+68 | evs = sorted(x["ev"] for x in cands if x["f"])
+69 | print("EV quantiles", [round(evs[int(len(evs) * q)], 2) for q in (0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.9)])
+   |                                                                                                     ^^^^^^
+70 | for lo, hi in [(1.1, 1.5), (1.5, 2.0), (2.0, 99)]:
+71 |     for olo, ohi in [(1, 5), (5, 10), (10, 20), (20, 50.01)]:
+   |
+
+E501 Line too long (113 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:72:101
+   |
+70 | for lo, hi in [(1.1, 1.5), (1.5, 2.0), (2.0, 99)]:
+71 |     for olo, ohi in [(1, 5), (5, 10), (10, 20), (20, 50.01)]:
+72 |         g = [math.log(x["f"] / x["o5"]) for x in cands if x["f"] and lo <= x["ev"] < hi and olo <= x["o5"] < ohi]
+   |                                                                                                     ^^^^^^^^^^^^^
+73 |         print(f"  EV[{lo},{hi}) odds[{olo},{ohi}) n={len(g)} med_l={st.median(g) if g else float('nan'):.3f}")
+   |
+
+E501 Line too long (110 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_brief.py:73:101
+   |
+71 |     for olo, ohi in [(1, 5), (5, 10), (10, 20), (20, 50.01)]:
+72 |         g = [math.log(x["f"] / x["o5"]) for x in cands if x["f"] and lo <= x["ev"] < hi and olo <= x["o5"] < ohi]
+73 |         print(f"  EV[{lo},{hi}) odds[{olo},{ohi}) n={len(g)} med_l={st.median(g) if g else float('nan'):.3f}")
+   |                                                                                                     ^^^^^^^^^^
+
+E501 Line too long (106 > 100)
+ --> .claude\loop\s28-odds-decay-shadow\tools\probe_coverage.py:1:54
+  |
+1 | """日ごとの確定オッズ・成績の網羅（凍結の条件を決める材料。読むだけ）。引数: スナップショットのルート。"""
+  |                                                                                                      ^^^^^
+2 | import sys
+3 | from pathlib import Path
+  |
+
+B023 Function definition does not bind loop variable `d`
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_coverage.py:12:39
+   |
+10 |     rids = {r["race_id"] for r in bets}
+11 |     def rd(t):
+12 |         p = S / f"data/processed/{t}/{d}.parquet"
+   |                                       ^
+13 |         return pq.read_table(p).to_pylist() if p.exists() else []
+14 |     fin = {r["race_id"] for r in rd("odds_win") if r["snapshot"] == "final" and r["odds"] is not None}
+   |
+
+E501 Line too long (102 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_coverage.py:14:101
+   |
+12 |         p = S / f"data/processed/{t}/{d}.parquet"
+13 |         return pq.read_table(p).to_pylist() if p.exists() else []
+14 |     fin = {r["race_id"] for r in rd("odds_win") if r["snapshot"] == "final" and r["odds"] is not None}
+   |                                                                                                     ^^
+15 |     canc = {r["race_id"] for r in rd("races") if r.get("canceled") is True}
+16 |     win = {r["race_id"] for r in rd("results") if r["finish"] == 1}
+   |
+
+E501 Line too long (118 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_hits.py:10:101
+   |
+ 8 | hits = n = pay = 0
+ 9 | for d in ["20261224", "20261225", "20261226"]:
+10 |     res = {(r["race_id"], r["boat"]): r for r in pq.read_table(S / f"data/processed/results/{d}.parquet").to_pylist()}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+11 |     canc = {r["race_id"] for r in pq.read_table(S / f"data/processed/races/{d}.parquet").to_pylist() if r.get("canceled")}
+12 |     pays = {}
+   |
+
+E501 Line too long (122 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_hits.py:11:101
+   |
+ 9 | for d in ["20261224", "20261225", "20261226"]:
+10 |     res = {(r["race_id"], r["boat"]): r for r in pq.read_table(S / f"data/processed/results/{d}.parquet").to_pylist()}
+11 |     canc = {r["race_id"] for r in pq.read_table(S / f"data/processed/races/{d}.parquet").to_pylist() if r.get("canceled")}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+12 |     pays = {}
+13 |     for r in pq.read_table(S / f"data/processed/payouts/{d}.parquet").to_pylist():
+   |
+
+E501 Line too long (102 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\probe_hits.py:16:101
+   |
+14 |         if r["bet_type"] in ("win", "単勝", "tansho"):
+15 |             pays.setdefault(r["race_id"], {})[r["combo"]] = r["payout_yen"]
+16 |     bt = {r["bet_type"] for r in pq.read_table(S / f"data/processed/payouts/{d}.parquet").to_pylist()}
+   |                                                                                                     ^^
+17 |     for r in pq.read_table(S / f"data/today/bets_log/{d}.parquet").to_pylist():
+18 |         b = r["boat"] if r["decision"] == "bet" else r["candidate_boat"]
+   |
+
+E501 Line too long (116 > 100)
+ --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:3:78
+  |
+1 | """s28 本体の実データ確認（読むだけの写しで、decay の全コマンドを通しで回す）。
+2 |
+3 | 使い方: python -I verify_real.py <コードのツリー> <写しのルート（data/ と config.yaml がある）> <作業フォルダ（空）>
+  |                                                                                                      ^^^^^^^^^^^^^^^
+4 |
+5 | 写しのルートの data/ を作業フォルダに写し、config.yaml の data_dir を作業フォルダに向けて、
+  |
+
+E501 Line too long (111 > 100)
+ --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:6:90
+  |
+5 | 写しのルートの data/ を作業フォルダに写し、config.yaml の data_dir を作業フォルダに向けて、
+6 | `boatev decay --report`（12/24〜12/26）→ `--estimate`（v1 暫定）→ `--update` → `--update`（2 回目）→ `--status`
+  |                                                                                                     ^^^^^^^^^^^
+7 | を子プロセスで回す。decay/ の外のファイルの sha256 が前後で同じか、v1 のバイトが 2 回目の --update で
+8 | 変わらないか、select の行が 2 回目で変わらないか、summary の M0 の不一致を確かめて出す。
+  |
+
+E501 Line too long (101 > 100)
+ --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:7:67
+  |
+5 | 写しのルートの data/ を作業フォルダに写し、config.yaml の data_dir を作業フォルダに向けて、
+6 | `boatev decay --report`（12/24〜12/26）→ `--estimate`（v1 暫定）→ `--update` → `--update`（2 回目）→ `--status`
+7 | を子プロセスで回す。decay/ の外のファイルの sha256 が前後で同じか、v1 のバイトが 2 回目の --update で
+  |                                                                                                      ^
+8 | 変わらないか、select の行が 2 回目で変わらないか、summary の M0 の不一致を確かめて出す。
+9 | """
+  |
+
+E501 Line too long (101 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:54:101
+   |
+52 |     shutil.copytree(snap / "data", work / "data")
+53 |     cfg_text = (snap / "config.yaml").read_text(encoding="utf-8")
+54 |     cfg_text = re.sub(r"(?m)^  data_dir: .*$", f"  data_dir: {(work / 'data').as_posix()}", cfg_text)
+   |                                                                                                     ^
+55 |     cfg_text = re.sub(r"(?m)^  reports_dir: .*$", f"  reports_dir: {(work / 'reports').as_posix()}", cfg_text)
+56 |     cfg = work / "config.yaml"
+   |
+
+E501 Line too long (110 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:55:101
+   |
+53 |     cfg_text = (snap / "config.yaml").read_text(encoding="utf-8")
+54 |     cfg_text = re.sub(r"(?m)^  data_dir: .*$", f"  data_dir: {(work / 'data').as_posix()}", cfg_text)
+55 |     cfg_text = re.sub(r"(?m)^  reports_dir: .*$", f"  reports_dir: {(work / 'reports').as_posix()}", cfg_text)
+   |                                                                                                     ^^^^^^^^^^
+56 |     cfg = work / "config.yaml"
+57 |     cfg.write_text(cfg_text, encoding="utf-8")
+   |
+
+E501 Line too long (116 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:63:101
+   |
+62 |     steps = [
+63 |         ("report", ["--report", "--from", "2026-12-24", "--to", "2026-12-26", "--json", str(work / "report.json")]),
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+64 |         ("estimate", ["--estimate", "--from", "2026-12-24", "--to", "2026-12-26"]),
+65 |         ("update1", ["--update"]),
+   |
+
+E501 Line too long (120 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:74:101
+   |
+72 |     v1 = decay_dir / "params" / "v1.json"
+73 |     v1_bytes = v1.read_bytes() if v1.exists() else b""
+74 |     sel = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((decay_dir / "select").glob("*.parquet"))}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+75 |     rc, text = run(code, cfg, "--update")
+76 |     (work / "update2.txt").write_text(text, encoding="utf-8")
+   |
+
+E501 Line too long (121 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:78:101
+   |
+76 |     (work / "update2.txt").write_text(text, encoding="utf-8")
+77 |     print(f"== update2: 終了 {rc}")
+78 |     sel2 = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((decay_dir / "select").glob("*.parquet"))}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+79 |     rc, text = run(code, cfg, "--status")
+80 |     (work / "status.txt").write_text(text, encoding="utf-8")
+   |
+
+E501 Line too long (119 > 100)
+  --> .claude\loop\s28-odds-decay-shadow\tools\verify_real.py:87:87
+   |
+85 |     changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+86 |     print(f"decay/ の外で変わったファイル: {changed or 'なし'}（{len(before)} 件）")
+87 |     print(f"v1 のバイトが 2 回目の --update の前後で同じ: {v1.read_bytes() == v1_bytes if v1.exists() else 'v1 なし'}")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+88 |     print(f"select の各日のファイルが 2 回目の --update で同じ: {sel == sel2}（{list(sel)}）")
+89 |     sj = decay_dir / "summary.json"
+   |
+
+Found 26 errors.
+1 unsafe fix available with `--fix --unsafe-fixes`.

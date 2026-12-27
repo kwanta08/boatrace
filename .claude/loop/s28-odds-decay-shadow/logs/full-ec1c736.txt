@@ -1,0 +1,4 @@
+All checks passed!
+500 files already formatted
+...                                                                      [100%]
+1983 passed, 36 skipped in 131.82s (0:02:11)

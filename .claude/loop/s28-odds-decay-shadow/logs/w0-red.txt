@@ -1,0 +1,1069 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFF [ 93%]
+FEEEE                                                                    [100%]
+=================================== ERRORS ====================================
+______________________ ERROR at setup of test_constants _______________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_________________ ERROR at setup of test_band_of_and_m2_cell __________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_observations_take_role_from_bets_log_and_others_from_probs _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____________ ERROR at setup of test_unsettled_day_is_not_settled _____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________ ERROR at setup of test_exclusion_reasons_in_plan_order ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+__________ ERROR at setup of test_distribution_populations_and_bands __________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_______________ ERROR at setup of test_estimate_m1_m2_shrinkage _______________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_estimate_without_usable_candidates_raises _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_validate_params_rejects_bad_shape[format] _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_validate_params_rejects_bad_shape[version-mismatch] __
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_validate_params_rejects_bad_shape[status] _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_validate_params_rejects_bad_shape[m1-null] ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_validate_params_rejects_bad_shape[m1-inf] _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____ ERROR at setup of test_validate_params_rejects_bad_shape[11-cells] ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____ ERROR at setup of test_validate_params_rejects_bad_shape[cell-nan] ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____ ERROR at setup of test_validate_params_rejects_bad_shape[shrink-k] ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_______ ERROR at setup of test_validate_params_rejects_bad_shape[date] ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+____ ERROR at setup of test_validate_params_rejects_bad_shape[no-coverage] ____
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+__ ERROR at setup of test_validate_params_rejects_bad_shape[no-last-settled] __
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________________ ERROR at setup of test_l_hat_m1_and_m2 ____________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________ ERROR at setup of test_select_has_no_settlement_inputs ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________ ERROR at setup of test_select_m0_matches_main_decision ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________ ERROR at setup of test_select_m1_m2_follow_ev_hat_rule ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_________ ERROR at setup of test_select_one_row_per_model_and_version _________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_______ ERROR at setup of test_select_without_probs_uses_role_boat_only _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_select_skips_late_or_unknown_races[odds-at-close-late] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_select_skips_late_or_unknown_races[decided-after-close-late] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_select_skips_late_or_unknown_races[t5-after-close-no-probs-late] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_select_skips_late_or_unknown_races[no-close-time-no_close_time] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_ ERROR at setup of test_select_skips_late_or_unknown_races[no-rules-no_rules] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_________ ERROR at setup of test_select_just_before_close_is_not_late _________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+________ ERROR at setup of test_select_same_with_or_without_settlement ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_________ ERROR at setup of test_ev_t5_is_recomputed_from_p_and_odds __________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____________ ERROR at setup of test_score_day_states_and_payouts _____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+___________ ERROR at setup of test_score_day_only_rows_with_a_boat ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+______ ERROR at setup of test_summarize_periods_metrics_and_consistency _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+____________ ERROR at setup of test_summarize_promotion_conditions ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+_____________ ERROR at setup of test_role_constants_match_shadow ______________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay.py:44: Failed
+________________________ ERROR at setup of test_paths _________________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_____________________ ERROR at setup of test_record_days ______________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+________ ERROR at setup of test_main_records_unchanged_by_all_commands ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_______ ERROR at setup of test_estimate_writes_next_version_and_freezes _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+___ ERROR at setup of test_version_numbers_count_rejected_files_and_select ____
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+____ ERROR at setup of test_estimate_refuses_incomplete_day_unless_allowed ____
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_______ ERROR at setup of test_update_appends_select_and_never_rewrites _______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_______ ERROR at setup of test_update_without_versions_selects_m0_only ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+___________ ERROR at setup of test_update_stop_file_writes_nothing ____________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_______________ ERROR at setup of test_update_lock_busy_exits_1 _______________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+______ ERROR at setup of test_select_does_not_depend_on_settlement_files ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_____ ERROR at setup of test_official_created_once_after_period_complete ______
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_ ERROR at setup of test_official_not_created_from_incomplete_last_day[final-odds-partly-missing] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_ ERROR at setup of test_official_not_created_from_incomplete_last_day[no-results] _
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_________ ERROR at setup of test_official_period_extends_until_min_n __________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_______ ERROR at setup of test_status_reads_nothing_and_writes_nothing ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_________ ERROR at setup of test_report_default_period_excludes_today _________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+____________________ ERROR at setup of test_cli_registered ____________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+______________________ ERROR at setup of test_cli_wiring ______________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+______________ ERROR at setup of test_cli_usage_errors[no-mode] _______________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_____________ ERROR at setup of test_cli_usage_errors[two-modes] ______________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+________ ERROR at setup of test_cli_usage_errors[estimate-without-to] _________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_________________ ERROR at setup of test_cli_ctrl_c_exits_130 _________________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+___________ ERROR at setup of test_cli_report_and_status_end_to_end ___________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1・W2 の前）")
+E           Failed: boatev.decay が無い（W1・W2 の前）
+
+tests\test_decay_cli.py:44: Failed
+_________________ ERROR at setup of test_bets_reproduce_brief _________________
+
+    @pytest.fixture(scope="module")
+    def dist() -> dict:
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay_real.py:41: Failed
+______________ ERROR at setup of test_candidates_reproduce_brief ______________
+
+    @pytest.fixture(scope="module")
+    def dist() -> dict:
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay_real.py:41: Failed
+_______________ ERROR at setup of test_run_report_json_matches ________________
+
+    @pytest.fixture(scope="module")
+    def dist() -> dict:
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay_real.py:41: Failed
+________ ERROR at setup of test_m0_matches_main_decision_on_real_probs ________
+
+    @pytest.fixture(autouse=True)
+    def _need_decay():
+        if decay is None:
+>           pytest.fail("boatev.decay が無い（W1 の前）")
+E           Failed: boatev.decay が無い（W1 の前）
+
+tests\test_decay_real.py:35: Failed
+================================== FAILURES ===================================
+________________________ test_constants_and_signature _________________________
+
+    def test_constants_and_signature() -> None:
+>       assert autorun.KIND_DECAY == "decay"
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'boatev.autorun' has no attribute 'KIND_DECAY'. Did you mean: 'KIND_WEEKLY'?
+
+tests\test_autorun_decay.py:83: AttributeError
+____________________ test_decay_runs_once_at_the_very_end _____________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_runs_once_at_the_ve0')
+
+    def test_decay_runs_once_at_the_very_end(tmp_path: Path) -> None:
+>       off, code_off, on, code_on = on_off(tmp_path)
+                                     ^^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun_decay.py:59: in on_off
+    code_off = run(off, False)
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB30AEE40>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+__________ test_decay_failure_is_one_line_and_not_an_anomaly[exit-1] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_failure_is_one_line0')
+outcome = 1, head = 'シャドー採点（decay --update）が失敗（'
+
+    @pytest.mark.parametrize(
+        ("outcome", "head"),
+        [
+            pytest.param(1, "シャドー採点（decay --update）が失敗（", id="exit-1"),
+            pytest.param(2, "シャドー採点（decay --update）が失敗（", id="exit-2"),
+            pytest.param((None, 600), "シャドー採点（decay --update）が失敗（", id="timeout"),
+            pytest.param(
+                "raise", "シャドー採点（decay --update）を起動できない（RuntimeError", id="exc"
+            ),
+        ],
+    )
+    def test_decay_failure_is_one_line_and_not_an_anomaly(tmp_path: Path, outcome, head) -> None:
+        def script(call: Call):
+            if is_decay(call):
+                if outcome == "raise":
+                    raise RuntimeError("boom")
+                return outcome
+            return 0
+    
+>       off, code_off, on, code_on = on_off(tmp_path, script)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun_decay.py:59: in on_off
+    code_off = run(off, False)
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB321CE10>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+__________ test_decay_failure_is_one_line_and_not_an_anomaly[exit-2] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_failure_is_one_line1')
+outcome = 2, head = 'シャドー採点（decay --update）が失敗（'
+
+    @pytest.mark.parametrize(
+        ("outcome", "head"),
+        [
+            pytest.param(1, "シャドー採点（decay --update）が失敗（", id="exit-1"),
+            pytest.param(2, "シャドー採点（decay --update）が失敗（", id="exit-2"),
+            pytest.param((None, 600), "シャドー採点（decay --update）が失敗（", id="timeout"),
+            pytest.param(
+                "raise", "シャドー採点（decay --update）を起動できない（RuntimeError", id="exc"
+            ),
+        ],
+    )
+    def test_decay_failure_is_one_line_and_not_an_anomaly(tmp_path: Path, outcome, head) -> None:
+        def script(call: Call):
+            if is_decay(call):
+                if outcome == "raise":
+                    raise RuntimeError("boom")
+                return outcome
+            return 0
+    
+>       off, code_off, on, code_on = on_off(tmp_path, script)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun_decay.py:59: in on_off
+    code_off = run(off, False)
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB321CCD0>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+_________ test_decay_failure_is_one_line_and_not_an_anomaly[timeout] __________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_failure_is_one_line2')
+outcome = (None, 600), head = 'シャドー採点（decay --update）が失敗（'
+
+    @pytest.mark.parametrize(
+        ("outcome", "head"),
+        [
+            pytest.param(1, "シャドー採点（decay --update）が失敗（", id="exit-1"),
+            pytest.param(2, "シャドー採点（decay --update）が失敗（", id="exit-2"),
+            pytest.param((None, 600), "シャドー採点（decay --update）が失敗（", id="timeout"),
+            pytest.param(
+                "raise", "シャドー採点（decay --update）を起動できない（RuntimeError", id="exc"
+            ),
+        ],
+    )
+    def test_decay_failure_is_one_line_and_not_an_anomaly(tmp_path: Path, outcome, head) -> None:
+        def script(call: Call):
+            if is_decay(call):
+                if outcome == "raise":
+                    raise RuntimeError("boom")
+                return outcome
+            return 0
+    
+>       off, code_off, on, code_on = on_off(tmp_path, script)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun_decay.py:59: in on_off
+    code_off = run(off, False)
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB313E060>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+___________ test_decay_failure_is_one_line_and_not_an_anomaly[exc] ____________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_failure_is_one_line3')
+outcome = 'raise', head = 'シャドー採点（decay --update）を起動できない（RuntimeError'
+
+    @pytest.mark.parametrize(
+        ("outcome", "head"),
+        [
+            pytest.param(1, "シャドー採点（decay --update）が失敗（", id="exit-1"),
+            pytest.param(2, "シャドー採点（decay --update）が失敗（", id="exit-2"),
+            pytest.param((None, 600), "シャドー採点（decay --update）が失敗（", id="timeout"),
+            pytest.param(
+                "raise", "シャドー採点（decay --update）を起動できない（RuntimeError", id="exc"
+            ),
+        ],
+    )
+    def test_decay_failure_is_one_line_and_not_an_anomaly(tmp_path: Path, outcome, head) -> None:
+        def script(call: Call):
+            if is_decay(call):
+                if outcome == "raise":
+                    raise RuntimeError("boom")
+                return outcome
+            return 0
+    
+>       off, code_off, on, code_on = on_off(tmp_path, script)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_autorun_decay.py:59: in on_off
+    code_off = run(off, False)
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB313E8B0>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+__________________ test_decay_stop_file_skips_only_this_step __________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_decay_stop_file_skips_onl0')
+
+    def test_decay_stop_file_skips_only_this_step(tmp_path: Path) -> None:
+        off = world(tmp_path, "off")
+>       code_off = run(off, False)
+                   ^^^^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB315D7F0>, decay = False
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+________________________ test_not_run_when_day_aborted ________________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_not_run_when_day_aborted0')
+
+    def test_not_run_when_day_aborted(tmp_path: Path) -> None:
+        w = world(tmp_path, "a", code_for({"today --prepare": [2]}))
+>       assert run(w, True) == 2
+               ^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB31679B0>, decay = True
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+_________________ test_not_run_when_autorun_stopped_at_start __________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_not_run_when_autorun_stop0')
+
+    def test_not_run_when_autorun_stopped_at_start(tmp_path: Path) -> None:
+        w = world(tmp_path, "a")
+        stop = autorun.stop_path(w.cfg.data_dir)
+        stop.parent.mkdir(parents=True, exist_ok=True)
+        stop.write_text("", encoding="utf-8")
+>       assert run(w, True) == 0
+               ^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB3165370>, decay = True
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+_______________ test_not_run_when_autorun_stopped_during_races ________________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_not_run_when_autorun_stop1')
+
+    def test_not_run_when_autorun_stopped_during_races(tmp_path: Path) -> None:
+        holder: dict[str, World] = {}
+    
+        def script(call: Call):
+            if call.cmd == "today --race 04 1":
+                stop = autorun.stop_path(holder["w"].cfg.data_dir)
+                stop.parent.mkdir(parents=True, exist_ok=True)
+                stop.write_text("", encoding="utf-8")
+            return 0
+    
+        w = world(tmp_path, "a", script)
+        holder["w"] = w
+>       assert run(w, True) == 0
+               ^^^^^^^^^^^^
+
+tests\test_autorun_decay.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB3226A50>, decay = True
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+__________ test_not_run_when_stop_placed_during_final_snapshot_wait ___________
+
+tmp_path = WindowsPath('C:/Users/81901/AppData/Local/Temp/boatev-pytest-base-s28-main/test_not_run_when_stop_placed_0')
+
+    def test_not_run_when_stop_placed_during_final_snapshot_wait(tmp_path: Path) -> None:
+        """r2：最後のスナップショットの待ちの間に置かれた autorun の STOP でも段は動かない。"""
+        holder: dict[str, World] = {}
+    
+        def script(call: Call):
+            if call.cmd == "weekly --status":  # この後に最後の T-2 の待ち
+                stop = autorun.stop_path(holder["w"].cfg.data_dir)
+                stop.parent.mkdir(parents=True, exist_ok=True)
+                stop.write_text("", encoding="utf-8")
+            return 0
+    
+        w = world(tmp_path, "a", script)
+        holder["w"] = w
+>       run(w, True)
+
+tests\test_autorun_decay.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+w = <test_autorun.World object at 0x0000029AB319D750>, decay = True
+
+    def run(w: World, decay: bool) -> int:
+>       return autorun.run_day(
+            w.cfg,
+            CONFIG,
+            runner=w.runner,
+            now=w.clock.now,
+            sleep=w.clock.sleep,
+            snapshots=True,
+            decay=decay,
+        )
+E       TypeError: run_day() got an unexpected keyword argument 'decay'
+
+tests\test_autorun_decay.py:34: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_autorun_decay.py::test_constants_and_signature - AttributeE...
+FAILED tests/test_autorun_decay.py::test_decay_runs_once_at_the_very_end - Ty...
+FAILED tests/test_autorun_decay.py::test_decay_failure_is_one_line_and_not_an_anomaly[exit-1]
+FAILED tests/test_autorun_decay.py::test_decay_failure_is_one_line_and_not_an_anomaly[exit-2]
+FAILED tests/test_autorun_decay.py::test_decay_failure_is_one_line_and_not_an_anomaly[timeout]
+FAILED tests/test_autorun_decay.py::test_decay_failure_is_one_line_and_not_an_anomaly[exc]
+FAILED tests/test_autorun_decay.py::test_decay_stop_file_skips_only_this_step
+FAILED tests/test_autorun_decay.py::test_not_run_when_day_aborted - TypeError...
+FAILED tests/test_autorun_decay.py::test_not_run_when_autorun_stopped_at_start
+FAILED tests/test_autorun_decay.py::test_not_run_when_autorun_stopped_during_races
+FAILED tests/test_autorun_decay.py::test_not_run_when_stop_placed_during_final_snapshot_wait
+ERROR tests/test_decay.py::test_constants - Failed: boatev.decay が無い（W1 ...
+ERROR tests/test_decay.py::test_band_of_and_m2_cell - Failed: boatev.decay が...
+ERROR tests/test_decay.py::test_observations_take_role_from_bets_log_and_others_from_probs
+ERROR tests/test_decay.py::test_unsettled_day_is_not_settled - Failed: boatev...
+ERROR tests/test_decay.py::test_exclusion_reasons_in_plan_order - Failed: boa...
+ERROR tests/test_decay.py::test_distribution_populations_and_bands - Failed: ...
+ERROR tests/test_decay.py::test_estimate_m1_m2_shrinkage - Failed: boatev.dec...
+ERROR tests/test_decay.py::test_estimate_without_usable_candidates_raises - F...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[format] - F...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[version-mismatch]
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[status] - F...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[m1-null] - ...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[m1-inf] - F...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[11-cells]
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[cell-nan]
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[shrink-k]
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[date] - Fai...
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[no-coverage]
+ERROR tests/test_decay.py::test_validate_params_rejects_bad_shape[no-last-settled]
+ERROR tests/test_decay.py::test_l_hat_m1_and_m2 - Failed: boatev.decay が無い...
+ERROR tests/test_decay.py::test_select_has_no_settlement_inputs - Failed: boa...
+ERROR tests/test_decay.py::test_select_m0_matches_main_decision - Failed: boa...
+ERROR tests/test_decay.py::test_select_m1_m2_follow_ev_hat_rule - Failed: boa...
+ERROR tests/test_decay.py::test_select_one_row_per_model_and_version - Failed...
+ERROR tests/test_decay.py::test_select_without_probs_uses_role_boat_only - Fa...
+ERROR tests/test_decay.py::test_select_skips_late_or_unknown_races[odds-at-close-late]
+ERROR tests/test_decay.py::test_select_skips_late_or_unknown_races[decided-after-close-late]
+ERROR tests/test_decay.py::test_select_skips_late_or_unknown_races[t5-after-close-no-probs-late]
+ERROR tests/test_decay.py::test_select_skips_late_or_unknown_races[no-close-time-no_close_time]
+ERROR tests/test_decay.py::test_select_skips_late_or_unknown_races[no-rules-no_rules]
+ERROR tests/test_decay.py::test_select_just_before_close_is_not_late - Failed...
+ERROR tests/test_decay.py::test_select_same_with_or_without_settlement - Fail...
+ERROR tests/test_decay.py::test_ev_t5_is_recomputed_from_p_and_odds - Failed:...
+ERROR tests/test_decay.py::test_score_day_states_and_payouts - Failed: boatev...
+ERROR tests/test_decay.py::test_score_day_only_rows_with_a_boat - Failed: boa...
+ERROR tests/test_decay.py::test_summarize_periods_metrics_and_consistency - F...
+ERROR tests/test_decay.py::test_summarize_promotion_conditions - Failed: boat...
+ERROR tests/test_decay.py::test_role_constants_match_shadow - Failed: boatev....
+ERROR tests/test_decay_cli.py::test_paths - Failed: boatev.decay が無い（W1・...
+ERROR tests/test_decay_cli.py::test_record_days - Failed: boatev.decay が無い...
+ERROR tests/test_decay_cli.py::test_main_records_unchanged_by_all_commands - ...
+ERROR tests/test_decay_cli.py::test_estimate_writes_next_version_and_freezes
+ERROR tests/test_decay_cli.py::test_version_numbers_count_rejected_files_and_select
+ERROR tests/test_decay_cli.py::test_estimate_refuses_incomplete_day_unless_allowed
+ERROR tests/test_decay_cli.py::test_update_appends_select_and_never_rewrites
+ERROR tests/test_decay_cli.py::test_update_without_versions_selects_m0_only
+ERROR tests/test_decay_cli.py::test_update_stop_file_writes_nothing - Failed:...
+ERROR tests/test_decay_cli.py::test_update_lock_busy_exits_1 - Failed: boatev...
+ERROR tests/test_decay_cli.py::test_select_does_not_depend_on_settlement_files
+ERROR tests/test_decay_cli.py::test_official_created_once_after_period_complete
+ERROR tests/test_decay_cli.py::test_official_not_created_from_incomplete_last_day[final-odds-partly-missing]
+ERROR tests/test_decay_cli.py::test_official_not_created_from_incomplete_last_day[no-results]
+ERROR tests/test_decay_cli.py::test_official_period_extends_until_min_n - Fai...
+ERROR tests/test_decay_cli.py::test_status_reads_nothing_and_writes_nothing
+ERROR tests/test_decay_cli.py::test_report_default_period_excludes_today - Fa...
+ERROR tests/test_decay_cli.py::test_cli_registered - Failed: boatev.decay が...
+ERROR tests/test_decay_cli.py::test_cli_wiring - Failed: boatev.decay が無い...
+ERROR tests/test_decay_cli.py::test_cli_usage_errors[no-mode] - Failed: boate...
+ERROR tests/test_decay_cli.py::test_cli_usage_errors[two-modes] - Failed: boa...
+ERROR tests/test_decay_cli.py::test_cli_usage_errors[estimate-without-to] - F...
+ERROR tests/test_decay_cli.py::test_cli_ctrl_c_exits_130 - Failed: boatev.dec...
+ERROR tests/test_decay_cli.py::test_cli_report_and_status_end_to_end - Failed...
+ERROR tests/test_decay_real.py::test_bets_reproduce_brief - Failed: boatev.de...
+ERROR tests/test_decay_real.py::test_candidates_reproduce_brief - Failed: boa...
+ERROR tests/test_decay_real.py::test_run_report_json_matches - Failed: boatev...
+ERROR tests/test_decay_real.py::test_m0_matches_main_decision_on_real_probs
+11 failed, 66 errors in 2.28s

@@ -1,0 +1,6 @@
+All checks passed!
+525 files already formatted
+...                                                                      [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_precheck.py:530: tests/fixtures/real/lzh/ に実 B が無い
+2018 passed, 1 skipped in 141.83s (0:02:21)
